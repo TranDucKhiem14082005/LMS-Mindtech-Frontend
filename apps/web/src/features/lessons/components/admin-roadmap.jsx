@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { Eye, EyeOff, History, Lock, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { Alert } from '../../../components/alert.jsx';
 import { Badge } from '../../../components/badge.jsx';
 import { Button, IconButton } from '../../../components/button.jsx';
@@ -18,7 +18,9 @@ import { useReorder } from '../../../hooks/use-reorder.js';
 import { createLesson, orderLessons } from '../api/lessons-api.js';
 import { useLessons } from '../hooks/use-lessons.js';
 import { needsCompletionWarning } from '../lesson-status.js';
+import { CloseLessonDialog } from './close-lesson-dialog.jsx';
 import { DeleteLessonDialog } from './delete-lesson-dialog.jsx';
+import { LessonHistoryDialog } from './lesson-history-dialog.jsx';
 import { LessonPreviewDialog } from './lesson-preview-dialog.jsx';
 import { OpenBadge } from './lesson-status-badge.jsx';
 import styles from './lesson-rows.module.css';
@@ -55,8 +57,8 @@ const titleOf = ({ title }) => title;
 
 function LessonList({ courseId, lessons }) {
   const navigate = useNavigate();
-  const [viewing, setViewing] = useState(null);
-  const [deleting, setDeleting] = useState(null);
+  const [{ dialog, target }, setOpen] = useState({});
+  const close = () => setOpen({});
   const { listRef, move, moveTo, isSaving, announcement } = useReorder({
     items: lessons,
     queryKey: ['lessons', courseId],
@@ -92,15 +94,19 @@ function LessonList({ courseId, lessons }) {
               )}
               <OpenBadge isOpen={lesson.isOpen} />
               <ReorderButtons id={lesson.id} name={lesson.title} index={index} count={lessons.length} onMove={move} />
-              <IconButton icon={Eye} label={`Xem: ${lesson.title}`} onClick={() => setViewing(lesson)} />
+              {lesson.isOpen && <IconButton icon={Lock} label={`Khóa bài: ${lesson.title}`} onClick={() => setOpen({ dialog: 'close', target: lesson })} />}
+              <IconButton icon={History} label={`Lịch sử mở, khóa: ${lesson.title}`} onClick={() => setOpen({ dialog: 'history', target: lesson })} />
+              <IconButton icon={Eye} label={`Xem: ${lesson.title}`} onClick={() => setOpen({ dialog: 'view', target: lesson })} />
               <IconButton icon={Pencil} label={`Sửa: ${lesson.title}`} onClick={() => navigate(`/admin/lessons/${lesson.id}`)} />
-              <IconButton icon={Trash2} label={`Xóa: ${lesson.title}`} onClick={() => setDeleting(lesson)} />
+              <IconButton icon={Trash2} label={`Xóa: ${lesson.title}`} onClick={() => setOpen({ dialog: 'delete', target: lesson })} />
             </div>
           </>
         )}
       </SortableList>
-      {viewing && <LessonPreviewDialog lesson={viewing} onClose={() => setViewing(null)} />}
-      {deleting && <DeleteLessonDialog lesson={deleting} onClose={() => setDeleting(null)} />}
+      {dialog === 'close' && <CloseLessonDialog lesson={target} onClose={close} />}
+      {dialog === 'history' && <LessonHistoryDialog lesson={target} onClose={close} />}
+      {dialog === 'view' && <LessonPreviewDialog lesson={target} onClose={close} />}
+      {dialog === 'delete' && <DeleteLessonDialog lesson={target} onClose={close} />}
     </>
   );
 }

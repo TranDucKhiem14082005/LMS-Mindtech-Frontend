@@ -28,7 +28,7 @@ export function CourseProgressPage() {
                     </strong>
                     <p className={styles.muted}>{lesson.attemptCount > 0 ? `Đã làm ${lesson.attemptCount} lượt` : lesson.hasQuiz ? 'Chưa làm ôn tập' : 'Không có câu hỏi ôn tập'}</p>
                   </div>
-                  <StudentLessonBadge status={lesson.status} />
+                  <StudentLessonBadge lesson={lesson} />
                   {lesson.best && (
                     <span className={styles.score}>
                       {lesson.best.score}/{lesson.best.maxScore} điểm

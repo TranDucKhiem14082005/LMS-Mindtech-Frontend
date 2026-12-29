@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleCheck, Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CircleCheck, Eye, Image, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '../../../components/badge.jsx';
 import { Button, IconButton } from '../../../components/button.jsx';
 import { DeleteDialog } from '../../../components/delete-dialog.jsx';
@@ -11,11 +11,13 @@ import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useReorder } from '../../../hooks/use-reorder.js';
 import { QUESTION_TYPES } from '../../../utils/labels.js';
 import rowStyles from '../../lessons/components/lesson-rows.module.css';
+import { describeAnswer } from '../question-rules.js';
 import { deleteQuestion, orderQuestions, updateQuestion } from '../api/questions-api.js';
 import { QuestionDialog } from './question-dialog.jsx';
+import { QuestionImageDialog } from './question-image-dialog.jsx';
 import { QuestionViewDialog } from './question-view-dialog.jsx';
 
-const INVALIDATE = ['questions', 'lessons', 'lesson'];
+const INVALIDATE = ['questions', 'lessons', 'lesson', 'lesson-stats'];
 const promptOf = ({ prompt }) => prompt;
 
 function DeleteQuestionDialog({ question, onClose }) {
@@ -26,7 +28,7 @@ function DeleteQuestionDialog({ question, onClose }) {
   );
 }
 
-function QuestionList({ lessonId, questions, onView, onEdit, onDelete }) {
+function QuestionList({ lessonId, questions, onOpen }) {
   const toggle = useApiMutation((question) => updateQuestion(question.id, { isActive: !question.isActive }), {
     invalidate: INVALIDATE,
     successMessage: (_data, question) => (question.isActive ? 'Đã ngừng dùng câu hỏi.' : 'Đã dùng lại câu hỏi.'),
@@ -53,9 +55,9 @@ function QuestionList({ lessonId, questions, onView, onEdit, onDelete }) {
                 <strong>{question.prompt}</strong>
               </p>
               <p className={rowStyles.detail}>
-                {QUESTION_TYPES[question.type]} - {question.points} điểm
+                {[QUESTION_TYPES[question.type], `${question.points} điểm`, question.hasImage && 'Có ảnh', question.explanation && 'Có giải thích'].filter(Boolean).join(' - ')}
               </p>
-              <p className={rowStyles.detail}>Đáp án đúng: {question.options.find(({ isCorrect }) => isCorrect)?.content}</p>
+              <p className={rowStyles.detail}>Đáp án đúng: {describeAnswer(question)}</p>
             </div>
             <div className={rowStyles.side}>
               {question.isActive ? (
@@ -69,9 +71,10 @@ function QuestionList({ lessonId, questions, onView, onEdit, onDelete }) {
                 {question.isActive ? 'Ngừng dùng' : 'Dùng lại'}
               </Button>
               <ReorderButtons id={question.id} name={question.prompt} index={index} count={questions.length} onMove={move} />
-              <IconButton icon={Eye} label={`Xem: ${question.prompt}`} onClick={() => onView(question)} />
-              <IconButton icon={Pencil} label={`Sửa: ${question.prompt}`} onClick={() => onEdit(question)} />
-              <IconButton icon={Trash2} label={`Xóa: ${question.prompt}`} onClick={() => onDelete(question)} />
+              <IconButton icon={Image} label={`Ảnh câu hỏi: ${question.prompt}`} onClick={() => onOpen('image', question)} />
+              <IconButton icon={Eye} label={`Xem: ${question.prompt}`} onClick={() => onOpen('view', question)} />
+              <IconButton icon={Pencil} label={`Sửa: ${question.prompt}`} onClick={() => onOpen('form', question)} />
+              <IconButton icon={Trash2} label={`Xóa: ${question.prompt}`} onClick={() => onOpen('delete', question)} />
             </div>
           </>
         )}
@@ -80,34 +83,30 @@ function QuestionList({ lessonId, questions, onView, onEdit, onDelete }) {
   );
 }
 
-export function QuestionManager({ lessonId, query }) {
-  const [viewing, setViewing] = useState(null);
-  const [editing, setEditing] = useState(null);
-  const [deleting, setDeleting] = useState(null);
+export function QuestionManager({ lessonId, query, quizQuestionCount }) {
+  const [{ dialog, target }, setOpen] = useState({});
+  const [imageVersion, setImageVersion] = useState(0);
+  const open = (name, question) => setOpen({ dialog: name, target: question });
+  const close = () => setOpen({});
+  const activeCount = query.data?.filter(({ isActive }) => isActive).length ?? 0;
+  const current = query.data?.find(({ id }) => id === target?.id) ?? target;
   return (
     <Section
       title="Câu hỏi ôn tập"
+      description={quizQuestionCount && quizQuestionCount < activeCount ? `Mỗi lượt làm lấy ngẫu nhiên ${quizQuestionCount} câu trong các câu đang dùng.` : undefined}
       actions={
-        <Button icon={Plus} onClick={() => setEditing('new')}>
+        <Button icon={Plus} onClick={() => open('form')}>
           Thêm câu hỏi
         </Button>
       }
     >
       <QueryView query={query} isEmpty={(questions) => questions.length === 0} empty={<EmptyState title="Chưa có câu hỏi ôn tập">Học sinh làm ôn tập để hoàn thành bài học.</EmptyState>}>
-        {(questions) => <QuestionList lessonId={lessonId} questions={questions} onView={setViewing} onEdit={setEditing} onDelete={setDeleting} />}
+        {(questions) => <QuestionList lessonId={lessonId} questions={questions} onOpen={open} />}
       </QueryView>
-      {viewing && (
-        <QuestionViewDialog
-          question={viewing}
-          onEdit={() => {
-            setEditing(viewing);
-            setViewing(null);
-          }}
-          onClose={() => setViewing(null)}
-        />
-      )}
-      {editing && <QuestionDialog lessonId={lessonId} question={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
-      {deleting && <DeleteQuestionDialog question={deleting} onClose={() => setDeleting(null)} />}
+      {dialog === 'view' && <QuestionViewDialog question={current} imageVersion={imageVersion} onEdit={() => open('form', current)} onClose={close} />}
+      {dialog === 'form' && <QuestionDialog lessonId={lessonId} question={target} onAddImage={(question) => open('image', question)} onClose={close} />}
+      {dialog === 'image' && <QuestionImageDialog question={current} version={imageVersion} onChanged={() => setImageVersion(Date.now())} onClose={close} />}
+      {dialog === 'delete' && <DeleteQuestionDialog question={target} onClose={close} />}
     </Section>
   );
 }

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
 import { Alert } from '../../../components/alert.jsx';
 import { Button } from '../../../components/button.jsx';
+import { CheckboxField } from '../../../components/fields.jsx';
 import { DataTable } from '../../../components/data-table.jsx';
 import { ConfirmDialog, Dialog, DialogActions } from '../../../components/dialog.jsx';
 import { EntityPicker } from '../../../components/entity-picker.jsx';
@@ -12,7 +13,7 @@ import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { identityOf } from '../../../utils/labels.js';
 import { listUsers } from '../../users/api/users-api.js';
-import { assignTeacher, listTeachers, revokeTeacher } from '../api/courses-api.js';
+import { assignTeacher, listTeachers, revokeTeacher, updateTeacher } from '../api/courses-api.js';
 
 function AssignDialog({ courseId, assignedIds, onClose }) {
   const [teacher, setTeacher] = useState(null);
@@ -64,6 +65,22 @@ function RevokeDialog({ courseId, teacher, onClose }) {
   );
 }
 
+function QuestionPermission({ courseId, teacher, isAllowed }) {
+  const mutation = useApiMutation((canManageQuestions) => updateTeacher(courseId, teacher.id, { canManageQuestions }), {
+    invalidate: ['teachers'],
+    successMessage: (_saved, canManageQuestions) => (canManageQuestions ? `${teacher.fullName} soạn được câu hỏi của khóa này.` : `Đã tắt quyền soạn câu hỏi của ${teacher.fullName}.`),
+  });
+  return (
+    <CheckboxField
+      label="Cho phép"
+      aria-label={`Cho phép ${teacher.fullName} soạn câu hỏi`}
+      checked={mutation.isPending ? mutation.variables : isAllowed}
+      aria-busy={mutation.isPending || undefined}
+      onChange={(event) => !mutation.isPending && mutation.mutate(event.target.checked)}
+    />
+  );
+}
+
 export function CourseTeachers({ courseId }) {
   const [isAssigning, setIsAssigning] = useState(false);
   const [revoking, setRevoking] = useState(null);
@@ -72,6 +89,7 @@ export function CourseTeachers({ courseId }) {
   return (
     <Section
       title="Giáo viên phụ trách"
+      description="Giáo viên được phép soạn câu hỏi thì thêm, sửa, xóa được câu hỏi ôn tập của khóa này."
       actions={
         <Button variant="primary" icon={UserPlus} onClick={() => setIsAssigning(true)}>
           Phân công giáo viên
@@ -86,8 +104,9 @@ export function CourseTeachers({ courseId }) {
             rowKey={({ teacher }) => teacher.id}
             columns={[
               { key: 'name', header: 'Giáo viên', render: ({ teacher }) => <strong>{teacher.fullName}</strong> },
+              { key: 'questions', header: 'Soạn câu hỏi', nowrap: true, render: ({ teacher, canManageQuestions }) => <QuestionPermission courseId={courseId} teacher={teacher} isAllowed={canManageQuestions} /> },
               { key: 'identity', header: 'Email / tên tài khoản', render: ({ teacher }) => identityOf(teacher) },
-              { key: 'grantedAt', header: 'Phân công lúc', nowrap: true, render: ({ grantedAt }) => formatDateTime(grantedAt) },
+              { key: 'grantedAt', lowPriority: true, header: 'Phân công lúc', nowrap: true, render: ({ grantedAt }) => formatDateTime(grantedAt) },
               { key: 'actions', header: 'Thao tác', hideHeader: true, align: 'right', render: ({ teacher }) => <Button onClick={() => setRevoking(teacher)}>Thu hồi</Button> },
             ]}
           />

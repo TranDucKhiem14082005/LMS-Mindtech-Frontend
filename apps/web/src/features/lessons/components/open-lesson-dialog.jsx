@@ -6,7 +6,7 @@ import { openLesson } from '../api/lessons-api.js';
 export function OpenLessonDialog({ lesson, onClose }) {
   const course = useCourse(lesson.courseId);
   const mutation = useApiMutation(() => openLesson(lesson.id), {
-    invalidate: ['lessons', 'lesson', 'course', 'courses', 'lesson-stats', 'students', 'dashboard'],
+    invalidate: ['lessons', 'lesson', 'lesson-history', 'course', 'courses', 'lesson-stats', 'students', 'dashboard'],
     toastError: false,
     successMessage: `Đã mở bài "${lesson.title}".`,
     onSuccess: onClose,
@@ -25,7 +25,7 @@ export function OpenLessonDialog({ lesson, onClose }) {
         )}
         .
       </p>
-      <p>Học sinh được cấp quyền sau này cũng học được bài này. Bài đã mở thì không khóa lại được.</p>
+      <p>Học sinh được cấp quyền sau này cũng học được bài này. Muốn khóa lại bài đã mở thì báo Admin.</p>
     </ConfirmDialog>
   );
 }

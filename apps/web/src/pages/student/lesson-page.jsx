@@ -52,7 +52,7 @@ export function LessonPage() {
             meta={
               <>
                 <span>Bài {lesson.position}</span>
-                <StudentLessonBadge status={lesson.status} />
+                <StudentLessonBadge lesson={lesson} />
               </>
             }
           />

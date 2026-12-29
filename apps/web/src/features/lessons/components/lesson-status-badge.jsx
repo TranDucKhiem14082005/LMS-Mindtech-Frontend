@@ -1,6 +1,7 @@
 import { CirclePlay, Lock } from 'lucide-react';
 import { Badge } from '../../../components/badge.jsx';
-import { LESSON_STATUS } from '../lesson-status.js';
+import formStyles from '../../../components/form.module.css';
+import { LESSON_STATUS, studentLessonState } from '../lesson-status.js';
 
 export function OpenBadge({ isOpen }) {
   return isOpen ? (
@@ -12,11 +13,22 @@ export function OpenBadge({ isOpen }) {
   );
 }
 
-export function StudentLessonBadge({ status }) {
-  const { label, icon, tone } = LESSON_STATUS[status];
+function StateBadge({ state }) {
+  const { label, icon, tone } = LESSON_STATUS[state];
   return (
     <Badge tone={tone} icon={icon}>
-      {status === 'open' ? 'Đã mở' : label}
+      {state === 'open' ? 'Đã mở' : label}
     </Badge>
+  );
+}
+
+export function StudentLessonBadge({ lesson }) {
+  const state = studentLessonState(lesson);
+  if (state !== 'relocked') return <StateBadge state={state} />;
+  return (
+    <span className={formStyles.inline}>
+      <StateBadge state="completed" />
+      <StateBadge state="relocked" />
+    </span>
   );
 }

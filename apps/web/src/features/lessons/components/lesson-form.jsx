@@ -10,17 +10,28 @@ import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { updateLesson } from '../api/lessons-api.js';
 import { MarkdownField } from './markdown-field.jsx';
 
-const toValues = ({ title, content, practiceGuide, isActive, completeOnView }) => ({
+const toValues = ({ title, content, practiceGuide, isActive, completeOnView, quizQuestionCount }) => ({
   title,
   content: content ?? '',
   practiceGuide: practiceGuide ?? '',
   isActive,
   completeOnView,
+  quizQuestionCount: quizQuestionCount ? String(quizQuestionCount) : '',
 });
 
-export function LessonForm({ lesson, hasActiveQuestions }) {
+function toBody({ quizQuestionCount, ...rest }) {
+  if (quizQuestionCount === undefined) return rest;
+  return { ...rest, quizQuestionCount: quizQuestionCount.trim() ? Number(quizQuestionCount) : null };
+}
+
+function countProblem(text) {
+  const count = Number(text);
+  return text.trim() && !(Number.isInteger(count) && count >= 1 && count <= 1000) && 'Nhập số nguyên từ 1 đến 1000, hoặc để trống.';
+}
+
+export function LessonForm({ lesson, activeQuestionCount }) {
   const { values, changes, isDirty, bind, bindCheckbox, commit } = useForm(toValues(lesson));
-  const mutation = useApiMutation((body) => updateLesson(lesson.id, body), {
+  const mutation = useApiMutation((sent) => updateLesson(lesson.id, toBody(sent)), {
     invalidate: ['lesson', 'lessons', 'course', 'courses'],
     toastError: false,
     successMessage: 'Đã lưu bài học.',
@@ -29,10 +40,10 @@ export function LessonForm({ lesson, hasActiveQuestions }) {
   const errors = useFormErrors(mutation.error, Object.keys(values));
 
   return (
-    <Form onSubmit={() => errors.check({ title: !values.title.trim() && 'Nhập tên bài học.' }) && mutation.mutate(changes)} errors={errors.fields}>
+    <Form onSubmit={() => errors.check({ title: !values.title.trim() && 'Nhập tên bài học.', quizQuestionCount: countProblem(values.quizQuestionCount) }) && mutation.mutate(changes)} errors={errors.fields}>
       <UnsavedGuard isDirty={isDirty} />
       <Alert tone="error">{errors.form}</Alert>
-      {hasActiveQuestions === false && !values.completeOnView && (
+      {activeQuestionCount === 0 && !values.completeOnView && (
         <Alert tone="warning">
           <strong>Học sinh chưa hoàn thành được bài này.</strong> Bài chưa có câu hỏi ôn tập đang dùng. Thêm câu hỏi, hoặc bật "Hoàn thành khi đã xem".
         </Alert>
@@ -42,6 +53,17 @@ export function LessonForm({ lesson, hasActiveQuestions }) {
       <MarkdownField label="Hướng dẫn thực hành, yêu cầu sản phẩm" rows={6} error={errors.fields.practiceGuide} {...bind('practiceGuide')} />
       <CheckboxField label="Đang sử dụng" hint="Bỏ chọn để ẩn bài: giáo viên và học sinh không thấy, dù bài đã mở" {...bindCheckbox('isActive')} />
       <CheckboxField label="Hoàn thành khi đã xem" hint="Chỉ áp dụng khi bài không có câu hỏi ôn tập đang dùng" {...bindCheckbox('completeOnView')} />
+      <TextField
+        label="Số câu mỗi lượt"
+        type="number"
+        min={1}
+        max={1000}
+        step={1}
+        inputMode="numeric"
+        hint={`Để trống là dùng mọi câu. Nhập số nhỏ hơn số câu đang dùng${activeQuestionCount === undefined ? '' : ` (${activeQuestionCount} câu)`} thì mỗi lượt làm lấy ngẫu nhiên từng đó câu.`}
+        error={errors.fields.quizQuestionCount}
+        {...bind('quizQuestionCount')}
+      />
       <div className={formStyles.actions}>
         <Button type="submit" variant="primary" loading={mutation.isPending} disabled={!isDirty}>
           Lưu bài học

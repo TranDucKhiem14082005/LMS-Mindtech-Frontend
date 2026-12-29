@@ -14,7 +14,7 @@ const quiz = {
 };
 const attempt = {
   id: 't1', lessonId: 'l1', score: 2, maxScore: 3, correctCount: 1, totalCount: 2, submittedAt: '2026-12-01T03:00:00.000Z', lessonCompleted: true,
-  answers: quiz.questions.map((question, index) => ({ ...question, selectedOptionId: question.options[index].id, correctOptionId: question.options[0].id, isCorrect: index === 0 })),
+  answers: quiz.questions.map((question, index) => ({ ...question, position: index + 1, explanation: '', hasImage: false, selectedOptionIds: [question.options[index].id], correctOptionIds: [question.options[0].id], text: null, acceptedAnswers: [], pairs: [], isCorrect: index === 0 })),
 };
 const base = { 'GET /auth/session': data(USERS.student) };
 

@@ -15,7 +15,7 @@ function AttemptDetail({ id }) {
       {(attempt) => (
         <>
           <AttemptSummary attempt={attempt} />
-          <AnswerReview answers={attempt.answers} selectedLabel="Học sinh chọn" />
+          <AnswerReview attempt={attempt} who="Học sinh" />
         </>
       )}
     </QueryView>

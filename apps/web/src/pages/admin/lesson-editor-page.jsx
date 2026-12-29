@@ -1,23 +1,26 @@
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useParams } from 'react-router-dom';
-import { Trash2 } from 'lucide-react';
+import { History, Lock, Trash2 } from 'lucide-react';
 import { Button } from '../../components/button.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
 import { Section } from '../../components/section.jsx';
 import { QueryView } from '../../components/states.jsx';
 import { AssetManager } from '../../features/lessons/components/asset-manager.jsx';
+import { CloseLessonDialog } from '../../features/lessons/components/close-lesson-dialog.jsx';
 import { DeleteLessonDialog } from '../../features/lessons/components/delete-lesson-dialog.jsx';
 import { LessonForm } from '../../features/lessons/components/lesson-form.jsx';
+import { LessonHistoryDialog } from '../../features/lessons/components/lesson-history-dialog.jsx';
 import { OpenBadge } from '../../features/lessons/components/lesson-status-badge.jsx';
 import { useLesson } from '../../features/lessons/hooks/use-lessons.js';
-import { listQuestions } from '../../features/questions/api/questions-api.js';
 import { QuestionManager } from '../../features/questions/components/question-manager.jsx';
+import { useQuestions } from '../../features/questions/hooks/use-questions.js';
 
 function LessonEditor({ lessonId, onDeleted }) {
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [dialog, setDialog] = useState(null);
+  const close = () => setDialog(null);
   const query = useLesson(lessonId);
-  const questions = useQuery({ queryKey: ['questions', lessonId], queryFn: ({ signal }) => listQuestions(lessonId, signal) });
+  const questions = useQuestions(lessonId);
 
   return (
     <QueryView query={query}>
@@ -34,16 +37,26 @@ function LessonEditor({ lessonId, onDeleted }) {
               </>
             }
           >
-            <Button icon={Trash2} onClick={() => setIsDeleting(true)}>
+            {lesson.isOpen && (
+              <Button icon={Lock} onClick={() => setDialog('close')}>
+                Khóa bài
+              </Button>
+            )}
+            <Button icon={History} onClick={() => setDialog('history')}>
+              Lịch sử mở, khóa
+            </Button>
+            <Button icon={Trash2} onClick={() => setDialog('delete')}>
               Xóa bài học
             </Button>
           </PageHeader>
           <Section title="Nội dung">
-            <LessonForm key={lesson.id} lesson={lesson} hasActiveQuestions={questions.data?.some(({ isActive }) => isActive)} />
+            <LessonForm key={lesson.id} lesson={lesson} activeQuestionCount={questions.data?.filter(({ isActive }) => isActive).length} />
           </Section>
           <AssetManager lesson={lesson} />
-          <QuestionManager lessonId={lessonId} query={questions} />
-          {isDeleting && <DeleteLessonDialog lesson={lesson} onDeleted={() => onDeleted(lesson)} onClose={() => setIsDeleting(false)} />}
+          <QuestionManager lessonId={lessonId} query={questions} quizQuestionCount={lesson.quizQuestionCount} />
+          {dialog === 'close' && <CloseLessonDialog lesson={lesson} onClose={close} />}
+          {dialog === 'history' && <LessonHistoryDialog lesson={lesson} onClose={close} />}
+          {dialog === 'delete' && <DeleteLessonDialog lesson={lesson} onDeleted={() => onDeleted(lesson)} onClose={close} />}
         </>
       )}
     </QueryView>

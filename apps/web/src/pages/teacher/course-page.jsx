@@ -47,6 +47,7 @@ export function CoursePage() {
                 <span>
                   {course.studentCount} học sinh, đã mở {course.openedLessonCount}/{course.lessonCount} bài
                 </span>
+                {course.canManageQuestions && <span>Được soạn câu hỏi ôn tập</span>}
                 {course.status !== 'active' && <StatusBadge map={COURSE_STATUS} value={course.status} />}
               </>
             }

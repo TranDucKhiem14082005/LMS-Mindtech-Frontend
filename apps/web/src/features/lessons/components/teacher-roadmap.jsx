@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '../../../components/button.jsx';
+import { History } from 'lucide-react';
+import { Button, IconButton } from '../../../components/button.jsx';
 import { formatDateTime, formatPercent } from '../../../utils/format.js';
+import { LessonHistoryDialog } from './lesson-history-dialog.jsx';
 import { OpenBadge } from './lesson-status-badge.jsx';
 import { OpenLessonDialog } from './open-lesson-dialog.jsx';
 import styles from './lesson-rows.module.css';
 
 export function TeacherRoadmap({ lessons, stats }) {
   const [opening, setOpening] = useState(null);
+  const [historyOf, setHistoryOf] = useState(null);
   const statsById = new Map(stats?.lessons.map((item) => [item.id, item]));
 
   return (
@@ -39,11 +42,13 @@ export function TeacherRoadmap({ lessons, stats }) {
                     Mở bài
                   </Button>
                 )}
+                <IconButton icon={History} label={`Lịch sử mở, khóa: ${lesson.title}`} onClick={() => setHistoryOf(lesson)} />
               </div>
             </li>
           );
         })}
       </ol>
+      {historyOf && <LessonHistoryDialog lesson={historyOf} onClose={() => setHistoryOf(null)} />}
       {opening && <OpenLessonDialog lesson={opening} onClose={() => setOpening(null)} />}
     </>
   );

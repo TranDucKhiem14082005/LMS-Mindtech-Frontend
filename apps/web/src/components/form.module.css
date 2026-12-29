@@ -32,6 +32,15 @@
   gap: 8px;
 }
 
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
 .identity {
   display: block;
 }

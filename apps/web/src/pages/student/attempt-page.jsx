@@ -30,7 +30,7 @@ export function AttemptPage() {
           </div>
           <div className={styles.lessonEnd}>
             <Section title="Bài làm của em">
-              <AnswerReview answers={attempt.answers} selectedLabel="Em chọn" />
+              <AnswerReview attempt={attempt} who="Em" />
             </Section>
           </div>
         </div>

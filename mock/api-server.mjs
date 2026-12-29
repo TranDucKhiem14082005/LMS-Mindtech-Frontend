@@ -176,10 +176,10 @@ function submit(user, lesson, answers, submittedAt = now()) {
   const byQuestion = new Map(answers?.map(({ questionId, optionId }) => [questionId, optionId]));
   const isComplete = questions.length > 0 && answers.length === questions.length && questions.every(({ id, options }) => options.some((option) => option.id === byQuestion.get(id)));
   if (!isComplete) throw new HttpError(422, 'QUIZ_INCOMPLETE', 'Em cần trả lời đủ các câu hỏi.');
-  const graded = questions.map(({ id, prompt, options, points }) => {
+  const graded = questions.map(({ id, type, prompt, explanation = '', options, points }, index) => {
     const correctOptionId = options.find(({ isCorrect }) => isCorrect).id;
     const selectedOptionId = byQuestion.get(id);
-    return { prompt, options: options.map((option) => pick(option, ['id', 'content'])), selectedOptionId, correctOptionId, isCorrect: selectedOptionId === correctOptionId, points };
+    return { position: index + 1, type, prompt, explanation, hasImage: false, points, isCorrect: selectedOptionId === correctOptionId, options: options.map((option) => pick(option, ['id', 'content'])), selectedOptionIds: [selectedOptionId], correctOptionIds: [correctOptionId], text: null, acceptedAnswers: [], pairs: [] };
   });
   const correct = graded.filter(({ isCorrect }) => isCorrect);
   const sum = (items) => items.reduce((total, { points }) => total + points, 0);
@@ -566,7 +566,7 @@ route('DELETE', '/questions/:id', ({ user, id }) => {
 route('GET', '/lessons/:id/quiz', ({ user, id }) => {
   need(user, 'student');
   const lesson = lessonFor(user, id);
-  return { data: { lessonId: id, lessonTitle: lesson.title, questions: activeQuestions(id).map((question) => ({ ...pick(question, ['id', 'type', 'prompt', 'points']), options: question.options.map((option) => pick(option, ['id', 'content'])) })) } };
+  return { data: { lessonId: id, lessonTitle: lesson.title, questions: activeQuestions(id).map((question) => ({ ...pick(question, ['id', 'type', 'prompt', 'points']), hasImage: false, matches: [], options: question.options.map((option) => pick(option, ['id', 'content'])) })) } };
 });
 route('POST', '/lessons/:id/attempts', ({ user, id, body }) => {
   need(user, 'student');
@@ -637,7 +637,7 @@ route('GET', '/dashboard', ({ user }) => {
       const lessons = activeLessons(course.id);
       return { ...pick(course, ['id', 'code', 'name', 'hasThumbnail']), progress: summaryOf(user.id, course.id), openLessons: lessons.filter((lesson) => statusOf(user.id, lesson) === 'open').map((lesson) => pick(lesson, ['id', 'title', 'position'])), lockedLessonCount: lessons.filter(({ openedAt }) => !openedAt).length };
     }),
-    recentAttempts: db.attempts.filter((item) => item.studentId === user.id && lessonsById.has(item.lessonId)).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).slice(0, 5).map((item) => ({ attemptId: item.id, lessonId: item.lessonId, lessonTitle: lessonsById.get(item.lessonId).lesson.title, courseName: lessonsById.get(item.lessonId).course.name, ...pick(item, ['score', 'maxScore', 'submittedAt']) })),
+    recentAttempts: db.attempts.filter((item) => item.studentId === user.id && lessonsById.has(item.lessonId)).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).slice(0, 5).map((item) => ({ attemptId: item.id, lessonId: item.lessonId, lessonTitle: lessonsById.get(item.lessonId).lesson.title, courseName: lessonsById.get(item.lessonId).course.name, ...pick(item, ['score', 'maxScore', 'submittedAt']), isOpen: true })),
   } };
 });
 

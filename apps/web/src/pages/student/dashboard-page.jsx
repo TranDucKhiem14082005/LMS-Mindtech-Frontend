@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
 import { CirclePlay, Lock } from 'lucide-react';
+import { Badge } from '../../components/badge.jsx';
 import { ButtonLink } from '../../components/button.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
 import { LessonProgressBar } from '../../components/progress-bar.jsx';
 import { Section } from '../../components/section.jsx';
-import { EmptyState, QueryView } from '../../components/states.jsx';
+import { QueryView } from '../../components/states.jsx';
 import { useAuth } from '../../features/auth/hooks/auth-provider.jsx';
 import { CourseThumbnail } from '../../features/courses/components/course-thumbnail.jsx';
+import { NoCourses } from '../../features/courses/components/no-courses.jsx';
 import { useDashboard } from '../../features/dashboard/hooks/use-dashboard.js';
 import { formatDateTime } from '../../utils/format.js';
 import styles from './student-pages.module.css';
@@ -57,7 +59,7 @@ export function DashboardPage() {
           <>
             <Section title="Khóa học của em">
               {courses.length === 0 ? (
-                <EmptyState title="Em chưa có khóa học nào">Trung tâm sẽ mở khóa học cho em.</EmptyState>
+                <NoCourses />
               ) : (
                 <ul className={styles.stack}>
                   {courses.map((course) => (
@@ -80,9 +82,13 @@ export function DashboardPage() {
                       <span className={styles.score}>
                         {attempt.score}/{attempt.maxScore} điểm
                       </span>
-                      <ButtonLink to={`/student/attempts/${attempt.attemptId}`} aria-label={`Xem kết quả ${attempt.lessonTitle}, ${formatDateTime(attempt.submittedAt)}`}>
-                        Xem
-                      </ButtonLink>
+                      {attempt.isOpen ? (
+                        <ButtonLink to={`/student/attempts/${attempt.attemptId}`} aria-label={`Xem kết quả ${attempt.lessonTitle}, ${formatDateTime(attempt.submittedAt)}`}>
+                          Xem
+                        </ButtonLink>
+                      ) : (
+                        <Badge icon={Lock}>Bài đang khóa</Badge>
+                      )}
                     </li>
                   ))}
                 </ul>

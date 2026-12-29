@@ -27,7 +27,25 @@
   border-color: var(--color-success);
 }
 
+.match {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.match svg {
+  flex: none;
+}
+
+.explanation {
+  white-space: pre-line;
+}
+
 .content {
+  flex: 1 1 160px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
