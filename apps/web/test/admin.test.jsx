@@ -120,11 +120,11 @@ test('câu hỏi thiếu đáp án đúng thì không lưu được', async () =
 });
 
 test('quy tắc câu hỏi', () => {
-  const valid = { type: 'single_choice', prompt: 'Hỏi', points: '5', options: ['A', 'B'], correctIndex: 0 };
+  const valid = { type: 'single_choice', prompt: 'Hỏi', points: '5', options: [{ content: 'A', isCorrect: true }, { content: 'B', isCorrect: false }] };
   expect(Object.values(questionProblems(valid)).filter(Boolean)).toEqual([]);
   expect(questionProblems({ ...valid, points: '0' }).points).toBeTruthy();
   expect(questionProblems({ ...valid, points: '1.5' }).points).toBeTruthy();
-  expect(questionProblems({ ...valid, options: ['A', ' '] }).options).toBeTruthy();
+  expect(questionProblems({ ...valid, options: [{ content: 'A', isCorrect: true }, { content: ' ', isCorrect: false }] }).options).toBeTruthy();
 });
 
 test('xử lý đăng ký học thử: đổi trạng thái và ghi chú', async () => {

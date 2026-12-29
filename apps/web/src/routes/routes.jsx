@@ -58,6 +58,7 @@ export const routes = [
           { path: 'lessons/:lessonId', element: page(admin, 'LessonEditorPage') },
           { path: 'enrollments', element: page(admin, 'EnrollmentsPage') },
           { path: 'consultations', element: page(admin, 'ConsultationsPage') },
+          { path: 'audit-logs', element: page(admin, 'AuditLogsPage') },
           ...ACCOUNT_ROUTES,
           { path: '*', element: <NotFoundPage /> },
         ],

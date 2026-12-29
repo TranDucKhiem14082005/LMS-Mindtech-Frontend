@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Pencil, Trash2, UserPlus } from 'lucide-react';
 import { StatusBadge } from '../../components/badge.jsx';
 import { Button, ButtonLink } from '../../components/button.jsx';
+import { ExportButton } from '../../components/export-button.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
 import { Section } from '../../components/section.jsx';
 import { QueryView } from '../../components/states.jsx';
@@ -13,6 +14,7 @@ import { useCourse } from '../../features/courses/hooks/use-course.js';
 import { CreateEnrollmentDialog } from '../../features/enrollments/components/create-enrollment-dialog.jsx';
 import { EnrollmentList } from '../../features/enrollments/components/enrollment-list.jsx';
 import { AdminRoadmap } from '../../features/lessons/components/admin-roadmap.jsx';
+import { exportLessonStats } from '../../features/progress/api/progress-api.js';
 import { LessonStatsTable } from '../../features/progress/components/lesson-stats-table.jsx';
 import { StudentProgressList } from '../../features/progress/components/student-progress-list.jsx';
 import { COURSE_STATUS } from '../../utils/labels.js';
@@ -39,7 +41,7 @@ function StudentsTab({ course }) {
         <EnrollmentList courseId={course.id} prefix="dk_" />
       </Section>
       <Section title="Tiến trình học tập">
-        <StudentProgressList courseId={course.id} basePath={`/admin/courses/${course.id}/students`} canSeeRevoked />
+        <StudentProgressList courseId={course.id} basePath={`/admin/courses/${course.id}/students`} isAdmin />
       </Section>
       {isCreating && <CreateEnrollmentDialog course={course} onClose={() => setIsCreating(false)} />}
     </>
@@ -85,7 +87,11 @@ export function CourseDetailPage() {
           {tab === 'teachers' && <CourseTeachers courseId={courseId} />}
           {tab === 'students' && <StudentsTab course={course} />}
           {tab === 'stats' && (
-            <Section title="Kết quả theo bài học" description="Tính trên học sinh đang có quyền vào khóa.">
+            <Section
+              title="Kết quả theo bài học"
+              description="Tính trên học sinh đang có quyền vào khóa."
+              actions={<ExportButton fallbackName="ket-qua-theo-bai.csv" fetchFile={() => exportLessonStats(courseId)} />}
+            >
               <LessonStatsTable courseId={courseId} />
             </Section>
           )}

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Badge } from '../../../components/badge.jsx';
 import { DataTable } from '../../../components/data-table.jsx';
+import { ExportButton } from '../../../components/export-button.jsx';
 import { CheckboxField } from '../../../components/fields.jsx';
 import { FilterBar, FilterSelect, SearchField } from '../../../components/filter-bar.jsx';
 import formStyles from '../../../components/form.module.css';
@@ -11,13 +12,14 @@ import { useListParams } from '../../../hooks/use-list-params.js';
 import { useListQuery } from '../../../hooks/use-list-query.js';
 import { formatPercent } from '../../../utils/format.js';
 import { identityOf, PROGRESS_LABELS, toOptions } from '../../../utils/labels.js';
-import { listCourseStudents } from '../api/progress-api.js';
+import { exportCourseStudents, listCourseStudents } from '../api/progress-api.js';
 
-export function StudentProgressList({ courseId, basePath, canSeeRevoked = false }) {
+export function StudentProgressList({ courseId, basePath, isAdmin = false }) {
   const { params, setParam } = useListParams({ q: '', progress: '', includeRevoked: '' });
   const { includeRevoked, ...rest } = params;
-  const request = canSeeRevoked && includeRevoked === 'true' ? { ...rest, includeRevoked: true } : rest;
+  const request = isAdmin && includeRevoked === 'true' ? { ...rest, includeRevoked: true } : rest;
   const query = useListQuery(['students', courseId], request, (page, signal) => listCourseStudents(courseId, page, signal));
+  const { page: _page, ...filters } = request;
   const hasFilter = Boolean(params.q || params.progress);
 
   return (
@@ -26,8 +28,11 @@ export function StudentProgressList({ courseId, basePath, canSeeRevoked = false 
         <SearchField label="Tìm học sinh" placeholder="Tên, email, tên tài khoản" value={params.q} onChange={(value) => setParam('q', value)} />
         <FilterSelect label="Tiến trình" allLabel="Mọi tiến trình" options={toOptions(PROGRESS_LABELS)} value={params.progress} onChange={(value) => setParam('progress', value)} />
       </FilterBar>
-      {canSeeRevoked && (
-        <CheckboxField label="Gồm cả học sinh đã thu hồi quyền" checked={includeRevoked === 'true'} onChange={(event) => setParam('includeRevoked', event.target.checked ? 'true' : '')} />
+      {isAdmin && (
+        <div className={formStyles.toolbar}>
+          <CheckboxField label="Gồm cả học sinh đã thu hồi quyền" checked={includeRevoked === 'true'} onChange={(event) => setParam('includeRevoked', event.target.checked ? 'true' : '')} />
+          <ExportButton fallbackName="tien-trinh-hoc-sinh.csv" fetchFile={() => exportCourseStudents(courseId, filters)} />
+        </div>
       )}
       <QueryView
         query={query}

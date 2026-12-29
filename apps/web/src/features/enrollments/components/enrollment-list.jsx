@@ -9,7 +9,7 @@ import { useListParams } from '../../../hooks/use-list-params.js';
 import { useListQuery } from '../../../hooks/use-list-query.js';
 import { formatDate } from '../../../utils/format.js';
 import { ENROLLMENT_STATUS, identityOf, toOptions } from '../../../utils/labels.js';
-import { listCourses } from '../../courses/api/courses-api.js';
+import { CourseFilter } from '../../courses/components/course-filter.jsx';
 import { listEnrollments } from '../api/enrollments-api.js';
 import { EnrollmentActions } from './enrollment-actions.jsx';
 
@@ -17,11 +17,6 @@ const SORTS = [
   ['-createdAt', 'Mới đăng ký trước'],
   ['createdAt', 'Cũ trước'],
 ];
-
-function CourseFilter(props) {
-  const courses = useListQuery(['courses', 'options'], { pageSize: 100, sort: 'name' }, listCourses);
-  return <FilterSelect label="Khóa học" allLabel="Mọi khóa học" options={(courses.data?.data ?? []).map(({ id, name }) => [id, name])} {...props} />;
-}
 
 export function EnrollmentList({ courseId, prefix = '' }) {
   const { params, setParam } = useListParams({ q: '', status: '', courseId: '', sort: '-createdAt' }, prefix);
