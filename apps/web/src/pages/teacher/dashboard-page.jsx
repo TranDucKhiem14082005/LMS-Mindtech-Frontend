@@ -1,65 +1,71 @@
 import { Link } from 'react-router-dom';
-import { DataTable } from '../../components/data-table.jsx';
-import formStyles from '../../components/form.module.css';
+import { Badge } from '../../components/badge.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
-import { ProgressBar } from '../../components/progress-bar.jsx';
 import { Section } from '../../components/section.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
 import { useAuth } from '../../features/auth/hooks/auth-provider.jsx';
 import { useDashboard } from '../../features/dashboard/hooks/use-dashboard.js';
-import { formatPercent } from '../../utils/format.js';
+import { ClassCards } from './class-cards.jsx';
+import styles from './teacher-pages.module.css';
+
+function CoursesWithoutClass({ courses }) {
+  return (
+    <ul className={styles.rows}>
+      {courses.map(({ id, code, name }) => (
+        <li key={id} className={styles.row}>
+          <div className={styles.rowMain}>
+            <Link to={`/teacher/courses/${id}`} className={styles.rowLink}>
+              {name}
+            </Link>
+            <p className={styles.label}>{code}</p>
+          </div>
+          <Badge>Chưa có lớp</Badge>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ClassSections({ classes, coursesWithoutClass }) {
+  const byStatus = (status) => classes.filter((item) => item.status === status);
+  const active = byStatus('active');
+  const upcoming = byStatus('upcoming');
+  const finished = byStatus('finished');
+  return (
+    <>
+      <Section title="Lớp đang dạy">{active.length > 0 ? <ClassCards classes={active} showCourse /> : <p>Bạn chưa có lớp nào đang học.</p>}</Section>
+      {upcoming.length > 0 && (
+        <Section title="Lớp sắp khai giảng" description="Lớp bắt đầu học thì mới mở bài được.">
+          <ClassCards classes={upcoming} showCourse />
+        </Section>
+      )}
+      {coursesWithoutClass.length > 0 && (
+        <Section title="Khóa học chưa có lớp" description="Admin giao lớp cho bạn xong thì mới mở bài được.">
+          <CoursesWithoutClass courses={coursesWithoutClass} />
+        </Section>
+      )}
+      {finished.length > 0 && (
+        <Section title="Lớp đã kết thúc">
+          <ClassCards classes={finished} showCourse />
+        </Section>
+      )}
+    </>
+  );
+}
 
 export function DashboardPage() {
   const { user } = useAuth();
   const query = useDashboard();
   return (
     <>
-      <PageHeader title={`Xin chào, ${user.fullName}`} documentTitle="Tổng quan" lead="Theo dõi các khóa học phụ trách và mở bài cho học sinh." banner />
-      <Section title="Khóa học phụ trách">
-        <QueryView query={query} isEmpty={({ courses }) => courses.length === 0} empty={<EmptyState title="Bạn chưa được phân công khóa học">Admin sẽ phân công khóa học cho bạn.</EmptyState>}>
-          {({ courses }) => (
-            <DataTable
-              caption="Tình hình các khóa học phụ trách"
-              rows={courses}
-              rowKey={({ id }) => id}
-              columns={[
-                {
-                  key: 'name',
-                  header: 'Khóa học',
-                  render: ({ id, name, code }) => (
-                    <>
-                      <Link to={`/teacher/courses/${id}`} className={formStyles.strong}>
-                        {name}
-                      </Link>
-                      <div className={formStyles.muted}>{code}</div>
-                    </>
-                  ),
-                },
-                { key: 'students', header: 'Học sinh', align: 'right', render: ({ studentCount }) => studentCount },
-                {
-                  key: 'opened',
-                  header: 'Bài đã mở',
-                  nowrap: true,
-                  render: ({ openedLessons, totalLessons }) => (
-                    <>
-                      {openedLessons}/{totalLessons}
-                      <div className={formStyles.muted}>{totalLessons - openedLessons} bài chưa mở</div>
-                    </>
-                  ),
-                },
-                {
-                  key: 'completion',
-                  header: 'Hoàn thành trung bình',
-                  render: ({ name, averageCompletionPercent }) => (
-                    <ProgressBar label={`Hoàn thành trung bình khóa ${name}`} value={averageCompletionPercent ?? 0} max={100} text={formatPercent(averageCompletionPercent)} />
-                  ),
-                },
-                { key: 'score', header: 'Điểm ôn tập TB', align: 'right', render: ({ averageBestPercent }) => formatPercent(averageBestPercent) },
-              ]}
-            />
-          )}
-        </QueryView>
-      </Section>
+      <PageHeader title={`Xin chào, ${user.fullName}`} documentTitle="Tổng quan" lead="Chọn lớp để mở bài và theo dõi học sinh." banner />
+      <QueryView
+        query={query}
+        isEmpty={({ classes, coursesWithoutClass }) => classes.length + coursesWithoutClass.length === 0}
+        empty={<EmptyState title="Bạn chưa được giao lớp nào">Admin sẽ phân công khóa học và lớp cho bạn.</EmptyState>}
+      >
+        {(data) => <ClassSections {...data} />}
+      </QueryView>
     </>
   );
 }

@@ -42,6 +42,12 @@ async function dragDown(handle, steps = 1) {
   await settle();
 }
 
+async function choose(user, name, action) {
+  await user.click(await screen.findByRole('button', { name: `Thao tác: ${name}` }));
+  await user.click(screen.getByRole('menuitem', { name: action }));
+}
+
+const rowNames = () => screen.getAllByRole('button', { name: /^Thao tác: Bài/ }).map((button) => button.getAttribute('aria-label').replace('Thao tác: ', ''));
 const sent = (calls, method) => calls.filter((call) => call.method === method);
 
 function lessonsApi(extra) {
@@ -73,25 +79,25 @@ function editorApi({ assets = [], questions = [], ...extra } = {}) {
 
 test('lộ trình: kéo thả gửi đủ mọi bài và báo đã lưu', async () => {
   const calls = lessonsApi();
-  renderApp('/admin/courses/c1');
+  renderApp('/admin/courses/c1?tab=lessons');
   await dragDown(await screen.findByRole('button', { name: 'Kéo để sắp xếp "Bài a"' }), 2);
   await waitFor(() => expect(sent(calls, 'PUT').map(({ body }) => body)).toEqual([{ lessonIds: ['b', 'c', 'a'] }]));
   expect(await screen.findByText('Đã lưu thứ tự mới.')).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: /^Xem: / }).map((button) => button.getAttribute('aria-label'))).toEqual(['Xem: Bài b', 'Xem: Bài c', 'Xem: Bài a']);
+  expect(rowNames()).toEqual(['Bài b', 'Bài c', 'Bài a']);
 });
 
 test('lộ trình: lưu thứ tự lỗi thì báo và trả về như cũ', async () => {
   lessonsApi({ 'PUT /courses/c1/lessons/order': apiError(409, 'CONFLICT', 'Lộ trình vừa thay đổi.') });
-  renderApp('/admin/courses/c1');
+  renderApp('/admin/courses/c1?tab=lessons');
   await dragDown(await screen.findByRole('button', { name: 'Kéo để sắp xếp "Bài a"' }));
   expect(await screen.findByText('Lộ trình vừa thay đổi.')).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: /^Xem: / })[0]).toHaveAccessibleName('Xem: Bài a');
+  expect(rowNames()[0]).toBe('Bài a');
 });
 
 test('lộ trình: xem bài trong popup rồi sang trang sửa', async () => {
   lessonsApi({ 'GET /lessons/b': data({ ...lesson, id: 'b', title: 'Bài b' }), 'GET /lessons/b/questions': data([]) });
-  const { user, router } = renderApp('/admin/courses/c1');
-  await user.click(await screen.findByRole('button', { name: 'Xem: Bài b' }));
+  const { user, router } = renderApp('/admin/courses/c1?tab=lessons');
+  await choose(user, 'Bài b', 'Xem trước');
   const dialog = within(screen.getByRole('dialog', { name: 'Bài b' }));
   expect(await dialog.findByText('Nội dung bài')).toBeInTheDocument();
   await user.click(dialog.getByRole('link', { name: 'Sửa bài học' }));
@@ -100,18 +106,18 @@ test('lộ trình: xem bài trong popup rồi sang trang sửa', async () => {
 
 test('lộ trình: xóa phải xác nhận và có thông báo', async () => {
   const calls = lessonsApi();
-  const { user } = renderApp('/admin/courses/c1');
-  await user.click(await screen.findByRole('button', { name: 'Xóa: Bài b' }));
+  const { user } = renderApp('/admin/courses/c1?tab=lessons');
+  await choose(user, 'Bài b', 'Xóa bài học');
   expect(sent(calls, 'DELETE')).toHaveLength(0);
   await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Xóa bài học' }));
   expect(await screen.findByText('Đã xóa bài học.')).toBeInTheDocument();
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'Xem: Bài b' })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Thao tác: Bài b' })).not.toBeInTheDocument());
 });
 
 test('lộ trình: bài đã có học sinh xem thì hiện lý do ngay trong hộp', async () => {
   lessonsApi({ 'DELETE /lessons/b': apiError(409, 'IN_USE', 'Bài học đã có học sinh xem.') });
-  const { user } = renderApp('/admin/courses/c1');
-  await user.click(await screen.findByRole('button', { name: 'Xóa: Bài b' }));
+  const { user } = renderApp('/admin/courses/c1?tab=lessons');
+  await choose(user, 'Bài b', 'Xóa bài học');
   const dialog = within(screen.getByRole('alertdialog'));
   await user.click(dialog.getByRole('button', { name: 'Xóa bài học' }));
   expect(await dialog.findByText('Bài học đã có học sinh xem.')).toBeInTheDocument();
@@ -132,7 +138,7 @@ test('trang soạn: xóa bài khi còn thay đổi chưa lưu thì về khóa, k
   });
   const { user, router } = renderApp('/admin/lessons/l1');
   await user.type(await screen.findByLabelText(/^Tên bài học/), ' mới');
-  await user.click(screen.getByRole('button', { name: 'Xóa bài học' }));
+  await choose(user, 'Cảm biến', 'Xóa bài học');
   await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Xóa bài học' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/admin/courses/c1'));
   expect(await screen.findByText('Lộ trình chưa có bài học')).toBeInTheDocument();
@@ -145,7 +151,7 @@ test('trang soạn: xóa bài khi còn thay đổi chưa lưu thì về khóa, k
 test('câu hỏi: xem đủ lựa chọn, đáp án đúng ghi bằng chữ, chuyển sang sửa', async () => {
   editorApi({ questions: [question] });
   const { user } = renderApp('/admin/lessons/l1');
-  await user.click(await screen.findByRole('button', { name: 'Xem: Robot có gì?' }));
+  await choose(user, 'Robot có gì?', 'Xem câu hỏi');
   const dialog = within(screen.getByRole('dialog', { name: 'Xem câu hỏi' }));
   const options = within(dialog.getByRole('list', { name: 'Các lựa chọn' })).getAllByRole('listitem');
   expect(options.map(({ textContent }) => textContent)).toEqual(['Động cơĐáp án đúng', 'Cánh', 'Lá']);
@@ -169,10 +175,10 @@ test('câu hỏi: kéo thả đổi thứ tự, xóa có thông báo', async () 
   const { user } = renderApp('/admin/lessons/l1');
   await dragDown(await screen.findByRole('button', { name: 'Kéo để sắp xếp "Robot có gì?"' }));
   await waitFor(() => expect(sent(calls, 'PUT').map(({ body }) => body)).toEqual([{ questionIds: ['q2', 'q1'] }]));
-  await user.click(screen.getByRole('button', { name: 'Xóa: Câu hai' }));
+  await choose(user, 'Câu hai', 'Xóa câu hỏi');
   await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Xóa câu hỏi' }));
   expect(await screen.findByText('Đã xóa câu hỏi.')).toBeInTheDocument();
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'Xóa: Câu hai' })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Thao tác: Câu hai' })).not.toBeInTheDocument());
 });
 
 test('soạn câu hỏi: kéo lựa chọn thì đáp án đúng đi theo, bỏ lựa chọn khác không đổi đáp án', async () => {
@@ -232,12 +238,12 @@ test('tệp: kéo thả và nút lên xuống đều lưu thứ tự', async () 
 test('tệp: xem trước, sửa tên, sửa link và xóa đều qua popup', async () => {
   const calls = editorApi({ assets: [image, link], 'PATCH /assets/a1': data(image), 'PATCH /assets/a2': data(link), 'DELETE /assets/a1': { status: 204 } });
   const { user } = renderApp('/admin/lessons/l1');
-  await user.click(await screen.findByRole('button', { name: 'Xem so-do.png' }));
+  await choose(user, 'so-do.png', 'Xem trước');
   let dialog = within(screen.getByRole('dialog', { name: 'Xem trước' }));
   expect(dialog.getByRole('img', { name: 'so-do.png' })).toHaveAttribute('src', '/api/v1/assets/a1/content');
   await user.click(dialog.getByRole('button', { name: 'Đóng' }));
 
-  await user.click(screen.getByRole('button', { name: 'Sửa so-do.png' }));
+  await choose(user, 'so-do.png', 'Sửa tên');
   dialog = within(screen.getByRole('dialog', { name: 'Sửa tên tệp' }));
   expect(dialog.queryByLabelText(/^Link video/)).not.toBeInTheDocument();
   await user.clear(dialog.getByLabelText(/^Tên tệp/));
@@ -246,7 +252,7 @@ test('tệp: xem trước, sửa tên, sửa link và xóa đều qua popup', as
   expect(await screen.findByText('Đã lưu thay đổi.')).toBeInTheDocument();
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-  await user.click(screen.getByRole('button', { name: 'Sửa Phim' }));
+  await choose(user, 'Phim', 'Sửa link');
   dialog = within(screen.getByRole('dialog', { name: 'Sửa link video' }));
   await user.clear(dialog.getByLabelText(/^Link video/));
   await user.type(dialog.getByLabelText(/^Link video/), 'http://vimeo.com/1');
@@ -258,7 +264,7 @@ test('tệp: xem trước, sửa tên, sửa link và xóa đều qua popup', as
   await waitFor(() => expect(sent(calls, 'PATCH').map(({ body }) => body)).toEqual([{ name: 'Sơ đồ' }, { name: 'Phim', externalUrl: 'https://vimeo.com/1' }]));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-  await user.click(screen.getByRole('button', { name: 'Xóa so-do.png' }));
+  await choose(user, 'so-do.png', 'Xóa');
   await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Xóa tệp' }));
   expect(await screen.findByText('Đã xóa tệp.')).toBeInTheDocument();
 });

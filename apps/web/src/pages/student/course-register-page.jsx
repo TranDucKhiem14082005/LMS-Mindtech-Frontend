@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Alert } from '../../components/alert.jsx';
-import { StatusBadge } from '../../components/badge.jsx';
 import { Button } from '../../components/button.jsx';
 import { FilterBar, SearchField } from '../../components/filter-bar.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
@@ -12,11 +11,11 @@ import { listPublicCourses } from '../../features/courses/api/courses-api.js';
 import { CourseCard, CourseGrid } from '../../features/courses/components/course-card.jsx';
 import { CourseIntroDialog } from '../../features/courses/components/course-intro-dialog.jsx';
 import { listMyEnrollments } from '../../features/enrollments/api/enrollments-api.js';
-import { RequestEnrollment } from '../../features/enrollments/components/request-enrollment.jsx';
+import { MyEnrollmentStatus, RequestEnrollment } from '../../features/enrollments/components/request-enrollment.jsx';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
 import { formatDate } from '../../utils/format.js';
-import { MY_ENROLLMENT_STATUS } from '../../utils/labels.js';
+import { ClassLine } from './class-line.jsx';
 import styles from './student-pages.module.css';
 
 function MyRequests({ query }) {
@@ -25,13 +24,14 @@ function MyRequests({ query }) {
       <QueryView query={query} isEmpty={(items) => items.length === 0} empty={<p>Em chưa gửi yêu cầu nào.</p>}>
         {(items) => (
           <ul className={styles.results}>
-            {items.map(({ id, status, course, updatedAt }) => (
+            {items.map(({ id, status, course, class: courseClass, transferredTo, updatedAt }) => (
               <li key={id} className={styles.result}>
                 <div className={styles.resultMain}>
                   <strong>{course.name}</strong>
+                  {status === 'granted' && <ClassLine courseClass={courseClass} />}
                   <p className={styles.muted}>Cập nhật {formatDate(updatedAt)}</p>
                 </div>
-                <StatusBadge map={MY_ENROLLMENT_STATUS} value={status} />
+                <MyEnrollmentStatus status={status} transferredTo={transferredTo} />
               </li>
             ))}
           </ul>
@@ -46,7 +46,7 @@ export function CourseRegisterPage() {
   const [introOf, setIntroOf] = useState(null);
   const courses = useListQuery(['public-courses'], params, listPublicCourses);
   const enrollments = useQuery({ queryKey: ['my-enrollments'], queryFn: ({ signal }) => listMyEnrollments(signal) });
-  const statusOf = (courseId) => enrollments.data.find(({ course }) => course.id === courseId)?.status;
+  const enrollmentOf = (courseId) => enrollments.data.find(({ course }) => course.id === courseId);
 
   return (
     <>
@@ -72,7 +72,7 @@ export function CourseRegisterPage() {
                     <Button onClick={() => setIntroOf(course)} aria-label={`Xem giới thiệu khóa ${course.name}`}>
                       Xem giới thiệu
                     </Button>
-                    {enrollments.data && <RequestEnrollment course={course} status={statusOf(course.id)} />}
+                    {enrollments.data && <RequestEnrollment course={course} enrollment={enrollmentOf(course.id)} />}
                   </CourseCard>
                 ))}
               </CourseGrid>

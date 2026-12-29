@@ -8,6 +8,16 @@ export const COURSE_STATUS = {
   active: { label: 'Đang hoạt động', tone: 'success' },
   inactive: { label: 'Ngừng hoạt động', tone: 'error' },
 };
+export const COURSE_LEVEL = {
+  basic: { label: 'Cơ bản', tone: 'success' },
+  intermediate: { label: 'Trung cấp', tone: 'cool' },
+  advanced: { label: 'Nâng cao', tone: 'warm' },
+};
+export const CLASS_STATUS = {
+  active: { label: 'Đang học', tone: 'success' },
+  upcoming: { label: 'Sắp khai giảng', tone: 'cool' },
+  finished: { label: 'Đã kết thúc', tone: 'neutral' },
+};
 export const ENROLLMENT_STATUS = {
   pending: { label: 'Chờ xác nhận', tone: 'warm' },
   confirmed: { label: 'Đã xác nhận', tone: 'cool' },
@@ -50,6 +60,9 @@ export const AUDIT_ACTIONS = {
   question_permission_revoked: { label: 'Tắt quyền soạn câu hỏi', tone: 'error' },
   lesson_opened: { label: 'Mở bài', tone: 'cool' },
   lesson_closed: { label: 'Khóa bài', tone: 'neutral' },
+  class_teacher_assigned: { label: 'Phân công dạy lớp', tone: 'success' },
+  class_teacher_removed: { label: 'Gỡ giáo viên khỏi lớp', tone: 'error' },
+  student_class_changed: { label: 'Đổi lớp học sinh', tone: 'cool' },
 };
 export const NAME_SORTS = [
   ['-createdAt', 'Mới tạo trước'],
@@ -57,5 +70,7 @@ export const NAME_SORTS = [
   ['name', 'Tên A-Z'],
   ['-name', 'Tên Z-A'],
 ];
+// Admin thường đặt tên lớp là "Lớp 1", nên chỉ thêm chữ "lớp" khi tên chưa có.
+export const classTitle = (name) => (/^lớp\s/i.test(name) ? name : `lớp ${name}`);
 export const toOptions = (map) => Object.entries(map).map(([value, item]) => [value, item.label ?? item]);
 export const identityOf = (user) => user.email ?? user.username ?? '';

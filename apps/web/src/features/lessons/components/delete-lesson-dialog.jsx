@@ -8,7 +8,7 @@ export function DeleteLessonDialog({ lesson, onDeleted, onClose }) {
       name={lesson.title}
       confirmLabel="Xóa bài học"
       remove={() => deleteLesson(lesson.id)}
-      invalidate={['lessons', 'course', 'courses']}
+      invalidate={['lessons', 'lesson-stats', 'classes', 'class', 'course', 'courses']}
       successMessage="Đã xóa bài học."
       onDeleted={onDeleted}
       onClose={onClose}

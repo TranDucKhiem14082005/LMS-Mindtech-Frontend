@@ -55,7 +55,7 @@
   text-align: right;
 }
 
-@media (max-width: 1000px) {
+@media (min-width: 641px) and (max-width: 1000px) {
   .table th,
   .table td {
     padding-inline: 10px;
@@ -70,16 +70,69 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1399px) {
+@media (min-width: 641px) and (max-width: 1399px) {
   .table .wideOnly {
     display: none;
   }
 }
 
+/* Màn hình hẹp: mỗi dòng thành một thẻ, tên cột đứng trước giá trị để không phải cuộn ngang. */
 @media (max-width: 640px) {
-  .table td.sticky.nowrap {
-    width: 124px;
-    min-width: 124px;
-    white-space: normal;
+  .scroll {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .table tr + tr {
+    margin-top: var(--space-1);
+  }
+
+  .table td,
+  .table .right {
+    display: block;
+    padding: 6px 0;
+    border-top: 0;
+    text-align: left;
+  }
+
+  .table td[data-label] {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+
+  .table td[data-label]::before {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    content: attr(data-label);
+  }
+
+  .table tbody tr:hover td {
+    background: transparent;
   }
 }

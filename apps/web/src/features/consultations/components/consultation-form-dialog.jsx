@@ -38,7 +38,7 @@ export function ConsultationFormDialog({ request, onClose }) {
   const { values, changes, isDirty, bind } = useForm(toValues(request));
   const courses = useListQuery(['courses', 'options'], { pageSize: 100, sort: 'name' }, listCourses);
   const mutation = useApiMutation((body) => (isNew ? createConsultation(body) : updateConsultation(request.id, body)), {
-    invalidate: ['consultations'],
+    invalidate: ['consultations', 'dashboard'],
     toastError: false,
     successMessage: (saved) => (isNew ? `Đã thêm đăng ký học thử của ${saved.parentName}.` : `Đã lưu đăng ký học thử của ${saved.parentName}.`),
     onSuccess: onClose,

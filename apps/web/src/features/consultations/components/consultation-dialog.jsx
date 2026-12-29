@@ -14,7 +14,7 @@ export function ConsultationDialog({ request, onClose }) {
   const [status, setStatus] = useState(request.status);
   const [note, setNote] = useState(request.note);
   const mutation = useApiMutation(() => updateConsultation(request.id, { status, note }), {
-    invalidate: ['consultations'],
+    invalidate: ['consultations', 'dashboard'],
     toastError: false,
     successMessage: () => `Đã cập nhật đăng ký của ${request.parentName}.`,
     onSuccess: onClose,

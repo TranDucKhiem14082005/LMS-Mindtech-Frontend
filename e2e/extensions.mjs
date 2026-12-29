@@ -66,6 +66,40 @@ async function create(page, path, body) {
   check(status < 300, `POST ${path} trả ${status}`);
   return data;
 }
+
+// Thao tác giao diện về lớp và cấp quyền. Đổi giao diện thì chỉ sửa selector trong các hàm này.
+const at = (role, path) => `${WEB}/${role}${path}`;
+const uiCourseTab = (page, courseId, tab) => page.goto(at('admin', `/courses/${courseId}?tab=${tab}`));
+async function uiGrant(page, student, classId) {
+  await page.goto(at('admin', `/enrollments?q=${encodeURIComponent(student)}`));
+  await button(page, `Cấp quyền: ${student}`).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel(/^Lớp/).selectOption(classId);
+  await button(dialog, 'Cấp quyền').click();
+  await seen(page, 'đã cấp quyền.');
+}
+async function uiOpenLesson(page, classId, title) {
+  await page.goto(at('teacher', `/classes/${classId}`));
+  await button(page, `Mở bài ${title}`).click();
+  await button(page.getByRole('alertdialog'), 'Mở bài').click();
+  await seen(page, `Đã mở bài "${title}"`);
+}
+async function uiCloseLesson(page, courseId, classId, title) {
+  await page.goto(at('admin', `/courses/${courseId}/classes/${classId}?tab=lessons`));
+  await button(page, `Khóa bài: ${title}`).click();
+  const dialog = page.getByRole('alertdialog');
+  await dialog.getByText(/1 học sinh/).waitFor();
+  await shot(page, 'close-lesson');
+  await button(dialog, 'Khóa bài').click();
+  await seen(page, `Đã khóa bài "${title}"`);
+}
+async function uiLessonHistory(page, courseId, title) {
+  await uiCourseTab(page, courseId, 'lessons');
+  await button(page, `Thao tác: ${title}`).click();
+  await page.getByRole('menuitem', { name: 'Lịch sử mở, khóa' }).click();
+  return page.getByRole('dialog');
+}
+
 async function feature(code, run) {
   current = code;
   try {
@@ -83,10 +117,11 @@ const course = await create(admin, '/courses', { code: `MR-${RUN}`, name: `Khóa
 const lesson = await create(admin, `/courses/${course.id}/lessons`, { title: 'Bài cảm biến' });
 const bank = await create(admin, `/courses/${course.id}/lessons`, { title: 'Bài ngân hàng' });
 await create(admin, `/courses/${course.id}/teachers`, { teacherId: teacher.id });
+const CLASS = `Lớp mở rộng ${RUN}`;
+const group = await create(admin, `/courses/${course.id}/classes`, { name: CLASS, status: 'active', teacherIds: [teacher.id] });
 const teacherPage = await login(`gvx.${RUN}`);
 const student = await newPage();
 const NAME = `Em Mở Rộng ${RUN}`;
-const at = (role, path) => `${WEB}/${role}${path}`;
 const question = (page, prompt) => page.locator('fieldset').filter({ hasText: prompt });
 const review = (page, prompt) => page.locator('main ol > li').filter({ hasText: prompt });
 
@@ -109,10 +144,10 @@ await feature('M7.2 Gửi yêu cầu đăng ký khóa học', async () => {
   await shot(student, 'course-register');
   const blocked = await call(student, 'GET', `/courses/${course.id}`);
   check(blocked.status === 403, 'Gửi yêu cầu xong đã vào được khóa học');
-  await admin.goto(at('admin', '/enrollments'));
-  await button(admin, `Cấp quyền: ${NAME}`).first().click();
-  await seen(admin, 'đã cấp quyền.');
-  check((await call(student, 'GET', `/courses/${course.id}`)).status === 200, 'Đã cấp quyền mà chưa vào được khóa học');
+  await uiGrant(admin, NAME, group.id);
+  const granted = await call(student, 'GET', `/courses/${course.id}`);
+  check(granted.status === 200, 'Đã cấp quyền mà chưa vào được khóa học');
+  check(granted.data.class?.name === CLASS, 'Cấp quyền kèm lớp mà học sinh chưa có lớp');
 });
 
 await feature('M9.4 Dạng câu hỏi mới, có hình ảnh', async () => {
@@ -149,10 +184,7 @@ await feature('M9.4 Dạng câu hỏi mới, có hình ảnh', async () => {
   await seen(admin, 'Đã lưu ảnh câu hỏi.');
   await button(admin, 'Xong').click();
 
-  await teacherPage.goto(at('teacher', `/courses/${course.id}`));
-  await button(teacherPage, 'Mở bài Bài cảm biến').click();
-  await button(teacherPage, 'Mở bài').last().click();
-  await seen(teacherPage, 'Đã mở bài "Bài cảm biến".');
+  await uiOpenLesson(teacherPage, group.id, 'Bài cảm biến');
 
   await student.goto(at('student', `/lessons/${lesson.id}`));
   await student.getByRole('link', { name: 'Làm ôn tập' }).click();
@@ -181,7 +213,7 @@ await feature('M9.5 Giải thích đáp án', async () => {
 await feature('M9.6 Giáo viên quản lý câu hỏi', async () => {
   const body = { type: 'true_false', prompt: 'Câu của cô', points: 1, options: [{ content: 'Đúng', isCorrect: true }, { content: 'Sai', isCorrect: false }] };
   check((await call(teacherPage, 'POST', `/lessons/${lesson.id}/questions`, body)).status === 403, 'Giáo viên chưa được cấp quyền vẫn thêm được câu hỏi');
-  await admin.goto(at('admin', `/courses/${course.id}?tab=teachers`));
+  await uiCourseTab(admin, course.id, 'teachers');
   await admin.getByLabel(`Cho phép ${teacher.fullName} soạn câu hỏi`).click();
   await seen(admin, 'soạn được câu hỏi của khóa này.');
   await shot(admin, 'teachers');
@@ -204,7 +236,7 @@ await feature('M9.7 Ngân hàng câu hỏi', async () => {
   await admin.getByLabel('Số câu mỗi lượt').fill('3');
   await button(admin, 'Lưu bài học').click();
   await seen(admin, 'Đã lưu bài học.');
-  await create(teacherPage, `/lessons/${bank.id}/open`);
+  await create(teacherPage, `/classes/${group.id}/lessons/${bank.id}/open`);
   await call(student, 'GET', `/lessons/${bank.id}`);
   const prompts = async () => {
     await student.goto(at('student', `/lessons/${bank.id}/quiz`));
@@ -225,12 +257,7 @@ await feature('M9.7 Ngân hàng câu hỏi', async () => {
 });
 
 await feature('M8.3 Khóa lại bài đã mở', async () => {
-  await admin.goto(at('admin', `/courses/${course.id}`));
-  await button(admin, 'Khóa bài: Bài cảm biến').click();
-  await admin.getByRole('alertdialog').getByText(/1 học sinh đang có quyền/).waitFor();
-  await shot(admin, 'close-lesson');
-  await button(admin, 'Khóa bài').last().click();
-  await seen(admin, 'Đã khóa bài "Bài cảm biến".');
+  await uiCloseLesson(admin, course.id, group.id, 'Bài cảm biến');
   for (const path of ['', '/quiz', '/attempts']) check((await call(student, 'GET', `/lessons/${lesson.id}${path}`)).status === 403, `Học sinh vẫn vào được ${path || 'bài'} sau khi khóa`);
   await student.goto(at('student', `/courses/${course.id}`));
   await seen(student, 'Đang khóa');
@@ -238,12 +265,9 @@ await feature('M8.3 Khóa lại bài đã mở', async () => {
   await shot(student, 'roadmap-locked');
   await student.goto(at('student', ''));
   await student.getByRole('heading', { level: 1 }).waitFor();
-  await button(admin, 'Lịch sử mở, khóa: Bài cảm biến').click();
-  await admin.getByRole('dialog').getByRole('row').nth(2).waitFor();
-  await teacherPage.goto(at('teacher', `/courses/${course.id}`));
-  await button(teacherPage, 'Mở bài Bài cảm biến').click();
-  await button(teacherPage, 'Mở bài').last().click();
-  await seen(teacherPage, 'Đã mở bài "Bài cảm biến".');
+  const history = await uiLessonHistory(admin, course.id, 'Bài cảm biến');
+  await history.getByRole('row').nth(2).waitFor();
+  await uiOpenLesson(teacherPage, group.id, 'Bài cảm biến');
   const { data } = await call(student, 'GET', `/lessons/${lesson.id}/attempts`);
   check(data.length === 1, 'Khóa rồi mở lại làm mất lượt làm bài');
 });
@@ -254,7 +278,7 @@ await feature('M13.6 Nhật ký thao tác', async () => {
   await admin.getByRole('heading', { name: 'Nhật ký', level: 1 }).waitFor();
   const { data } = await call(admin, 'GET', `/audit-logs?courseId=${course.id}&pageSize=50`);
   const count = (action) => data.filter((item) => item.action === action).length;
-  const expected = { enrollment_granted: 1, teacher_assigned: 1, question_permission_granted: 1, question_permission_revoked: 1, lesson_opened: 3, lesson_closed: 1 };
+  const expected = { enrollment_granted: 1, teacher_assigned: 1, class_teacher_assigned: 1, question_permission_granted: 1, question_permission_revoked: 1, lesson_opened: 3, lesson_closed: 1 };
   for (const [action, total] of Object.entries(expected)) check(count(action) === total, `Nhật ký ${action}: ${count(action)}, cần ${total}`);
   await admin.getByLabel('Tìm theo tên').fill(NAME);
   await admin.getByRole('row').filter({ hasText: NAME }).waitFor();
@@ -264,13 +288,46 @@ await feature('M13.6 Nhật ký thao tác', async () => {
 
 await feature('M10.2 Xuất báo cáo CSV', async () => {
   for (const [tab, text] of [['students', NAME], ['stats', 'Bài cảm biến']]) {
-    await admin.goto(at('admin', `/courses/${course.id}?tab=${tab}`));
+    await uiCourseTab(admin, course.id, tab);
     const [download] = await Promise.all([admin.waitForEvent('download'), button(admin, 'Xuất CSV').click()]);
     const csv = await readFile(await download.path(), 'utf8');
     check(csv.startsWith('\uFEFF') && csv.includes(text), `Tệp CSV ${tab} thiếu dữ liệu hoặc sai mã hóa`);
     check(download.suggestedFilename().endsWith('.csv'), 'Tên tệp không có đuôi .csv');
   }
   await shot(admin, 'stats');
+});
+
+await feature('Quy tắc lớp học', async () => {
+  const url = `/courses/${course.id}/classes`;
+  const finished = await create(admin, url, { name: `Lớp đã xong ${RUN}`, status: 'finished', teacherIds: [teacher.id] });
+  const empty = await create(admin, url, { name: `Lớp sắp mở ${RUN}` });
+  check((await call(admin, 'POST', url, { name: CLASS })).status === 409, 'Tạo được hai lớp trùng tên trong một khóa');
+  check((await call(teacherPage, 'POST', `/classes/${finished.id}/lessons/${lesson.id}/open`)).status === 409, 'Mở được bài cho lớp đã kết thúc');
+  check((await call(teacherPage, 'GET', `/classes/${empty.id}`)).status === 403, 'Giáo viên xem được lớp mình không dạy');
+  check((await call(student, 'GET', url)).status === 403, 'Học sinh xem được danh sách lớp');
+  const [enrollment] = (await call(admin, 'GET', `/enrollments?classId=${group.id}`)).data;
+  const setClass = (classId) => call(admin, 'PATCH', `/enrollments/${enrollment.id}`, { classId });
+  check((await setClass(finished.id)).status === 400, 'Xếp được học sinh vào lớp đã kết thúc');
+  check((await setClass(null)).status === 200, 'Không bỏ được lớp của học sinh');
+  check((await call(student, 'GET', `/lessons/${lesson.id}`)).status === 403, 'Chưa xếp lớp mà học sinh vẫn vào được bài');
+  check((await call(student, 'GET', `/courses/${course.id}`)).status === 200, 'Bỏ lớp làm học sinh mất quyền vào khóa');
+  await setClass(group.id);
+  check((await call(student, 'GET', `/lessons/${lesson.id}`)).status === 200, 'Xếp lại lớp mà học sinh chưa vào được bài đã mở');
+  check((await call(admin, 'DELETE', `/classes/${group.id}`)).status === 409, 'Xóa được lớp đang có học sinh');
+  check((await call(admin, 'DELETE', `/classes/${empty.id}`)).status === 204, 'Không xóa được lớp trống');
+});
+
+await feature('Chuyển khóa khi đang chờ duyệt', async () => {
+  const from = await create(admin, '/courses', { code: `MR1-${RUN}`, name: `Khóa đang chờ ${RUN}`, status: 'active' });
+  const to = await create(admin, '/courses', { code: `MR2-${RUN}`, name: `Khóa chuyển đến ${RUN}`, status: 'active' });
+  const { id: studentId } = (await call(student, 'GET', '/me')).data;
+  const waiting = await create(admin, '/enrollments', { studentId, courseId: from.id });
+  const moved = await create(admin, `/enrollments/${waiting.id}/transfer`, { courseId: to.id });
+  check(moved.status === 'pending' && moved.grantedAt === null, 'Chuyển đăng ký đang chờ lại thành được cấp quyền');
+  const own = (await call(student, 'GET', '/me/enrollments')).data.find((item) => item.id === waiting.id);
+  check(own.status === 'cancelled' && own.transferredTo?.id === to.id, 'Đăng ký cũ chưa hủy hoặc thiếu khóa đã chuyển đến');
+  check((await call(student, 'GET', `/courses/${to.id}`)).status === 403, 'Đăng ký đang chờ mà đã vào được khóa mới');
+  check((await call(admin, 'POST', `/enrollments/${moved.id}/transfer`, { courseId: course.id })).status === 409, 'Chuyển được sang khóa đang học');
 });
 
 await browser.close();

@@ -11,12 +11,14 @@ test('nhật ký: hiện tên đã lưu, lọc theo thao tác và khóa học, c
   const logs = [
     { id: 'n1', action: 'enrollment_granted', actor: { id: null, fullName: 'Admin Cũ' }, course: { id: 'c1', name: 'Robotics' }, lesson: null, target: { id: 's1', fullName: 'Bé An' }, createdAt: AT },
     { id: 'n2', action: 'lesson_closed', actor: { id: 'a', fullName: 'Quản Trị' }, course: null, lesson: { id: 'l1', title: 'Cảm biến' }, target: null, createdAt: AT },
+    { id: 'n3', action: 'student_class_changed', actor: { id: 'a', fullName: 'Quản Trị' }, course: { id: 'c1', name: 'Robotics' }, class: { id: 'k1', name: 'Sáng thứ 7' }, lesson: null, target: { id: 's1', fullName: 'Bé An' }, createdAt: AT },
   ];
   const calls = mockApi({ ...me, 'GET /audit-logs': ({ query }) => list(query.get('action') ? [] : logs), 'GET /courses': list([course]) });
   const { user } = renderApp('/admin/audit-logs');
   const rows = await screen.findAllByRole('row');
   expect(rows[1]).toHaveTextContent(/Cấp quyền học sinh.*Bé An.*Robotics.*Admin Cũ/);
   expect(rows[2]).toHaveTextContent(/Khóa bài.*Cảm biến.*Quản Trị/);
+  expect(rows[3]).toHaveTextContent(/Đổi lớp học sinh.*Bé An.*Robotics - Sáng thứ 7/);
   expect(screen.getByRole('link', { name: 'Nhật ký' })).toHaveAttribute('aria-current', 'page');
   await user.selectOptions(screen.getByLabelText('Khóa học'), 'c1');
   await user.selectOptions(screen.getByLabelText('Thao tác'), 'teacher_revoked');
@@ -85,8 +87,9 @@ test('xuất CSV theo bài lỗi thì báo, không tải tệp', async () => {
 });
 
 test('giáo viên không có nút xuất CSV', async () => {
-  mockApi({ 'GET /auth/session': data(USERS.teacher), 'GET /courses/c1': data(course), 'GET /courses/c1/students': list([]) });
-  renderApp('/teacher/courses/c1?tab=students');
-  await screen.findByText('Khóa học chưa có học sinh');
+  const courseClass = { id: 'k1', name: 'Lớp 1', status: 'active', startDate: null, endDate: null, note: '', course, teachers: [], lessonCount: 1, openedLessonCount: 0, studentCount: 0, averageCompletionPercent: 0, averageBestPercent: null };
+  mockApi({ 'GET /auth/session': data(USERS.teacher), 'GET /classes/k1': data(courseClass), 'GET /courses/c1/students': list([]) });
+  renderApp('/teacher/classes/k1?tab=students');
+  await screen.findByText('Lớp chưa có học sinh');
   expect(screen.queryByRole('button', { name: 'Xuất CSV' })).not.toBeInTheDocument();
 });

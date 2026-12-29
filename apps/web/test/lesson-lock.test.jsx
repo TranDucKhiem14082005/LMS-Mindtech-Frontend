@@ -3,22 +3,28 @@ import { expect, test } from 'vitest';
 import { apiError, data, mockApi, renderApp, USERS } from './render-app.jsx';
 
 const AT = '2026-12-01T03:00:00.000Z';
-const course = { id: 'c1', code: 'RBS', name: 'Robotics', status: 'active', studentCount: 12, lessonCount: 1, openedLessonCount: 1 };
-const log = (id, action, fullName) => ({ id, action, actor: { id: 'u', fullName }, course: { id: 'c1', name: 'Robotics' }, lesson: { id: 'l1', title: 'Cảm biến' }, target: null, createdAt: AT });
+const course = { id: 'c1', code: 'RBS', name: 'Robotics', status: 'active', studentCount: 12, classCount: 2, lessonCount: 1 };
+const log = (id, action, fullName) => ({ id, action, actor: { id: 'u', fullName }, course: { id: 'c1', name: 'Robotics' }, lesson: { id: 'l1', title: 'Cảm biến' }, class: { id: 'k1', name: 'Tối thứ Ba' }, target: null, createdAt: AT });
 
 function setup(role, path, extra) {
-  let isOpen = true;
-  const lesson = () => ({ id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen, openedAt: isOpen ? AT : null, openedBy: null, hasQuiz: true, isActive: true, completeOnView: false, quizQuestionCount: null, content: 'Nội dung', practiceGuide: '', assets: [] });
+  const open = { k1: true, k2: true };
+  const opening = (id) => ({ isOpen: open[id], openedAt: open[id] ? AT : null, openedBy: null });
+  const lesson = () => ({
+    id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: true, openedAt: null, openedBy: null, openClassCount: Object.values(open).filter(Boolean).length,
+    hasQuiz: true, isActive: true, completeOnView: false, quizQuestionCount: null, content: 'Nội dung', practiceGuide: '', assets: [],
+    classes: [{ id: 'k1', name: 'Tối thứ Ba', status: 'active', ...opening('k1') }, { id: 'k2', name: 'Sáng Chủ nhật', status: 'active', ...opening('k2') }],
+  });
   const calls = mockApi({
     'GET /auth/session': data(USERS[role]),
     'GET /courses/c1': data(course),
+    'GET /courses/c1/classes': data([]),
     'GET /courses/c1/lessons': () => data([lesson()]),
     'GET /courses/c1/lesson-stats': data({ studentCount: 12, lessons: [] }),
     'GET /lessons/l1': () => data(lesson()),
     'GET /lessons/l1/questions': data([]),
     'GET /lessons/l1/history': data([log('h2', 'lesson_closed', 'Quản Trị'), log('h1', 'lesson_opened', 'Cô Hoa')]),
-    'POST /lessons/l1/close': () => {
-      isOpen = false;
+    'POST /classes/k1/lessons/l1/close': () => {
+      open.k1 = false;
       return data(lesson());
     },
     ...extra,
@@ -26,36 +32,46 @@ function setup(role, path, extra) {
   return { calls, ...renderApp(path) };
 }
 
-test('Admin khóa bài ở lộ trình: cảnh báo số học sinh, xác nhận mới gửi', async () => {
-  const { user, calls } = setup('admin', '/admin/courses/c1');
-  await user.click(await screen.findByRole('button', { name: 'Khóa bài: Cảm biến' }));
+const rowOf = async (name) => within((await screen.findByRole('link', { name })).closest('li'));
+
+test('Admin khóa bài cho một lớp: nêu lớp, xác nhận mới gửi, lớp khác không đổi', async () => {
+  const { user, calls } = setup('admin', '/admin/lessons/l1');
+  await user.click((await rowOf('Tối thứ Ba')).getByRole('button', { name: /^Khóa bài/ }));
   const dialog = screen.getByRole('alertdialog', { name: 'Khóa lại bài học?' });
-  expect(dialog).toHaveTextContent('12 học sinh đang có quyền sẽ bị chặn khỏi bài Cảm biến ngay');
+  expect(dialog).toHaveTextContent(/Tối thứ Ba sẽ bị chặn khỏi bài Cảm biến ngay/);
   expect(dialog).toHaveTextContent('Tiến trình và các lượt làm bài được giữ nguyên');
   expect(calls.some(({ method }) => method === 'POST')).toBe(false);
   await user.click(within(dialog).getByRole('button', { name: 'Khóa bài' }));
-  expect(await screen.findByText('Đã khóa bài "Cảm biến".')).toBeInTheDocument();
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'Khóa bài: Cảm biến' })).not.toBeInTheDocument());
+  expect(await screen.findByText(/^Đã khóa bài "Cảm biến"/)).toBeInTheDocument();
+  expect(calls.filter(({ method }) => method === 'POST').map(({ path }) => path)).toEqual(['/classes/k1/lessons/l1/close']);
+  const closed = await rowOf('Tối thứ Ba');
+  await waitFor(() => expect(closed.queryByRole('button', { name: /^Khóa bài/ })).not.toBeInTheDocument());
+  expect((await rowOf('Sáng Chủ nhật')).getByRole('button', { name: /^Khóa bài/ })).toBeInTheDocument();
 });
 
-test('trang soạn bài: khóa bài lỗi thì báo trong hộp', async () => {
-  const { user } = setup('admin', '/admin/lessons/l1', { 'POST /lessons/l1/close': apiError(500, 'INTERNAL_ERROR', 'Hệ thống đang bận.') });
-  await user.click(await screen.findByRole('button', { name: 'Khóa bài' }));
+test('khóa bài lỗi thì báo trong hộp', async () => {
+  const { user } = setup('admin', '/admin/lessons/l1', { 'POST /classes/k1/lessons/l1/close': apiError(500, 'INTERNAL_ERROR', 'Hệ thống đang bận.') });
+  await user.click((await rowOf('Tối thứ Ba')).getByRole('button', { name: /^Khóa bài/ }));
   const dialog = within(screen.getByRole('alertdialog'));
   await user.click(dialog.getByRole('button', { name: 'Khóa bài' }));
   expect(await dialog.findByText('Hệ thống đang bận.')).toBeInTheDocument();
 });
 
 test.each([
-  ['admin', '/admin/lessons/l1', 'Lịch sử mở, khóa'],
-  ['teacher', '/teacher/courses/c1', 'Lịch sử mở, khóa: Cảm biến'],
-])('%s xem lịch sử mở, khóa bài', async (role, path, name) => {
+  ['admin', '/admin/lessons/l1'],
+  ['teacher', '/teacher/courses/c1'],
+])('%s xem lịch sử mở, khóa bài', async (role, path) => {
   const { user } = setup(role, path);
-  await user.click(await screen.findByRole('button', { name }));
+  if (role === 'admin') {
+    await user.click(await screen.findByRole('button', { name: 'Thao tác: Cảm biến' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Lịch sử mở, khóa' }));
+  } else {
+    await user.click(await screen.findByRole('button', { name: 'Lịch sử mở, khóa: Cảm biến' }));
+  }
   const dialog = within(screen.getByRole('dialog', { name: 'Lịch sử mở, khóa: Cảm biến' }));
   const rows = await dialog.findAllByRole('row');
-  expect(rows[1]).toHaveTextContent(/Khóa bài.*Quản Trị/);
-  expect(rows[2]).toHaveTextContent(/Mở bài.*Cô Hoa/);
+  expect(rows[1]).toHaveTextContent(/Khóa bài.*Tối thứ Ba.*Quản Trị/);
+  expect(rows[2]).toHaveTextContent(/Mở bài.*Tối thứ Ba.*Cô Hoa/);
   if (role === 'teacher') expect(screen.queryByRole('button', { name: /^Khóa bài/ })).not.toBeInTheDocument();
 });
 

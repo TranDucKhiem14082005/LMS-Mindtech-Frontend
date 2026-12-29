@@ -13,14 +13,27 @@ import { useListQuery } from '../../../hooks/use-list-query.js';
 import { formatPercent } from '../../../utils/format.js';
 import { identityOf, PROGRESS_LABELS, toOptions } from '../../../utils/labels.js';
 import { exportCourseStudents, listCourseStudents } from '../api/progress-api.js';
+import styles from './progress-detail.module.css';
 
-export function StudentProgressList({ courseId, basePath, isAdmin = false }) {
+function emptyText({ hasFilter, classId, unassigned }) {
+  if (hasFilter) return ['Không có học sinh phù hợp', 'Thử đổi từ khóa hoặc bộ lọc.'];
+  if (unassigned) return ['Không còn học sinh chờ xếp lớp', 'Học sinh được cấp quyền mà chưa có lớp sẽ hiện ở đây.'];
+  if (classId) return ['Lớp chưa có học sinh', 'Học sinh hiện ở đây sau khi Admin xếp vào lớp.'];
+  return ['Khóa học chưa có học sinh', 'Học sinh hiện ở đây sau khi Admin cấp quyền vào khóa.'];
+}
+
+export function StudentProgressList({ courseId, basePath, isAdmin = false, classId, unassigned = false, renderActions }) {
   const { params, setParam } = useListParams({ q: '', progress: '', includeRevoked: '' });
   const { includeRevoked, ...rest } = params;
-  const request = isAdmin && includeRevoked === 'true' ? { ...rest, includeRevoked: true } : rest;
-  const query = useListQuery(['students', courseId], request, (page, signal) => listCourseStudents(courseId, page, signal));
+  const request = {
+    ...rest,
+    ...(classId && { classId }),
+    ...(unassigned && { unassigned: true }),
+    ...(isAdmin && includeRevoked === 'true' && { includeRevoked: true }),
+  };
+  const query = useListQuery(['students', courseId, classId ?? (unassigned ? 'unassigned' : 'all')], request, (page, signal) => listCourseStudents(courseId, page, signal));
   const { page: _page, ...filters } = request;
-  const hasFilter = Boolean(params.q || params.progress);
+  const [emptyTitle, emptyHint] = emptyText({ hasFilter: Boolean(params.q || params.progress), classId, unassigned });
 
   return (
     <>
@@ -37,7 +50,7 @@ export function StudentProgressList({ courseId, basePath, isAdmin = false }) {
       <QueryView
         query={query}
         isEmpty={({ data }) => data.length === 0}
-        empty={<EmptyState title={hasFilter ? 'Không có học sinh phù hợp' : 'Khóa học chưa có học sinh'}>{hasFilter ? 'Thử đổi từ khóa hoặc bộ lọc.' : 'Học sinh hiện ở đây sau khi Admin cấp quyền vào khóa.'}</EmptyState>}
+        empty={<EmptyState title={emptyTitle}>{emptyHint}</EmptyState>}
       >
         {({ data, meta }) => (
           <>
@@ -53,7 +66,7 @@ export function StudentProgressList({ courseId, basePath, isAdmin = false }) {
                   render: ({ student, enrollmentStatus }) => (
                     <>
                       <span className={formStyles.inline}>
-                        <Link to={`${basePath}/${student.id}`} className={formStyles.strong}>
+                        <Link to={`${basePath}/${student.id}`} className={styles.name}>
                           {student.fullName}
                         </Link>
                         {enrollmentStatus === 'revoked' && <Badge tone="error">Đã thu hồi</Badge>}
@@ -62,9 +75,19 @@ export function StudentProgressList({ courseId, basePath, isAdmin = false }) {
                     </>
                   ),
                 },
-                { key: 'progress', header: 'Bài đã xong', render: ({ student, progress }) => <LessonProgressBar progress={progress} label={`Tiến trình của ${student.fullName}`} showPercent /> },
+                !classId && { key: 'class', header: 'Lớp', render: ({ class: courseClass }) => courseClass?.name ?? <Badge tone="warm">Chưa xếp lớp</Badge> },
+                {
+                  key: 'progress',
+                  header: 'Bài đã xong',
+                  render: ({ student, progress }) => (
+                    <div className={styles.bar}>
+                      <LessonProgressBar progress={progress} label={`Tiến trình của ${student.fullName}`} showPercent />
+                    </div>
+                  ),
+                },
                 { key: 'score', header: 'Điểm ôn tập TB', align: 'right', render: ({ averageBestPercent }) => formatPercent(averageBestPercent) },
-              ]}
+                renderActions && { key: 'actions', sticky: true, header: 'Thao tác', nowrap: true, render: renderActions },
+              ].filter(Boolean)}
             />
             <Pagination meta={meta} unit="học sinh" onChange={(page) => setParam('page', page)} />
           </>

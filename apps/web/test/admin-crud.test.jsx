@@ -12,6 +12,11 @@ const request = { id: 'r1', parentName: 'Chị Lan', studentName: 'Bé An', phon
 
 const button = (name, scope = screen) => scope.getByRole('button', { name });
 const sent = (calls, method) => calls.filter((call) => call.method === method);
+const openMenu = async (user, name) => user.click(await screen.findByRole('button', { name: new RegExp(`^Thao tác( khác)?: ${name}`) }));
+const choose = async (user, name, action) => {
+  await openMenu(user, name);
+  await user.click(screen.getByRole('menuitem', { name: action }));
+};
 const confirm = (name) => button(name, within(screen.getByRole('alertdialog')));
 
 test('tài khoản: xem trong popup, sửa, xóa có xác nhận', async () => {
@@ -27,19 +32,21 @@ test('tài khoản: xem trong popup, sửa, xóa có xác nhận', async () => {
     },
   });
   const { user, router } = renderApp('/admin/users');
-  await user.click(await screen.findByRole('button', { name: 'Xem: Bé An' }));
+  await choose(user, 'Bé An', 'Xem nhanh');
   const view = within(screen.getByRole('dialog', { name: 'Bé An' }));
   expect(view.getByText('0900000000')).toBeInTheDocument();
   expect(view.getByRole('link', { name: 'Sửa' })).toHaveAttribute('href', expect.stringContaining('/admin/users/u-student'));
   await user.click(view.getAllByRole('button', { name: 'Đóng' })[0]);
 
-  expect(button('Xóa: Quản Trị')).toBeDisabled();
+  await openMenu(user, 'Quản Trị');
+  expect(screen.getByRole('menuitem', { name: 'Xóa tài khoản' })).toBeDisabled();
+  await user.keyboard('{Escape}');
   expect(screen.getAllByRole('link', { name: /Bé An/ })).toHaveLength(1);
-  await user.click(button('Xóa: Bé An'));
+  await choose(user, 'Bé An', 'Xóa tài khoản');
   expect(sent(calls, 'DELETE')).toHaveLength(0);
   await user.click(confirm('Xóa tài khoản'));
   expect(await screen.findByText('Đã xóa tài khoản Bé An.')).toBeInTheDocument();
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'Xóa: Bé An' })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Sửa: Bé An' })).not.toBeInTheDocument());
 
   await user.click(button('Sửa: Quản Trị'));
   expect(router.state.location.pathname).toBe('/admin/users/u-admin');
@@ -48,7 +55,7 @@ test('tài khoản: xem trong popup, sửa, xóa có xác nhận', async () => {
 test('xóa tài khoản đã có dữ liệu: lỗi hiện trong hộp xác nhận', async () => {
   mockApi({ ...me, 'GET /users': list([student]), 'DELETE /users/u-student': apiError(409, 'IN_USE', 'Hãy khóa tài khoản này.') });
   const { user } = renderApp('/admin/users');
-  await user.click(await screen.findByRole('button', { name: 'Xóa: Bé An' }));
+  await choose(user, 'Bé An', 'Xóa tài khoản');
   await user.click(confirm('Xóa tài khoản'));
   expect(await within(screen.getByRole('alertdialog')).findByText('Hãy khóa tài khoản này.')).toBeInTheDocument();
 });
@@ -56,7 +63,7 @@ test('xóa tài khoản đã có dữ liệu: lỗi hiện trong hộp xác nh�
 test('xóa dòng cuối của trang thì lùi về trang trước', async () => {
   mockApi({ ...me, 'GET /users': list([student]), 'DELETE /users/u-student': NO_CONTENT });
   const { user, router } = renderApp('/admin/users?page=2');
-  await user.click(await screen.findByRole('button', { name: 'Xóa: Bé An' }));
+  await choose(user, 'Bé An', 'Xóa tài khoản');
   await user.click(confirm('Xóa tài khoản'));
   await waitFor(() => expect(router.state.location.search).toBe('?page=1'));
 });
@@ -101,30 +108,30 @@ test('khóa học: xem, sửa và báo rõ khi không xóa được', async () =
     ...me,
     'GET /courses': list([course]),
     'GET /courses/c1': data(course),
-    'GET /courses/categories': data([]),
+    'GET /programs': data([]),
     'DELETE /courses/c1': apiError(409, 'IN_USE', 'Khóa học đang được dùng.'),
   });
   const { user, router } = renderApp('/admin/courses');
-  await user.click(await screen.findByRole('button', { name: 'Xem: Robotics Beta' }));
+  await choose(user, 'Robotics Beta', 'Xem nhanh');
   const view = within(screen.getByRole('dialog', { name: 'Robotics Beta' }));
   expect(view.getByText('Lắp robot')).toBeInTheDocument();
   await user.click(view.getAllByRole('button', { name: 'Đóng' })[0]);
 
-  await user.click(button('Xóa: Robotics Beta'));
+  await choose(user, 'Robotics Beta', 'Xóa khóa học');
   const dialog = within(screen.getByRole('alertdialog'));
   expect(dialog.getByText(/đã có đăng ký thì không xóa được.*ngừng hoạt động/)).toBeInTheDocument();
   await user.click(button('Xóa khóa học', dialog));
   expect(await dialog.findByText('Khóa học đang được dùng.')).toBeInTheDocument();
   await user.click(button('Hủy', dialog));
 
-  await user.click(button('Sửa: Robotics Beta'));
+  await choose(user, 'Robotics Beta', 'Sửa thông tin');
   await waitFor(() => expect(router.state.location.pathname).toBe('/admin/courses/c1/edit'));
 });
 
 test('trang khóa học: xóa xong về danh sách, không gọi lại khóa đã xóa', async () => {
-  const calls = mockApi({ ...me, 'GET /courses': list([]), 'GET /courses/c1': data(course), 'GET /courses/c1/lessons': data([]), 'GET /courses/categories': data([]), 'DELETE /courses/c1': NO_CONTENT });
+  const calls = mockApi({ ...me, 'GET /courses': list([]), 'GET /courses/c1': data(course), 'GET /courses/c1/classes': data([]), 'GET /courses/c1/students': list([]), 'GET /programs': data([]), 'DELETE /courses/c1': NO_CONTENT });
   const { user, router } = renderApp('/admin/courses/c1');
-  await user.click(await screen.findByRole('button', { name: 'Xóa khóa học' }));
+  await choose(user, 'Robotics Beta', 'Xóa khóa học');
   await user.click(confirm('Xóa khóa học'));
   await waitFor(() => expect(router.state.location.pathname).toBe('/admin/courses'));
   expect(await screen.findByText('Đã xóa khóa học Robotics Beta.')).toBeInTheDocument();
@@ -136,8 +143,9 @@ test('trang sửa khóa học: xóa ảnh', async () => {
   let current = { ...course, hasThumbnail: true };
   mockApi({
     ...me,
+    'GET /courses': list([course]),
     'GET /courses/c1': () => data(current),
-    'GET /courses/categories': data([]),
+    'GET /programs': data([]),
     'DELETE /courses/c1/thumbnail': () => {
       current = course;
       return NO_CONTENT;
@@ -163,13 +171,15 @@ test('đăng ký: xem chi tiết, chỉ xóa được khi chưa từng cấp quy
     },
   });
   const { user } = renderApp('/admin/enrollments');
-  await user.click(await screen.findByRole('button', { name: 'Xem đăng ký: Bé Bình' }));
+  await choose(user, 'Bé Bình', 'Xem đăng ký');
   const view = within(screen.getByRole('dialog', { name: 'Chi tiết đăng ký' }));
   expect(view.getByText('Thu hồi lúc')).toBeInTheDocument();
   await user.click(view.getAllByRole('button', { name: 'Đóng' })[0]);
 
-  expect(screen.queryByRole('button', { name: 'Xóa đăng ký: Bé Bình' })).not.toBeInTheDocument();
-  await user.click(button('Xóa đăng ký: Bé An'));
+  await openMenu(user, 'Bé Bình');
+  expect(screen.queryByRole('menuitem', { name: 'Xóa đăng ký' })).not.toBeInTheDocument();
+  await user.keyboard('{Escape}');
+  await choose(user, 'Bé An', 'Xóa đăng ký');
   await user.click(confirm('Xóa đăng ký'));
   expect(await screen.findByText('Đã xóa đăng ký của Bé An.')).toBeInTheDocument();
   expect(sent(calls, 'DELETE')).toHaveLength(1);
@@ -205,7 +215,7 @@ test('học thử: sửa chỉ gửi trường đã đổi, xóa có xác nhận
     'DELETE /consultation-requests/r1': NO_CONTENT,
   });
   const { user } = renderApp('/admin/consultations');
-  await user.click(await screen.findByRole('button', { name: 'Sửa: Chị Lan' }));
+  await choose(user, 'Chị Lan', 'Sửa thông tin');
   const dialog = within(screen.getByRole('dialog', { name: 'Sửa đăng ký học thử' }));
   expect(dialog.getByLabelText('Khóa quan tâm')).toHaveDisplayValue('Robotics Beta');
   expect(button('Lưu thay đổi', dialog)).toBeDisabled();
@@ -215,7 +225,7 @@ test('học thử: sửa chỉ gửi trường đã đổi, xóa có xác nhận
   expect(await screen.findByText('Đã lưu đăng ký học thử của Chị Lan.')).toBeInTheDocument();
   expect(sent(calls, 'PATCH')[0].body).toEqual({ email: null, courseId: null });
 
-  await user.click(button('Xóa: Chị Lan'));
+  await choose(user, 'Chị Lan', 'Xóa đăng ký');
   await user.click(confirm('Xóa đăng ký'));
   expect(await screen.findByText('Đã xóa đăng ký học thử của Chị Lan.')).toBeInTheDocument();
   expect(sent(calls, 'DELETE')).toHaveLength(1);

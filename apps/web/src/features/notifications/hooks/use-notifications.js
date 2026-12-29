@@ -5,7 +5,7 @@ import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { deleteNotification, getUnreadCount, markAllRead, markRead } from '../api/notifications-api.js';
 
 const POLL_MS = 30_000;
-const AFFECTED = ['lessons', 'courses', 'course', 'dashboard', 'students', 'lesson-stats'];
+const AFFECTED = ['lessons', 'courses', 'course', 'dashboard', 'students', 'lesson-stats', 'class', 'classes', 'progress'];
 
 export function useUnreadCount() {
   const queryClient = useQueryClient();

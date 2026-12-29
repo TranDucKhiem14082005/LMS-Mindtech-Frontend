@@ -1,13 +1,13 @@
-import { api, unwrap } from '../../../services/api-client.js';
+import { api, toQuery, unwrap } from '../../../services/api-client.js';
 
-export const listLessons = (courseId, signal) => api.get(`/courses/${courseId}/lessons`, { signal }).then(unwrap);
+export const listLessons = (courseId, classId, signal) => api.get(`/courses/${courseId}/lessons${toQuery({ classId })}`, { signal }).then(unwrap);
 export const createLesson = (courseId, body) => api.post(`/courses/${courseId}/lessons`, body).then(unwrap);
 export const orderLessons = (courseId, lessonIds) => api.put(`/courses/${courseId}/lessons/order`, { lessonIds }).then(unwrap);
 export const getLesson = (id, signal) => api.get(`/lessons/${id}`, { signal }).then(unwrap);
 export const updateLesson = (id, body) => api.patch(`/lessons/${id}`, body).then(unwrap);
 export const deleteLesson = (id) => api.delete(`/lessons/${id}`);
-export const openLesson = (id) => api.post(`/lessons/${id}/open`).then(unwrap);
-export const closeLesson = (id) => api.post(`/lessons/${id}/close`).then(unwrap);
+export const openLesson = (classId, lessonId) => api.post(`/classes/${classId}/lessons/${lessonId}/open`).then(unwrap);
+export const closeLesson = (classId, lessonId) => api.post(`/classes/${classId}/lessons/${lessonId}/close`).then(unwrap);
 export const getLessonHistory = (id, signal) => api.get(`/lessons/${id}/history`, { signal }).then(unwrap);
 export const addVideoLink = (lessonId, { name, externalUrl }) =>
   api.post(`/lessons/${lessonId}/assets`, { type: 'video_link', name, externalUrl }).then(unwrap);

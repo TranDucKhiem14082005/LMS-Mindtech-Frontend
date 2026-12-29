@@ -92,6 +92,27 @@ test('học sinh chưa có khóa: gửi yêu cầu, phải chờ cấp quyền',
   expect(within(screen.getByRole('dialog', { name: 'Robotics' })).getByText('Lắp robot')).toBeInTheDocument();
 });
 
+test('đăng ký đã chuyển khóa thì ghi khóa mới, không ghi đã dừng hoặc đã hủy', async () => {
+  const moved = (id, status) => ({ id: `e-${id}`, status, course: { id, code: id, name: `Khóa ${id}` }, class: null, transferredTo: { id: 'c9', code: 'c9', name: 'Lập trình' }, createdAt: AT, updatedAt: AT });
+  mockApi({
+    'GET /auth/session': data(USERS.student),
+    'GET /public/courses': list([publicCourse('c1', 'Khóa c1')]),
+    'GET /me/enrollments': data([
+      { id: 'e9', status: 'granted', course: { id: 'c9', code: 'c9', name: 'Lập trình' }, class: { name: 'Lớp 2', status: 'active' }, transferredTo: null, createdAt: AT, updatedAt: AT },
+      moved('c1', 'revoked'),
+      moved('c2', 'cancelled'),
+    ]),
+  });
+  renderApp('/student/courses/register');
+  const requests = within(await screen.findByRole('region', { name: 'Yêu cầu của em' }));
+  const rows = await requests.findAllByRole('listitem');
+  expect(rows[0]).toHaveTextContent(/Lớp 2.*Được vào học/);
+  expect(rows[1]).toHaveTextContent('Đã chuyển sang khóa Lập trình');
+  expect(rows[2]).toHaveTextContent('Đã chuyển sang khóa Lập trình');
+  expect(await screen.findAllByText(/^Đã chuyển sang khóa/)).toHaveLength(3);
+  expect(screen.queryByText(/Đã dừng quyền học|Đã hủy/)).not.toBeInTheDocument();
+});
+
 test('khóa đã có yêu cầu ở nơi khác: báo lỗi và cập nhật trạng thái', async () => {
   let enrollments = [];
   mockApi({

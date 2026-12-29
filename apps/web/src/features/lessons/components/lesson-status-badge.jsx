@@ -13,6 +13,15 @@ export function OpenBadge({ isOpen }) {
   );
 }
 
+export function OpenClassesBadge({ count }) {
+  if (!count) return <OpenBadge isOpen={false} />;
+  return (
+    <Badge tone="cool" icon={CirclePlay}>
+      Đã mở {count} lớp
+    </Badge>
+  );
+}
+
 function StateBadge({ state }) {
   const { label, icon, tone } = LESSON_STATUS[state];
   return (

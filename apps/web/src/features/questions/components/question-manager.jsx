@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CircleCheck, Eye, Image, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CircleCheck, CircleOff, Eye, Image, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ActionMenu } from '../../../components/action-menu.jsx';
 import { Badge } from '../../../components/badge.jsx';
 import { Button, IconButton } from '../../../components/button.jsx';
 import { DeleteDialog } from '../../../components/delete-dialog.jsx';
@@ -9,6 +10,7 @@ import { SortableList } from '../../../components/sortable-list.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useReorder } from '../../../hooks/use-reorder.js';
+import { cx } from '../../../utils/class-names.js';
 import { QUESTION_TYPES } from '../../../utils/labels.js';
 import rowStyles from '../../lessons/components/lesson-rows.module.css';
 import { describeAnswer } from '../question-rules.js';
@@ -50,31 +52,43 @@ function QuestionList({ lessonId, questions, onOpen }) {
           <>
             {handle}
             <span className={rowStyles.position}>{index + 1}</span>
-            <div className={rowStyles.main}>
-              <p>
-                <strong>{question.prompt}</strong>
-              </p>
-              <p className={rowStyles.detail}>
-                {[QUESTION_TYPES[question.type], `${question.points} điểm`, question.hasImage && 'Có ảnh', question.explanation && 'Có giải thích'].filter(Boolean).join(' - ')}
-              </p>
-              <p className={rowStyles.detail}>Đáp án đúng: {describeAnswer(question)}</p>
+            <div className={rowStyles.body}>
+              <div className={rowStyles.main}>
+                <p>
+                  <strong>{question.prompt}</strong>
+                </p>
+                <p className={rowStyles.detail}>
+                  {[QUESTION_TYPES[question.type], `${question.points} điểm`, question.hasImage && 'Có ảnh', question.explanation && 'Có giải thích'].filter(Boolean).join(' - ')}
+                </p>
+                <p className={rowStyles.detail}>Đáp án đúng: {describeAnswer(question)}</p>
+              </div>
+              <div className={rowStyles.tags}>
+                {question.isActive ? (
+                  <Badge tone="success" icon={CircleCheck}>
+                    Đang dùng
+                  </Badge>
+                ) : (
+                  <Badge>Ngừng dùng</Badge>
+                )}
+              </div>
             </div>
-            <div className={rowStyles.side}>
-              {question.isActive ? (
-                <Badge tone="success" icon={CircleCheck}>
-                  Đang dùng
-                </Badge>
-              ) : (
-                <Badge>Ngừng dùng</Badge>
-              )}
-              <Button variant="ghost" disabled={toggle.isPending} onClick={() => toggle.mutate(question)} aria-label={`${question.isActive ? 'Ngừng dùng' : 'Dùng lại'}: ${question.prompt}`}>
-                {question.isActive ? 'Ngừng dùng' : 'Dùng lại'}
-              </Button>
+            <div className={cx(rowStyles.side, rowStyles.flush)}>
               <ReorderButtons id={question.id} name={question.prompt} index={index} count={questions.length} onMove={move} />
-              <IconButton icon={Image} label={`Ảnh câu hỏi: ${question.prompt}`} onClick={() => onOpen('image', question)} />
-              <IconButton icon={Eye} label={`Xem: ${question.prompt}`} onClick={() => onOpen('view', question)} />
               <IconButton icon={Pencil} label={`Sửa: ${question.prompt}`} onClick={() => onOpen('form', question)} />
-              <IconButton icon={Trash2} label={`Xóa: ${question.prompt}`} onClick={() => onOpen('delete', question)} />
+              <ActionMenu
+                label={`Thao tác: ${question.prompt}`}
+                items={[
+                  { label: 'Xem câu hỏi', icon: Eye, onSelect: () => onOpen('view', question) },
+                  { label: 'Ảnh câu hỏi', icon: Image, onSelect: () => onOpen('image', question) },
+                  {
+                    label: question.isActive ? 'Ngừng dùng' : 'Dùng lại',
+                    icon: question.isActive ? CircleOff : CircleCheck,
+                    disabled: toggle.isPending,
+                    onSelect: () => toggle.mutate(question),
+                  },
+                  { label: 'Xóa câu hỏi', icon: Trash2, danger: true, onSelect: () => onOpen('delete', question) },
+                ]}
+              />
             </div>
           </>
         )}

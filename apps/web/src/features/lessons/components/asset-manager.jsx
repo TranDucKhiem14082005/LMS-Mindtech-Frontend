@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Eye, FileText, Image, Link2, Pencil, Trash2, Video } from 'lucide-react';
+import { ActionMenu } from '../../../components/action-menu.jsx';
 import { Alert } from '../../../components/alert.jsx';
-import { Button, IconButton } from '../../../components/button.jsx';
+import { Button } from '../../../components/button.jsx';
 import { DeleteDialog } from '../../../components/delete-dialog.jsx';
 import { Dialog, DialogActions } from '../../../components/dialog.jsx';
 import { TextField } from '../../../components/fields.jsx';
@@ -15,6 +16,7 @@ import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { useReorder } from '../../../hooks/use-reorder.js';
+import { cx } from '../../../utils/class-names.js';
 import { formatSize } from '../../../utils/format.js';
 import { isHttpsUrl } from '../../../utils/video-embed.js';
 import { addVideoLink, assetUrl, deleteAsset, orderAssets, updateAsset, uploadAsset } from '../api/lessons-api.js';
@@ -113,11 +115,16 @@ function AssetList({ lesson }) {
                     {label} {formatSize(asset.size)}
                   </p>
                 </div>
-                <div className={styles.side}>
+                <div className={cx(styles.side, styles.flush)}>
                   <ReorderButtons id={asset.id} name={asset.name} index={index} count={lesson.assets.length} onMove={move} />
-                  <IconButton icon={Eye} label={`Xem ${asset.name}`} onClick={() => setViewing(asset)} />
-                  <IconButton icon={Pencil} label={`Sửa ${asset.name}`} onClick={() => setEditing(asset)} />
-                  <IconButton icon={Trash2} label={`Xóa ${asset.name}`} onClick={() => setDeleting(asset)} />
+                  <ActionMenu
+                    label={`Thao tác: ${asset.name}`}
+                    items={[
+                      { label: 'Xem trước', icon: Eye, onSelect: () => setViewing(asset) },
+                      { label: asset.type === 'video_link' ? 'Sửa link' : 'Sửa tên', icon: Pencil, onSelect: () => setEditing(asset) },
+                      { label: 'Xóa', icon: Trash2, danger: true, onSelect: () => setDeleting(asset) },
+                    ]}
+                  />
                 </div>
               </>
             );

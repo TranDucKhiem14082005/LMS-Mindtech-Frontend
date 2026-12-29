@@ -1,37 +1,44 @@
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { StatusBadge } from '../../components/badge.jsx';
 import { ButtonLink } from '../../components/button.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
+import { Section } from '../../components/section.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
-import { TabNav } from '../../components/tabs.jsx';
+import { useClasses } from '../../features/classes/hooks/use-classes.js';
 import { CourseInfo } from '../../features/courses/components/course-info.jsx';
 import { useCourse } from '../../features/courses/hooks/use-course.js';
 import { TeacherRoadmap } from '../../features/lessons/components/teacher-roadmap.jsx';
 import { useLessons } from '../../features/lessons/hooks/use-lessons.js';
-import { StudentProgressList } from '../../features/progress/components/student-progress-list.jsx';
 import { useLessonStats } from '../../features/progress/hooks/use-progress.js';
 import { COURSE_STATUS } from '../../utils/labels.js';
+import { ClassCards } from './class-cards.jsx';
 
-const TABS = [
-  { id: 'lessons', text: 'Lộ trình' },
-  { id: 'students', text: 'Học sinh' },
-];
+function CourseClasses({ courseId }) {
+  const query = useClasses(courseId);
+  return (
+    <Section title="Lớp bạn dạy" description="Chọn lớp để mở bài và xem học sinh.">
+      <QueryView query={query} isEmpty={(classes) => classes.length === 0} empty={<EmptyState title="Chưa có lớp">Admin giao lớp của khóa này cho bạn xong thì mới mở bài được.</EmptyState>}>
+        {(classes) => <ClassCards classes={classes} />}
+      </QueryView>
+    </Section>
+  );
+}
 
-function RoadmapTab({ courseId }) {
+function CourseRoadmap({ courseId }) {
   const query = useLessons(courseId);
   const stats = useLessonStats(courseId);
   return (
-    <QueryView query={query} isEmpty={(lessons) => lessons.length === 0} empty={<EmptyState title="Khóa học chưa có bài học">Admin đang soạn lộ trình.</EmptyState>}>
-      {(lessons) => <TeacherRoadmap lessons={lessons} stats={stats.data} />}
-    </QueryView>
+    <Section title="Lộ trình" description="Mở bài theo từng lớp, ở trang lớp hoặc trang bài học.">
+      <QueryView query={query} isEmpty={(lessons) => lessons.length === 0} empty={<EmptyState title="Khóa học chưa có bài học">Admin đang soạn lộ trình.</EmptyState>}>
+        {(lessons) => <TeacherRoadmap lessons={lessons} stats={stats.data} />}
+      </QueryView>
+    </Section>
   );
 }
 
 export function CoursePage() {
   const { courseId } = useParams();
-  const [searchParams] = useSearchParams();
   const query = useCourse(courseId);
-  const tab = searchParams.get('tab') === 'students' ? 'students' : 'lessons';
 
   return (
     <QueryView query={query} errorAction={<ButtonLink to="/teacher/courses">Về danh sách khóa học</ButtonLink>}>
@@ -44,17 +51,15 @@ export function CoursePage() {
             meta={
               <>
                 <span>{course.code}</span>
-                <span>
-                  {course.studentCount} học sinh, đã mở {course.openedLessonCount}/{course.lessonCount} bài
-                </span>
+                <span>{course.lessonCount} bài</span>
                 {course.canManageQuestions && <span>Được soạn câu hỏi ôn tập</span>}
                 {course.status !== 'active' && <StatusBadge map={COURSE_STATUS} value={course.status} />}
               </>
             }
           />
           <CourseInfo course={course} />
-          <TabNav label="Nội dung khóa học" tabs={TABS} current={tab} />
-          {tab === 'lessons' ? <RoadmapTab courseId={courseId} /> : <StudentProgressList courseId={courseId} basePath={`/teacher/courses/${courseId}/students`} />}
+          <CourseClasses courseId={courseId} />
+          <CourseRoadmap courseId={courseId} />
         </>
       )}
     </QueryView>

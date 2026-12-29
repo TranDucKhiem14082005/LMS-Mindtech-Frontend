@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { BookOpen, ClipboardList, History, LayoutDashboard, PhoneCall, Users } from 'lucide-react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AccountBar } from '../features/account/components/account-bar.jsx';
 import { cx } from '../utils/class-names.js';
 import { AppMain, SkipLink } from './app-main.jsx';
@@ -9,11 +10,44 @@ import styles from './admin-layout.module.css';
 const NAV = [
   { to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true },
   { to: '/admin/users', label: 'Tài khoản', icon: Users },
-  { to: '/admin/courses', label: 'Khóa học', icon: BookOpen },
+  { to: '/admin/courses', label: 'Khóa học', icon: BookOpen, also: '/admin/lessons/' },
   { to: '/admin/enrollments', label: 'Đăng ký', icon: ClipboardList },
   { to: '/admin/consultations', label: 'Học thử', icon: PhoneCall },
   { to: '/admin/audit-logs', label: 'Nhật ký', icon: History },
 ];
+
+const isCurrent = (pathname, { to, end, also }) => pathname === to || (!end && pathname.startsWith(`${to}/`)) || Boolean(also && pathname.startsWith(also));
+
+function AdminNav() {
+  const ref = useRef(null);
+  const { pathname } = useLocation();
+
+  // Trên điện thoại menu là một hàng cuộn ngang, nên đưa mục đang mở vào giữa.
+  useEffect(() => {
+    const center = () => {
+      const nav = ref.current;
+      const current = nav.querySelector('[aria-current="page"]');
+      if (current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+    };
+    center();
+    window.addEventListener('resize', center);
+    return () => window.removeEventListener('resize', center);
+  }, [pathname]);
+
+  return (
+    <nav ref={ref} aria-label="Menu quản trị" className={styles.nav}>
+      {NAV.map((item) => {
+        const isActive = isCurrent(pathname, item);
+        return (
+          <Link key={item.to} to={item.to} aria-current={isActive ? 'page' : undefined} className={cx(styles.link, isActive && styles.active)}>
+            <item.icon size={24} aria-hidden="true" />
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 export function AdminLayout() {
   return (
@@ -23,15 +57,10 @@ export function AdminLayout() {
         <Link to="/admin" className={styles.home}>
           <Brand compact />
         </Link>
-        <nav aria-label="Menu quản trị" className={styles.nav}>
-          {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => cx(styles.link, isActive && styles.active)}>
-              <Icon size={24} aria-hidden="true" />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <AccountBar sidebar />
+        <AdminNav />
+        <div className={styles.account}>
+          <AccountBar sidebar />
+        </div>
       </header>
       <AppMain wide />
     </div>

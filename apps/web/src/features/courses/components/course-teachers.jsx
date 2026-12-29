@@ -12,13 +12,14 @@ import { EmptyState, QueryView } from '../../../components/states.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { identityOf } from '../../../utils/labels.js';
+import { CLASS_QUERIES } from '../../classes/invalidate.js';
 import { listUsers } from '../../users/api/users-api.js';
 import { assignTeacher, listTeachers, revokeTeacher, updateTeacher } from '../api/courses-api.js';
 
 function AssignDialog({ courseId, assignedIds, onClose }) {
   const [teacher, setTeacher] = useState(null);
   const mutation = useApiMutation(() => assignTeacher(courseId, teacher.id), {
-    invalidate: ['teachers'],
+    invalidate: CLASS_QUERIES,
     toastError: false,
     successMessage: () => `Đã phân công ${teacher.fullName}.`,
     onSuccess: onClose,
@@ -51,7 +52,7 @@ function AssignDialog({ courseId, assignedIds, onClose }) {
 
 function RevokeDialog({ courseId, teacher, onClose }) {
   const mutation = useApiMutation(() => revokeTeacher(courseId, teacher.id), {
-    invalidate: ['teachers'],
+    invalidate: CLASS_QUERIES,
     toastError: false,
     successMessage: `Đã thu hồi quyền của ${teacher.fullName}.`,
     onSuccess: onClose,
@@ -59,7 +60,7 @@ function RevokeDialog({ courseId, teacher, onClose }) {
   return (
     <ConfirmDialog title="Thu hồi quyền giáo viên?" confirmLabel="Thu hồi" danger busy={mutation.isPending} error={mutation.error} onConfirm={() => mutation.mutate()} onClose={onClose}>
       <p>
-        <strong>{teacher.fullName}</strong> sẽ không vào được khóa học này nữa. Các bài đã mở vẫn giữ nguyên.
+        <strong>{teacher.fullName}</strong> sẽ không vào được khóa học này nữa và bị gỡ khỏi mọi lớp của khóa. Các bài đã mở vẫn giữ nguyên.
       </p>
     </ConfirmDialog>
   );
@@ -67,7 +68,7 @@ function RevokeDialog({ courseId, teacher, onClose }) {
 
 function QuestionPermission({ courseId, teacher, isAllowed }) {
   const mutation = useApiMutation((canManageQuestions) => updateTeacher(courseId, teacher.id, { canManageQuestions }), {
-    invalidate: ['teachers'],
+    invalidate: CLASS_QUERIES,
     successMessage: (_saved, canManageQuestions) => (canManageQuestions ? `${teacher.fullName} soạn được câu hỏi của khóa này.` : `Đã tắt quyền soạn câu hỏi của ${teacher.fullName}.`),
   });
   return (
@@ -89,14 +90,14 @@ export function CourseTeachers({ courseId }) {
   return (
     <Section
       title="Giáo viên phụ trách"
-      description="Giáo viên được phép soạn câu hỏi thì thêm, sửa, xóa được câu hỏi ôn tập của khóa này."
+      description="Người được vào khóa. Phân công dạy từng lớp ở tab Lớp học."
       actions={
         <Button variant="primary" icon={UserPlus} onClick={() => setIsAssigning(true)}>
           Phân công giáo viên
         </Button>
       }
     >
-      <QueryView query={query} isEmpty={(rows) => rows.length === 0} empty={<EmptyState title="Chưa có giáo viên">Phân công giáo viên để có người mở bài cho học sinh.</EmptyState>}>
+      <QueryView query={query} isEmpty={(rows) => rows.length === 0} empty={<EmptyState title="Chưa có giáo viên">Phân công ở đây, hoặc chọn giáo viên khi tạo lớp.</EmptyState>}>
         {(rows) => (
           <DataTable
             caption="Giáo viên phụ trách khóa học"
@@ -107,7 +108,7 @@ export function CourseTeachers({ courseId }) {
               { key: 'questions', header: 'Soạn câu hỏi', nowrap: true, render: ({ teacher, canManageQuestions }) => <QuestionPermission courseId={courseId} teacher={teacher} isAllowed={canManageQuestions} /> },
               { key: 'identity', header: 'Email / tên tài khoản', render: ({ teacher }) => identityOf(teacher) },
               { key: 'grantedAt', lowPriority: true, header: 'Phân công lúc', nowrap: true, render: ({ grantedAt }) => formatDateTime(grantedAt) },
-              { key: 'actions', header: 'Thao tác', hideHeader: true, align: 'right', render: ({ teacher }) => <Button onClick={() => setRevoking(teacher)}>Thu hồi</Button> },
+              { key: 'actions', header: 'Thao tác', hideHeader: true, align: 'right', render: ({ teacher }) => <Button onClick={() => setRevoking(teacher)} aria-label={`Thu hồi quyền: ${teacher.fullName}`}>Thu hồi</Button> },
             ]}
           />
         )}

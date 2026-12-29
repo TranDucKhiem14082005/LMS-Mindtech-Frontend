@@ -9,6 +9,9 @@ import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
 import { COURSE_STATUS, toOptions } from '../../utils/labels.js';
 
+const describeClasses = ({ classCount, activeClassCount, studentCount }) =>
+  classCount ? `${classCount} lớp (${activeClassCount} đang học), ${studentCount} học sinh` : 'Chưa có lớp';
+
 export function CoursesPage() {
   const { params, setParam } = useListParams({ q: '', status: '', sort: 'name' });
   const query = useListQuery(['courses', 'list'], params, listCourses);
@@ -30,9 +33,7 @@ export function CoursesPage() {
             <CourseGrid>
               {data.map((course) => (
                 <CourseCard key={course.id} course={course} to={`/teacher/courses/${course.id}`}>
-                  <p>
-                    {course.studentCount} học sinh - đã mở {course.openedLessonCount}/{course.lessonCount} bài
-                  </p>
+                  <p>{describeClasses(course)}</p>
                   {course.status !== 'active' && (
                     <div>
                       <StatusBadge map={COURSE_STATUS} value={course.status} />

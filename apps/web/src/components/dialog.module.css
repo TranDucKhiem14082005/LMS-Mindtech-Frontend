@@ -8,6 +8,8 @@
   background: var(--color-bg);
   color: var(--color-text);
   box-shadow: var(--shadow-raised);
+  text-align: left;
+  white-space: normal;
   animation: rise 0.18s ease-out;
 }
 

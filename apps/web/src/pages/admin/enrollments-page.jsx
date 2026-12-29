@@ -9,9 +9,9 @@ export function EnrollmentsPage() {
   const [isCreating, setIsCreating] = useState(false);
   return (
     <>
-      <PageHeader title="Đăng ký và cấp quyền">
+      <PageHeader title="Đăng ký và xếp lớp">
         <Button variant="primary" icon={UserPlus} onClick={() => setIsCreating(true)}>
-          Ghi nhận đăng ký
+          Thêm học sinh vào khóa
         </Button>
       </PageHeader>
       <EnrollmentList />

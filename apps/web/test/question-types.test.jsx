@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { questionProblems } from '../src/features/questions/question-rules.js';
 import { apiError, data, mockApi, mockUpload, renderApp, USERS } from './render-app.jsx';
 
-const lesson = { id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: true, isActive: true, completeOnView: false, quizQuestionCount: null, canManageQuestions: true, content: 'Nội dung', practiceGuide: '', assets: [] };
+const lesson = { id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: true, isActive: true, completeOnView: false, quizQuestionCount: null, canManageQuestions: true, content: 'Nội dung', practiceGuide: '', assets: [], classes: [] };
 const option = (id, content, isCorrect, matchContent = null) => ({ id, content, isCorrect, matchContent, position: 1 });
 const matching = {
   id: 'q3', lessonId: 'l1', type: 'matching', prompt: 'Ghép bộ phận', explanation: 'Động cơ tạo chuyển động.', hasImage: true, points: 3, position: 1, isActive: true,
@@ -117,7 +117,8 @@ test('ảnh câu hỏi: lưu câu mới rồi thêm ảnh, thay ảnh, xóa có 
 test('giáo viên được cấp quyền thì soạn câu hỏi trong trang bài học', async () => {
   const { user } = editor('teacher', { questions: [matching] });
   expect(await screen.findByText('Đáp án đúng: Động cơ - Quay; Pin - Cấp điện')).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Xem: Ghép bộ phận' }));
+  await user.click(screen.getByRole('button', { name: 'Thao tác: Ghép bộ phận' }));
+  await user.click(screen.getByRole('menuitem', { name: 'Xem câu hỏi' }));
   const dialog = within(screen.getByRole('dialog', { name: 'Xem câu hỏi' }));
   expect(dialog.getByText('Động cơ tạo chuyển động.')).toBeInTheDocument();
   expect(within(dialog.getByRole('list', { name: 'Các cặp ghép đúng' })).getAllByRole('listitem')).toHaveLength(2);
@@ -212,7 +213,8 @@ test('làm ba dạng câu mới, xem kết quả có giải thích, làm lại t
 test('ảnh sai loại thì báo ngay, lỗi tải lên hiện trong hộp', async () => {
   const uploads = mockUpload(() => apiError(415, 'UNSUPPORTED_FILE', 'Tệp không phải ảnh.'));
   const { user } = editor('admin', { questions: [matching] });
-  await user.click(await screen.findByRole('button', { name: 'Ảnh câu hỏi: Ghép bộ phận' }));
+  await user.click(await screen.findByRole('button', { name: 'Thao tác: Ghép bộ phận' }));
+  await user.click(screen.getByRole('menuitem', { name: 'Ảnh câu hỏi' }));
   const dialog = within(screen.getByRole('dialog', { name: 'Ảnh câu hỏi' }));
   await user.upload(dialog.getByLabelText('Thay ảnh'), new File(['x'], 'gia.png', { type: 'image/png' }));
   expect(await dialog.findByText('Tệp không phải ảnh.')).toBeInTheDocument();

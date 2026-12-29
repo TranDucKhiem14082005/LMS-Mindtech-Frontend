@@ -1,51 +1,59 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Trash2 } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { BookPlus, KeyRound, Lock, LockOpen, Trash2 } from 'lucide-react';
 import { Avatar } from '../../components/avatar.jsx';
 import { StatusBadge } from '../../components/badge.jsx';
 import { Button } from '../../components/button.jsx';
 import { DataTable } from '../../components/data-table.jsx';
 import { DeleteDialog } from '../../components/delete-dialog.jsx';
 import { FileUpload, IMAGE_RULES } from '../../components/file-upload.jsx';
-import formStyles from '../../components/form.module.css';
 import { PageHeader } from '../../components/page-header.jsx';
 import { Section } from '../../components/section.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
 import { useAuth } from '../../features/auth/hooks/auth-provider.jsx';
-import { listEnrollments } from '../../features/enrollments/api/enrollments-api.js';
+import { CreateEnrollmentDialog } from '../../features/enrollments/components/create-enrollment-dialog.jsx';
+import { EnrollmentActions } from '../../features/enrollments/components/enrollment-actions.jsx';
+import { CourseAndClass, EnrollmentStatus } from '../../features/enrollments/components/enrollment-status.jsx';
+import { useStudentEnrollments } from '../../features/enrollments/hooks/use-student-enrollments.js';
 import { deleteAvatar, getUser, updateUser, uploadAvatar } from '../../features/users/api/users-api.js';
 import { DeleteUserDialog } from '../../features/users/components/delete-user-dialog.jsx';
 import { ResetPasswordDialog } from '../../features/users/components/reset-password-dialog.jsx';
 import { UserForm } from '../../features/users/components/user-form.jsx';
 import { UserStatusDialog } from '../../features/users/components/user-status-dialog.jsx';
 import { useApiMutation } from '../../hooks/use-api-mutation.js';
-import { useListQuery } from '../../hooks/use-list-query.js';
 import { formatDateTime } from '../../utils/format.js';
-import { ENROLLMENT_STATUS, ROLE_LABELS, USER_STATUS } from '../../utils/labels.js';
+import { ROLE_LABELS, USER_STATUS } from '../../utils/labels.js';
+import styles from './user-detail-page.module.css';
 
-function StudentCourses({ studentId }) {
-  const query = useListQuery(['enrollments', studentId], { studentId, pageSize: 100 }, listEnrollments);
+const ORDER = ['granted', 'confirmed', 'pending', 'revoked', 'rejected', 'cancelled'];
+const byStatus = (a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status);
+
+function StudentCourses({ student }) {
+  const [isAdding, setIsAdding] = useState(false);
+  const query = useStudentEnrollments(student.id);
+  const add = (
+    <Button variant="primary" icon={BookPlus} disabled={student.status !== 'active'} onClick={() => setIsAdding(true)}>
+      Bổ sung khóa
+    </Button>
+  );
   return (
-    <Section title="Khóa học đã đăng ký">
-      <QueryView query={query} isEmpty={({ data }) => data.length === 0} empty={<EmptyState title="Học sinh chưa đăng ký khóa nào" />}>
+    <Section title="Khóa học và lớp" actions={add}>
+      <QueryView query={query} isEmpty={({ data }) => data.length === 0} empty={<EmptyState title="Học sinh chưa có khóa nào">Bổ sung khóa để học sinh vào học.</EmptyState>}>
         {({ data }) => (
           <DataTable
-            caption="Khóa học đã đăng ký"
-            rows={data}
+            caption="Khóa học và lớp"
+            rows={data.toSorted(byStatus)}
             rowKey={({ id }) => id}
             columns={[
-              { key: 'course', header: 'Khóa học', render: ({ course }) => <strong>{course.name}</strong> },
-              { key: 'status', header: 'Trạng thái', render: ({ status }) => <StatusBadge map={ENROLLMENT_STATUS} value={status} /> },
-              {
-                key: 'progress',
-                header: 'Tiến trình',
-                render: ({ course, grantedAt }) => (grantedAt ? <Link to={`/admin/courses/${course.id}/students/${studentId}`}>Xem tiến trình</Link> : '-'),
-              },
+              { key: 'course', header: 'Khóa và lớp', render: (row) => <CourseAndClass enrollment={row} /> },
+              { key: 'status', header: 'Trạng thái', render: (row) => <EnrollmentStatus enrollment={row} /> },
+              { key: 'actions', header: 'Thao tác', hideHeader: true, sticky: true, render: (row) => <EnrollmentActions enrollment={row} byCourse /> },
             ]}
           />
         )}
       </QueryView>
+      {isAdding && <CreateEnrollmentDialog student={student} onClose={() => setIsAdding(false)} />}
     </Section>
   );
 }
@@ -78,40 +86,53 @@ function UserDetail({ user }) {
             </span>
           </>
         }
-      >
-        <Button onClick={() => setDialog('password')}>Đặt lại mật khẩu</Button>
-        <Button variant={user.status === 'active' ? 'danger' : undefined} onClick={() => setDialog('status')}>
-          {user.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa'}
-        </Button>
-        {me.id !== user.id && (
-          <Button icon={Trash2} onClick={() => setDialog('delete')}>
-            Xóa tài khoản
-          </Button>
-        )}
-      </PageHeader>
-      <Section title="Ảnh đại diện">
-        <div className={formStyles.avatarRow}>
-          <Avatar user={user} large />
-          <FileUpload
-            label="Tải ảnh lên"
-            hint="jpg, png, webp hoặc gif, tối đa 5 MB"
-            rules={IMAGE_RULES}
-            upload={(file, options) => uploadAvatar(user.id, file, options)}
-            invalidate={['users', 'user']}
-            successMessage="Đã cập nhật ảnh đại diện."
-            onUploaded={refreshSelf}
-          />
-          {user.hasAvatar && (
-            <Button icon={Trash2} onClick={() => setDialog('avatar')}>
-              Xóa ảnh
-            </Button>
-          )}
+      />
+      <div className={styles.layout}>
+        <div className={styles.main}>
+          {user.role === 'student' && <StudentCourses student={user} />}
+          <Section title="Thông tin tài khoản">
+            <UserForm user={user} mutation={mutation} />
+          </Section>
         </div>
-      </Section>
-      <Section title="Thông tin tài khoản">
-        <UserForm user={user} mutation={mutation} />
-      </Section>
-      {user.role === 'student' && <StudentCourses studentId={user.id} />}
+        <div className={styles.aside}>
+          <Section title="Ảnh đại diện">
+            <div className={styles.card}>
+              <div className={styles.avatar}>
+                <Avatar user={user} large />
+              </div>
+              <FileUpload
+                label="Tải ảnh lên"
+                hint="jpg, png, webp hoặc gif, tối đa 5 MB"
+                rules={IMAGE_RULES}
+                upload={(file, options) => uploadAvatar(user.id, file, options)}
+                invalidate={['users', 'user']}
+                successMessage="Đã cập nhật ảnh đại diện."
+                onUploaded={refreshSelf}
+              />
+              {user.hasAvatar && (
+                <Button icon={Trash2} block onClick={() => setDialog('avatar')}>
+                  Xóa ảnh
+                </Button>
+              )}
+            </div>
+          </Section>
+          <Section title="Đăng nhập">
+            <div className={styles.card}>
+              <Button icon={KeyRound} block onClick={() => setDialog('password')}>
+                Đặt lại mật khẩu
+              </Button>
+              <Button icon={user.status === 'active' ? Lock : LockOpen} block onClick={() => setDialog('status')}>
+                {user.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa'}
+              </Button>
+              {me.id !== user.id && (
+                <Button icon={Trash2} block onClick={() => setDialog('delete')}>
+                  Xóa tài khoản
+                </Button>
+              )}
+            </div>
+          </Section>
+        </div>
+      </div>
       {dialog === 'password' && <ResetPasswordDialog user={user} onClose={close} />}
       {dialog === 'status' && <UserStatusDialog user={user} onClose={close} />}
       {dialog === 'delete' && <DeleteUserDialog user={user} onDeleted={() => navigate('/admin/users', { replace: true })} onClose={close} />}

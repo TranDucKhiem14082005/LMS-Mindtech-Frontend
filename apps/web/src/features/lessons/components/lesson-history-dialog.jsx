@@ -18,6 +18,7 @@ export function LessonHistoryDialog({ lesson, onClose }) {
             rowKey={({ id }) => id}
             columns={[
               { key: 'action', header: 'Thao tác', nowrap: true, render: ({ action }) => <StatusBadge map={AUDIT_ACTIONS} value={action} /> },
+              { key: 'class', header: 'Lớp', render: ({ class: courseClass }) => courseClass?.name ?? '-' },
               { key: 'actor', header: 'Người thực hiện', render: ({ actor }) => actor?.fullName ?? '-' },
               { key: 'createdAt', header: 'Thời điểm', nowrap: true, render: ({ createdAt }) => formatDateTime(createdAt) },
             ]}

@@ -11,7 +11,15 @@ import { CourseThumbnail } from '../../features/courses/components/course-thumbn
 import { NoCourses } from '../../features/courses/components/no-courses.jsx';
 import { useDashboard } from '../../features/dashboard/hooks/use-dashboard.js';
 import { formatDateTime } from '../../utils/format.js';
+import { ClassLine } from './class-line.jsx';
 import styles from './student-pages.module.css';
+
+function waitingText({ class: courseClass, progress }) {
+  if (progress.openedLessons > 0) return 'Em đã học xong các bài đang mở.';
+  if (courseClass?.status === 'upcoming') return 'Lớp sắp bắt đầu học. Đến ngày học, giáo viên sẽ mở bài cho em.';
+  if (courseClass?.status === 'finished') return 'Lớp đã kết thúc.';
+  return 'Chưa có bài nào mở. Giáo viên sẽ mở bài khi đến lượt học.';
+}
 
 function CoursePanel({ course }) {
   return (
@@ -22,6 +30,7 @@ function CoursePanel({ course }) {
           <Link to={`/student/courses/${course.id}`}>{course.name}</Link>
         </h3>
       </div>
+      <ClassLine courseClass={course.class} />
       <LessonProgressBar progress={course.progress} label={`Tiến trình khóa ${course.name}`} showPercent />
       {course.openLessons.length > 0 ? (
         <div className={styles.next}>
@@ -36,7 +45,7 @@ function CoursePanel({ course }) {
           ))}
         </div>
       ) : (
-        <p>{course.progress.openedLessons > 0 ? 'Em đã học xong các bài đang mở.' : 'Chưa có bài nào mở. Giáo viên sẽ mở bài khi đến lượt học.'}</p>
+        course.class && <p>{waitingText(course)}</p>
       )}
       {course.lockedLessonCount > 0 && (
         <p className={styles.locked}>

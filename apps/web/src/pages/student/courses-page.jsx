@@ -9,6 +9,7 @@ import { CourseCard, CourseGrid } from '../../features/courses/components/course
 import { NoCourses } from '../../features/courses/components/no-courses.jsx';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
+import { ClassLine } from './class-line.jsx';
 
 export function CoursesPage() {
   const { params, setParam } = useListParams();
@@ -26,6 +27,7 @@ export function CoursesPage() {
             <CourseGrid>
               {data.map((course) => (
                 <CourseCard key={course.id} course={course} to={`/student/courses/${course.id}`}>
+                  <ClassLine courseClass={course.class} />
                   <LessonProgressBar progress={course.progress} label={`Tiến trình khóa ${course.name}`} />
                 </CourseCard>
               ))}

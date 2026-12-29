@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { getCourse, listCategories } from '../api/courses-api.js';
+import { getCourse, listCourses } from '../api/courses-api.js';
+import { listAll } from '../api/list-all.js';
+
+export const ALL_COURSES_KEY = ['courses', 'all'];
 
 export const useCourse = (id) => useQuery({ queryKey: ['course', id], queryFn: ({ signal }) => getCourse(id, signal) });
-export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: ({ signal }) => listCategories(signal) });
+export const useAllCourses = () => useQuery({ queryKey: ALL_COURSES_KEY, queryFn: ({ signal }) => listAll(listCourses, { sort: 'program' }, signal) });

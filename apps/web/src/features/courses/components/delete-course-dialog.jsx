@@ -8,12 +8,12 @@ export function DeleteCourseDialog({ course, onDeleted, onClose }) {
       name={course.name}
       confirmLabel="Xóa khóa học"
       remove={() => deleteCourse(course.id)}
-      invalidate={['courses', 'categories', 'dashboard']}
+      invalidate={['courses', 'programs', 'dashboard']}
       successMessage={`Đã xóa khóa học ${course.name}.`}
       onDeleted={onDeleted}
       onClose={onClose}
     >
-      <p>Mọi bài học, tệp, câu hỏi và phân công giáo viên của khóa sẽ bị xóa hẳn, không khôi phục được.</p>
+      <p>Mọi lớp, bài học, tệp, câu hỏi và phân công giáo viên của khóa sẽ bị xóa hẳn, không khôi phục được.</p>
       <p>Khóa đã có đăng ký thì không xóa được. Hãy chuyển khóa sang ngừng hoạt động.</p>
     </DeleteDialog>
   );

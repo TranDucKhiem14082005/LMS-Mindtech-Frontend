@@ -1,0 +1,4 @@
+:global(:root[data-text-size='extra_large']) .action > span {
+  border-radius: var(--radius-control);
+  white-space: normal;
+}

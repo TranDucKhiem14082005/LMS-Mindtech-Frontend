@@ -12,7 +12,23 @@ const HINTS = {
   revoked: 'Em hỏi trung tâm nếu muốn học tiếp.',
 };
 
-export function RequestEnrollment({ course, status }) {
+export function MyEnrollmentStatus({ status, transferredTo }) {
+  if (transferredTo) {
+    return (
+      <p>
+        Đã chuyển sang khóa <strong>{transferredTo.name}</strong>
+      </p>
+    );
+  }
+  return (
+    <div>
+      <StatusBadge map={MY_ENROLLMENT_STATUS} value={status} />
+    </div>
+  );
+}
+
+export function RequestEnrollment({ course, enrollment }) {
+  const status = enrollment?.status;
   const queryClient = useQueryClient();
   const mutation = useApiMutation(() => requestEnrollment(course.id), {
     invalidate: ['my-enrollments'],
@@ -22,12 +38,8 @@ export function RequestEnrollment({ course, status }) {
 
   return (
     <>
-      {status && (
-        <div>
-          <StatusBadge map={MY_ENROLLMENT_STATUS} value={status} />
-        </div>
-      )}
-      {HINTS[status] && <p>{HINTS[status]}</p>}
+      {enrollment && <MyEnrollmentStatus {...enrollment} />}
+      {HINTS[status] && !enrollment.transferredTo && <p>{HINTS[status]}</p>}
       {status === 'granted' && (
         <ButtonLink variant="primary" size="large" to={`/student/courses/${course.id}`} aria-label={`Vào học khóa ${course.name}`}>
           Vào học

@@ -9,6 +9,16 @@ const dateTimeFormat = new Intl.DateTimeFormat('vi-VN', {
 
 export const formatDate = (value) => (value ? dateFormat.format(new Date(value)) : '-');
 export const formatDateTime = (value) => (value ? dateTimeFormat.format(new Date(value)) : '-');
+export function formatGrades({ gradeFrom, gradeTo }) {
+  if (gradeFrom && gradeTo) return gradeFrom === gradeTo ? `Lớp ${gradeFrom}` : `Lớp ${gradeFrom}-${gradeTo}`;
+  if (gradeFrom) return `Từ lớp ${gradeFrom}`;
+  return gradeTo ? `Đến lớp ${gradeTo}` : '';
+}
+export const formatPeriod = ({ startDate, endDate }) => {
+  if (startDate && endDate) return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+  if (startDate) return `Từ ${formatDate(startDate)}`;
+  return endDate ? `Đến ${formatDate(endDate)}` : 'Chưa đặt lịch';
+};
 export const formatPercent = (value) => (value === null || value === undefined ? '-' : `${Math.round(value)}%`);
 export const formatScore = (attempt) => (attempt ? `${attempt.score}/${attempt.maxScore}` : '-');
 

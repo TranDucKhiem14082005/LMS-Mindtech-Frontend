@@ -1,0 +1,41 @@
+.owned {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.row > button:first-child:not(:only-child) {
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+
+/* Email dài được ngắt dòng để cột thao tác không bị đẩy ra ngoài. */
+.identity {
+  min-width: 100px;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 641px) and (max-width: 1000px) {
+  :global(:root[data-text-size='extra_large']) .row {
+    flex-wrap: wrap;
+  }
+}
+
+:global(:root[data-text-size='extra_large']) .status > span {
+  border-radius: var(--radius-control);
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .row > button:first-child:not(:only-child) {
+    flex: 1;
+  }
+}

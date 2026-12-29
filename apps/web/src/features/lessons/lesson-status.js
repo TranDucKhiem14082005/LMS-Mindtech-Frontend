@@ -1,4 +1,5 @@
 import { CircleCheck, CirclePlay, Lock } from 'lucide-react';
+import { formatDateTime } from '../../utils/format.js';
 
 export const LESSON_STATUS = {
   locked: { label: 'Chưa mở', icon: Lock, tone: 'neutral' },
@@ -13,3 +14,5 @@ export function studentLessonState({ status, isOpen }) {
 }
 
 export const needsCompletionWarning = (lesson) => !lesson.hasQuiz && !lesson.completeOnView;
+
+export const describeOpening = ({ openedAt, openedBy }) => `Mở lúc ${formatDateTime(openedAt)}${openedBy ? ` bởi ${openedBy.fullName}` : ''}`;
