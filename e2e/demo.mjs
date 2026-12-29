@@ -28,12 +28,21 @@ const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk
 const browser = await chromium.launch({ executablePath: E2E_CHROME });
 let where = '';
 const problems = [];
+const apiCalls = new Map();
 const step = (t) => { where = t; console.log('-', t); };
 const check = (ok, message) => { if (!ok) throw new Error(message); };
 async function session(user, pass = PW) {
   const ctx = await browser.newContext({ viewport: { width: 1024, height: 900 }, locale: 'vi-VN', ignoreHTTPSErrors: true });
   const page = await ctx.newPage(); page.setDefaultTimeout(9000);
-  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('pageerror', (e) => problems.push(`[${where}] ${e.message}`));
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().startsWith('Failed to load resource')) problems.push(`[${where}] ${m.text()}`); });
+  page.on('response', (res) => {
+    const { pathname } = new URL(res.url());
+    if (!pathname.startsWith('/api/')) return;
+    const key = `${res.status()} ${res.request().method()} ${pathname.replace('/api/v1', '').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id')}`;
+    if (!apiCalls.has(key)) apiCalls.set(key, where);
+    if (res.status() >= 500) problems.push(`[${where}] ${key}`);
+  });
   page.on('response', async (r) => { if (r.url().includes('/api/') && r.status() >= 400 && !(r.url().endsWith('/me') && r.status() === 401)) console.log('  api', r.status(), r.request().method(), r.url().split('/v1')[1], (await r.text().catch(() => '')).slice(0, 200)); });
   
   await page.goto(`${WEB}/login`);
@@ -99,6 +108,7 @@ try {
   step('last admin'); await a.goto(`${WEB}/admin/users?role=admin`); await btn(a, /^Khóa tài khoản/).first().click(); await btn(a, 'Khóa tài khoản').last().click(); await a.getByRole('alert').waitFor();
   step('reset password'); await a.goto(`${WEB}/admin/users?q=${TEACHER}`); await a.getByRole('link', { name: TEACHER }).click(); await btn(a, 'Đặt lại mật khẩu').click(); await a.getByLabel(/Mật khẩu mới/).fill('MatKhauMoi1'); await btn(a, 'Đặt lại mật khẩu').last().click(); await seen(a, 'Đã đặt lại mật khẩu'); await session(`gv.${RUN}`, 'MatKhauMoi1');
   step('landing'); const p = await browser.newPage({ ignoreHTTPSErrors: true }); await p.goto(`${E2E_LANDING_URL}/khoa-hoc?q=${CODE}`); await p.getByRole('link', { name: COURSE }).click(); await p.getByText('Đăng nhập để học').waitFor(); check(await p.locator('img').first().evaluate(async (i) => { await i.decode(); return i.naturalWidth; }), 'Ảnh khóa học công khai không hiển thị'); await p.getByRole('link', { name: 'Đăng nhập để học' }).click(); await p.waitForURL('**/app/login'); 
+  console.log('\nAPI đã gọi:'); for (const [key, at] of [...apiCalls].sort()) console.log(' ', key, Number(key.slice(0, 3)) >= 400 ? `(${at})` : '');
   check(problems.length === 0, problems.join('\n'));
   console.log('E2E: đạt');
 } catch (error) {

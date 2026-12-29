@@ -11,12 +11,13 @@ export function AuthProvider({ children }) {
 
   const refresh = useCallback(async () => {
     try {
-      const user = await authApi.getMe();
-      setState({ status: 'ready', user, endReason: null, error: null });
+      const user = await authApi.getSession();
+      if (!user) queryClient.clear();
+      setState((current) => ({ status: 'ready', user, endReason: !user && current.user ? 'expired' : null, error: null }));
     } catch (error) {
-      if (error.status !== 401) setState((current) => (current.user ? current : { ...current, status: 'error', error }));
+      setState((current) => (current.user ? current : { ...current, status: 'error', error }));
     }
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     const unsubscribe = onUnauthenticated(() => {

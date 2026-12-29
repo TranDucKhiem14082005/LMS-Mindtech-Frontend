@@ -234,6 +234,7 @@ route('POST', '/auth/logout', ({ sid, res }) => {
   db.sessions.delete(sid);
   res.setHeader('Set-Cookie', '__Host-sid=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
 });
+route('GET', '/auth/session', ({ user }) => ({ data: user ? toUser(user) : null }), true);
 route('GET', '/me', ({ user }) => ({ data: toUser(user) }));
 
 const killSessions = (userId) => db.sessions.forEach((value, key) => value === userId && db.sessions.delete(key));

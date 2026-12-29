@@ -8,6 +8,8 @@ import { useAuth } from '../features/auth/hooks/auth-provider.jsx';
 import { destinationAfterLogin } from '../utils/role-paths.js';
 import styles from './login-page.module.css';
 
+const LANDING_URL = import.meta.env.VITE_LANDING_URL || (import.meta.env.DEV ? 'http://localhost:3000/' : '/');
+
 export function LoginPage() {
   const { status, user, endReason } = useAuth();
   const { state } = useLocation();
@@ -27,7 +29,7 @@ export function LoginPage() {
         <p className={styles.lead}>Dùng tài khoản do trung tâm cấp.</p>
         {endReason === 'expired' && <Alert tone="warning">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</Alert>}
         <LoginForm />
-        <a href="/" className={styles.landing}>
+        <a href={LANDING_URL} className={styles.landing}>
           Về trang giới thiệu
         </a>
       </div>

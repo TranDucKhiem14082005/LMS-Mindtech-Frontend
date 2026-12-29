@@ -4,7 +4,7 @@ import { questionProblems } from '../src/features/questions/question-rules.js';
 import { TRANSITIONS } from '../src/features/enrollments/transitions.js';
 import { apiError, data, list, mockApi, renderApp, USERS } from './render-app.jsx';
 
-const me = { 'GET /me': data(USERS.admin) };
+const me = { 'GET /auth/session': data(USERS.admin) };
 const student = { id: 's1', fullName: 'Bé An', email: null, username: 'bean' };
 const enrollment = (status) => ({ id: 'e1', status, student, course: { id: 'c1', code: 'RBS', name: 'Robotics Beta Set' }, grantedAt: null, revokedAt: null, createdAt: '2026-12-01T03:00:00.000Z' });
 const lesson = { id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: false, isActive: true, completeOnView: false, content: 'Nội dung', practiceGuide: '', assets: [] };

@@ -6,7 +6,7 @@ function setup(openResult) {
   let isOpen = false;
   const lesson = () => ({ id: 'l1', courseId: 'c1', title: 'Cảm biến', position: 1, isOpen, openedAt: isOpen ? '2026-12-01T03:00:00.000Z' : null, openedBy: isOpen ? { id: 'u-teacher', fullName: 'Cô Hoa' } : null, hasQuiz: true, isActive: true, completeOnView: false });
   const calls = mockApi({
-    'GET /me': data(USERS.teacher),
+    'GET /auth/session': data(USERS.teacher),
     'GET /courses/c1': () => data({ id: 'c1', code: 'RBS', name: 'Robotics Beta Set', status: 'active', studentCount: 12, lessonCount: 1, openedLessonCount: Number(isOpen) }),
     'GET /courses/c1/lessons': () => data([lesson()]),
     'GET /courses/c1/lesson-stats': data({ studentCount: 12, lessons: [] }),
