@@ -17,7 +17,7 @@ export function AttemptsPage() {
     </ButtonLink>
   );
   return (
-    <QueryView query={query} errorAction={<ButtonLink to="/student/courses">Về khóa học của em</ButtonLink>}>
+    <QueryView query={lesson.error?.status === 403 ? lesson : query} errorAction={<ButtonLink to="/student/courses">Về khóa học của em</ButtonLink>}>
       {(attempts) => (
         <>
           <PageHeader title="Các lượt đã làm" backTo={`/student/lessons/${lessonId}`} backLabel={lesson.data?.title ?? 'Bài học'}>

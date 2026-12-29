@@ -28,6 +28,7 @@ export function FileUpload({ label, hint, rules, upload, invalidate, successMess
   const inputRef = useRef(null);
   const [progress, setProgress] = useState(0);
   const [localError, setLocalError] = useState(null);
+  const [isOver, setIsOver] = useState(false);
   const mutation = useApiMutation((file) => upload(file, { onProgress: setProgress }), {
     invalidate,
     successMessage,
@@ -35,10 +36,8 @@ export function FileUpload({ label, hint, rules, upload, invalidate, successMess
     onSuccess: onUploaded,
   });
 
-  const handleChange = (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
+  const start = (file) => {
+    if (!file || mutation.isPending) return;
     const problem = checkFile(file, rules);
     setLocalError(problem);
     mutation.reset();
@@ -46,11 +45,35 @@ export function FileUpload({ label, hint, rules, upload, invalidate, successMess
     setProgress(0);
     mutation.mutate(file);
   };
+  const handleChange = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    start(file);
+  };
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setIsOver(false);
+    if (event.dataTransfer.files.length > 1) {
+      setLocalError('Mỗi lần chỉ thả một tệp.');
+      return;
+    }
+    start(event.dataTransfer.files[0]);
+  };
 
   const error = localError ?? mutation.error?.details?.[0]?.message ?? mutation.error?.message;
 
   return (
-    <div className={styles.upload}>
+    <div
+      className={cx(styles.upload, isOver && styles.over)}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setIsOver(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsOver(false);
+      }}
+      onDrop={handleDrop}
+    >
       <input
         ref={inputRef}
         id={id}
@@ -65,6 +88,7 @@ export function FileUpload({ label, hint, rules, upload, invalidate, successMess
         <Upload size={20} aria-hidden="true" />
         {label}
       </label>
+      <p className={styles.drop}>hoặc kéo tệp thả vào đây</p>
       <p id={`${id}-hint`} className={styles.hint}>
         {hint}
       </p>

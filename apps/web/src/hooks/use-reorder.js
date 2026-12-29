@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../components/toast.jsx';
 
-export function useReorder({ items, queryKey, save, nameOf }) {
+export function useReorder({ items, queryKey, save, nameOf, merge = (_previous, ordered) => ordered }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const listRef = useRef(null);
@@ -13,18 +13,19 @@ export function useReorder({ items, queryKey, save, nameOf }) {
     onMutate: async (ordered) => {
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData(queryKey);
-      queryClient.setQueryData(queryKey, ordered);
+      queryClient.setQueryData(queryKey, (current) => merge(current, ordered));
       return { previous };
     },
     onError: (error, _ordered, context) => {
       queryClient.setQueryData(queryKey, context.previous);
       toast.error(error.message);
     },
+    onSuccess: () => toast.success('Đã lưu thứ tự mới.'),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
 
   useEffect(() => {
-    if (!lastMove) return;
+    if (!lastMove?.dir) return;
     const buttons = [...(listRef.current?.querySelectorAll('[data-reorder-id]') ?? [])].filter(
       (button) => button.dataset.reorderId === lastMove.id,
     );
@@ -32,15 +33,16 @@ export function useReorder({ items, queryKey, save, nameOf }) {
     (target ?? buttons.find((button) => !button.disabled))?.focus();
   }, [lastMove]);
 
-  const move = (index, delta) => {
-    const target = index + delta;
+  const moveTo = (index, target, dir) => {
     if (mutation.isPending || target < 0 || target >= items.length) return;
     const ordered = [...items];
     const [item] = ordered.splice(index, 1);
     ordered.splice(target, 0, item);
     mutation.mutate(ordered.map((entry, position) => ({ ...entry, position: position + 1 })));
-    setLastMove({ id: item.id, dir: delta < 0 ? 'up' : 'down', text: `Đã chuyển "${nameOf(item)}" tới vị trí ${target + 1}` });
+    setLastMove({ id: item.id, dir, text: `Đã chuyển "${nameOf(item)}" tới vị trí ${target + 1}` });
   };
 
-  return { listRef, move, announcement: lastMove?.text ?? '' };
+  const move = (index, delta) => moveTo(index, index + delta, delta < 0 ? 'up' : 'down');
+
+  return { listRef, move, moveTo, isSaving: mutation.isPending, announcement: lastMove?.text ?? '' };
 }

@@ -2,8 +2,9 @@ import { ButtonLink } from '../../components/button.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
 import { Pagination } from '../../components/pagination.jsx';
 import { LessonProgressBar } from '../../components/progress-bar.jsx';
-import { EmptyState, QueryView } from '../../components/states.jsx';
+import { QueryView } from '../../components/states.jsx';
 import { listCourses } from '../../features/courses/api/courses-api.js';
+import { NoCourses } from '../../features/courses/components/no-courses.jsx';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
 import styles from './student-pages.module.css';
@@ -14,7 +15,7 @@ export function ProgressPage() {
   return (
     <>
       <PageHeader title="Kết quả của em" />
-      <QueryView query={query} isEmpty={({ data }) => data.length === 0} empty={<EmptyState title="Em chưa có khóa học nào">Trung tâm sẽ mở khóa học cho em.</EmptyState>}>
+      <QueryView query={query} isEmpty={({ data }) => data.length === 0} empty={<NoCourses />}>
         {({ data, meta }) => (
           <>
             <ul className={styles.stack}>

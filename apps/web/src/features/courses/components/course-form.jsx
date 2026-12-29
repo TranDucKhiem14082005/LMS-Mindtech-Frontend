@@ -1,14 +1,15 @@
-import { useId } from 'react';
 import { Alert } from '../../../components/alert.jsx';
 import { Button } from '../../../components/button.jsx';
 import { CheckboxField, SelectField, TextareaField, TextField } from '../../../components/fields.jsx';
 import { Form } from '../../../components/form.jsx';
-import formStyles from '../../../components/form.module.css';
 import { UnsavedGuard } from '../../../components/unsaved-dialog.jsx';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
-import { COURSE_STATUS, toOptions } from '../../../utils/labels.js';
-import { useCategories } from '../hooks/use-course.js';
+import { COURSE_LEVEL, COURSE_STATUS, toOptions } from '../../../utils/labels.js';
+import { usePrograms } from '../../programs/hooks/use-programs.js';
+import { groupCourses } from '../course-groups.js';
+import { useAllCourses } from '../hooks/use-course.js';
+import { FieldRow, FormPanel, SaveBar } from './form-panel.jsx';
 
 const TEXT_AREAS = [
   ['description', 'Mô tả khóa học'],
@@ -17,57 +18,106 @@ const TEXT_AREAS = [
   ['prerequisites', 'Yêu cầu đầu vào'],
   ['overview', 'Nội dung tổng quan'],
 ];
-const FIELDS = ['code', 'name', 'category', 'status', 'isPublic', ...TEXT_AREAS.map(([key]) => key)];
-const toValues = (course) => ({
+const NULLABLE = ['programId', 'level', 'gradeFrom', 'gradeTo', 'previousId'];
+const GRADES = Array.from({ length: 12 }, (_, index) => [String(index + 1), `Lớp ${index + 1}`]);
+const FIELDS = ['code', 'name', 'status', 'isPublic', ...NULLABLE, ...TEXT_AREAS.map(([key]) => key)];
+
+const toValues = (course, programId = '') => ({
   code: course?.code ?? '',
   name: course?.name ?? '',
-  category: course?.category ?? '',
+  programId: course?.programId ?? programId,
+  level: course?.level ?? '',
+  gradeFrom: String(course?.gradeFrom ?? ''),
+  gradeTo: String(course?.gradeTo ?? ''),
+  previousId: course?.previousId ?? '',
   status: course?.status ?? 'draft',
   isPublic: course?.isPublic ?? false,
   ...Object.fromEntries(TEXT_AREAS.map(([key]) => [key, course?.[key] ?? ''])),
 });
 
-export function CourseForm({ course, mutation }) {
+function toBodyValue(key, value) {
+  if (NULLABLE.includes(key)) {
+    if (value === '') return null;
+    return key.startsWith('grade') ? Number(value) : value;
+  }
+  return typeof value === 'string' ? value.trim() : value;
+}
+
+const codeProblem = (code) => {
+  if (!code) return 'Nhập mã khóa học.';
+  return !/^[A-Za-z0-9._-]+$/.test(code) && 'Chỉ dùng chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang.';
+};
+
+function PreviousCourseField({ courseId, programs, ...rest }) {
+  const courses = useAllCourses();
+  const groups = groupCourses(programs, (courses.data ?? []).filter(({ id }) => id !== courseId)).filter((group) => group.courses.length > 0);
+  return (
+    <SelectField label="Khóa nên học trước" hint="Chỉ để gợi ý, không chặn đăng ký" {...rest}>
+      <option value="">{courses.isPending ? 'Đang tải khóa học...' : 'Không có'}</option>
+      {groups.map(({ program, courses: items }) => (
+        <optgroup key={program.id ?? 'none'} label={program.name}>
+          {items.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </SelectField>
+  );
+}
+
+export function CourseForm({ course, defaultProgramId, mutation }) {
   const isNew = !course;
-  const listId = useId();
-  const categories = useCategories();
-  const { values, changes, isDirty, bind, bindCheckbox, reset } = useForm(toValues(course));
+  const programs = usePrograms();
+  const { values, changes, isDirty, bind, bindCheckbox, reset } = useForm(toValues(course, defaultProgramId));
   const errors = useFormErrors(mutation.error, FIELDS);
 
   const submit = () => {
     const isValid = errors.check({
-      code: !/^[A-Za-z0-9._-]+$/.test(values.code.trim()) && (values.code.trim() ? 'Chỉ dùng chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang.' : 'Nhập mã khóa học.'),
       name: !values.name.trim() && 'Nhập tên khóa học.',
+      code: codeProblem(values.code.trim()),
+      gradeTo: values.gradeFrom && values.gradeTo && Number(values.gradeTo) < Number(values.gradeFrom) && 'Lớp kết thúc phải bằng hoặc lớn hơn lớp bắt đầu.',
     });
     if (!isValid) return;
-    const body = Object.fromEntries(
-      Object.entries(isNew ? values : changes).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]),
-    );
-    if (body.category === '') body.category = null;
-    if (isNew && body.category === null) delete body.category;
+    const body = Object.fromEntries(Object.entries(isNew ? values : changes).map(([key, value]) => [key, toBodyValue(key, value)]));
     mutation.mutate(body, { onSuccess: (saved) => !isNew && reset(toValues(saved)) });
   };
 
   return (
-    <Form onSubmit={submit} errors={errors.fields} narrow>
+    <Form onSubmit={submit} errors={errors.fields}>
       <UnsavedGuard isDirty={isDirty && !(isNew && mutation.isSuccess)} />
       <Alert tone="error">{errors.form}</Alert>
-      <div className={formStyles.grid}>
+      <FormPanel title="Thông tin chính">
         <TextField label="Tên khóa học" required maxLength={200} error={errors.fields.name} {...bind('name')} />
-        <TextField label="Mã khóa học" required maxLength={50} error={errors.fields.code} {...bind('code')} />
-        <TextField label="Danh mục" list={listId} maxLength={100} error={errors.fields.category} {...bind('category')} />
-        <SelectField label="Trạng thái" hint="Học sinh chỉ vào được khóa đang hoạt động" options={toOptions(COURSE_STATUS)} error={errors.fields.status} {...bind('status')} />
-      </div>
-      <datalist id={listId}>{categories.data?.map((name) => <option key={name} value={name} />)}</datalist>
-      <CheckboxField label="Công khai trên trang giới thiệu" hint="Khách xem được phần giới thiệu khi khóa đang hoạt động, không xem được bài học" {...bindCheckbox('isPublic')} />
-      {TEXT_AREAS.map(([key, label]) => (
-        <TextareaField key={key} label={label} rows={4} error={errors.fields[key]} {...bind(key)} />
-      ))}
-      <div className={formStyles.actions}>
+        <FieldRow>
+          <TextField label="Mã khóa học" required maxLength={50} error={errors.fields.code} {...bind('code')} />
+          <SelectField label="Trạng thái" options={toOptions(COURSE_STATUS)} error={errors.fields.status} {...bind('status')} />
+        </FieldRow>
+        {values.status !== 'active' && <Alert>Học sinh chỉ vào được khóa đang hoạt động.</Alert>}
+        <CheckboxField label="Công khai trên trang giới thiệu" hint="Khách xem được phần giới thiệu khi khóa đang hoạt động, không xem được bài học" {...bindCheckbox('isPublic')} />
+      </FormPanel>
+      <FormPanel title="Vị trí trong chương trình" description="Dùng để xếp khóa từ cơ bản đến nâng cao. Khóa mới đứng cuối chương trình, đổi thứ tự ở trang Khóa học.">
+        <FieldRow>
+          <SelectField label="Chương trình" options={[['', programs.isPending ? 'Đang tải chương trình...' : 'Chưa xếp chương trình'], ...(programs.data ?? []).map(({ id, name }) => [id, name])]} error={errors.fields.programId} {...bind('programId')} />
+          <SelectField label="Trình độ" options={[['', 'Chưa xếp trình độ'], ...toOptions(COURSE_LEVEL)]} error={errors.fields.level} {...bind('level')} />
+        </FieldRow>
+        <FieldRow>
+          <SelectField label="Từ khối lớp" options={[['', 'Chưa chọn'], ...GRADES]} error={errors.fields.gradeFrom} {...bind('gradeFrom')} />
+          <SelectField label="Đến khối lớp" options={[['', values.gradeFrom ? 'Trở lên' : 'Chưa chọn'], ...GRADES]} error={errors.fields.gradeTo} {...bind('gradeTo')} />
+        </FieldRow>
+        <PreviousCourseField courseId={course?.id} programs={programs.data ?? []} error={errors.fields.previousId} {...bind('previousId')} />
+      </FormPanel>
+      <FormPanel title="Giới thiệu khóa học" description="Phụ huynh và học sinh đọc phần này trước khi đăng ký.">
+        {TEXT_AREAS.map(([key, label]) => (
+          <TextareaField key={key} label={label} rows={4} error={errors.fields[key]} {...bind(key)} />
+        ))}
+      </FormPanel>
+      <SaveBar isSticky={isNew || isDirty} note={!isNew && isDirty ? 'Có thay đổi chưa lưu' : ''}>
         <Button type="submit" variant="primary" loading={mutation.isPending} disabled={!isNew && !isDirty}>
           {isNew ? 'Tạo khóa học' : 'Lưu thay đổi'}
         </Button>
-      </div>
+      </SaveBar>
     </Form>
   );
 }

@@ -8,7 +8,7 @@
   aspect-ratio: 16 / 9;
   border: 0;
   border-radius: var(--radius-card);
-  background: var(--color-primary);
+  background: var(--color-brand);
 }
 
 .caption {

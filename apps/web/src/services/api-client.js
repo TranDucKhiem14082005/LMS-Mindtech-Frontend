@@ -56,23 +56,43 @@ function toResult(status, text, retryAfter) {
   throw error;
 }
 
-async function request(method, path, { body, signal } = {}) {
-  let response;
-  let text;
+async function send(method, path, { body, signal, read = (response) => response.text() } = {}) {
   try {
-    response = await fetch(`${BASE}${path}`, {
+    const response = await fetch(`${BASE}${path}`, {
       method,
       signal,
       credentials: 'same-origin',
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    text = await response.text();
+    return { response, content: await read(response) };
   } catch (cause) {
     if (cause?.name === 'AbortError') throw cause;
     throw new ApiError({ code: 'NETWORK_ERROR', message: NETWORK_MESSAGE });
   }
-  return toResult(response.status, text, response.headers.get('Retry-After'));
+}
+
+async function request(method, path, options) {
+  const { response, content } = await send(method, path, options);
+  return toResult(response.status, content, response.headers.get('Retry-After'));
+}
+
+function fileNameOf(response) {
+  const header = response.headers.get('Content-Disposition') ?? '';
+  const encoded = header.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+  try {
+    if (encoded) return decodeURIComponent(encoded);
+  } catch {
+    // Tên mã hóa sai thì dùng tên thường bên dưới.
+  }
+  return header.match(/filename="?([^";]+)"?/i)?.[1] ?? null;
+}
+
+async function download(path, options) {
+  const read = (response) => (response.ok ? response.blob() : response.text());
+  const { response, content } = await send('GET', path, { ...options, read });
+  if (!response.ok) toResult(response.status, content, response.headers.get('Retry-After'));
+  return { blob: content, fileName: fileNameOf(response) };
 }
 
 function upload(method, path, formData, { onProgress, signal } = {}) {
@@ -103,6 +123,7 @@ export const api = {
   patch: (path, body, options) => request('PATCH', path, { ...options, body }),
   delete: (path, options) => request('DELETE', path, options),
   upload,
+  download,
 };
 
 export const unwrap = (body) => body.data;

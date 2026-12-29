@@ -1,42 +1,114 @@
-import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Navigate, useParams } from 'react-router-dom';
+import { Eye, History, Trash2 } from 'lucide-react';
+import { ActionMenu } from '../../components/action-menu.jsx';
+import { Badge } from '../../components/badge.jsx';
+import { Button } from '../../components/button.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
-import { Section } from '../../components/section.jsx';
 import { QueryView } from '../../components/states.jsx';
+import { LessonClasses } from '../../features/classes/components/lesson-classes.jsx';
 import { AssetManager } from '../../features/lessons/components/asset-manager.jsx';
+import { DeleteLessonDialog } from '../../features/lessons/components/delete-lesson-dialog.jsx';
 import { LessonForm } from '../../features/lessons/components/lesson-form.jsx';
-import { OpenBadge } from '../../features/lessons/components/lesson-status-badge.jsx';
+import { LessonHistoryDialog } from '../../features/lessons/components/lesson-history-dialog.jsx';
+import { LessonPreviewDialog } from '../../features/lessons/components/lesson-preview-dialog.jsx';
 import { useLesson } from '../../features/lessons/hooks/use-lessons.js';
-import { listQuestions } from '../../features/questions/api/questions-api.js';
 import { QuestionManager } from '../../features/questions/components/question-manager.jsx';
+import { useQuestions } from '../../features/questions/hooks/use-questions.js';
+import styles from './lesson-editor-page.module.css';
 
-export function LessonEditorPage() {
-  const { lessonId } = useParams();
+function goToPart(id) {
+  const part = document.getElementById(id);
+  part.scrollIntoView?.();
+  part.focus({ preventScroll: true });
+}
+
+function PartNav({ parts }) {
+  return (
+    <nav aria-label="Các phần của bài học" className={styles.nav}>
+      {parts.map(({ id, text, count }) => (
+        <button key={id} type="button" className={styles.jump} onClick={() => goToPart(id)}>
+          {text}
+          {count !== undefined && <span className={styles.count}>{count}</span>}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function LessonEditor({ lessonId, onDeleted }) {
+  const [dialog, setDialog] = useState(null);
+  const close = () => setDialog(null);
   const query = useLesson(lessonId);
-  const questions = useQuery({ queryKey: ['questions', lessonId], queryFn: ({ signal }) => listQuestions(lessonId, signal) });
+  const questions = useQuestions(lessonId);
 
   return (
     <QueryView query={query}>
-      {(lesson) => (
-        <>
-          <PageHeader
-            title={lesson.title}
-            backTo={`/admin/courses/${lesson.courseId}`}
-            backLabel={lesson.courseName}
-            meta={
-              <>
-                <span>Bài {lesson.position}</span>
-                <OpenBadge isOpen={lesson.isOpen} />
-              </>
-            }
-          />
-          <Section title="Nội dung">
-            <LessonForm key={lesson.id} lesson={lesson} hasActiveQuestions={questions.data?.some(({ isActive }) => isActive)} />
-          </Section>
-          <AssetManager lesson={lesson} />
-          <QuestionManager lessonId={lessonId} query={questions} />
-        </>
-      )}
+      {(lesson) => {
+        const classes = lesson.classes ?? [];
+        const openCount = classes.filter(({ isOpen }) => isOpen).length;
+        const parts = [
+          { id: 'noi-dung', text: 'Nội dung', body: <LessonForm key={lesson.id} lesson={lesson} activeQuestionCount={questions.data?.filter(({ isActive }) => isActive).length} /> },
+          { id: 'tep', text: 'Tệp và video', count: lesson.assets.length, body: <AssetManager lesson={lesson} /> },
+          { id: 'cau-hoi', text: 'Câu hỏi', count: questions.data?.length, body: <QuestionManager lessonId={lessonId} query={questions} quizQuestionCount={lesson.quizQuestionCount} /> },
+          { id: 'lop', text: 'Mở theo lớp', count: classes.length > 0 ? `${openCount}/${classes.length}` : undefined, body: <LessonClasses lesson={lesson} /> },
+        ];
+        return (
+          <>
+            <PageHeader
+              title={lesson.title}
+              backTo={`/admin/courses/${lesson.courseId}?tab=lessons`}
+              backLabel={lesson.courseName}
+              meta={
+                <>
+                  <span>Bài {lesson.position}</span>
+                  {!lesson.isActive && <Badge tone="warm">Đang ẩn</Badge>}
+                </>
+              }
+            >
+              <Button icon={Eye} onClick={() => setDialog('view')}>
+                Xem trước
+              </Button>
+              <ActionMenu
+                label={`Thao tác: ${lesson.title}`}
+                items={[
+                  { label: 'Lịch sử mở, khóa', icon: History, onSelect: () => setDialog('history') },
+                  { label: 'Xóa bài học', icon: Trash2, danger: true, onSelect: () => setDialog('delete') },
+                ]}
+              />
+            </PageHeader>
+            <PartNav parts={parts} />
+            {parts.map(({ id, body }) => (
+              <div key={id} id={id} tabIndex={-1} className={styles.part}>
+                {body}
+              </div>
+            ))}
+            {dialog === 'view' && <LessonPreviewDialog lesson={lesson} onClose={close} isEditing />}
+            {dialog === 'history' && <LessonHistoryDialog lesson={lesson} onClose={close} />}
+            {dialog === 'delete' && <DeleteLessonDialog lesson={lesson} onDeleted={() => onDeleted(lesson)} onClose={close} />}
+          </>
+        );
+      }}
     </QueryView>
+  );
+}
+
+export function LessonEditorPage() {
+  const { lessonId } = useParams();
+  const queryClient = useQueryClient();
+  const [deleted, setDeleted] = useState(null);
+
+  // Gỡ cả trang soạn trước khi chuyển trang: không tải lại bài vừa xóa, không hỏi về thay đổi chưa lưu.
+  if (deleted) return <Navigate to={`/admin/courses/${deleted.courseId}?tab=lessons`} replace />;
+  return (
+    <LessonEditor
+      lessonId={lessonId}
+      onDeleted={(lesson) => {
+        setDeleted(lesson);
+        queryClient.removeQueries({ queryKey: ['lesson', lesson.id] });
+        queryClient.removeQueries({ queryKey: ['questions', lesson.id] });
+      }}
+    />
   );
 }

@@ -1,83 +1,101 @@
-import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
-import { StatusBadge } from '../../components/badge.jsx';
-import { ButtonLink } from '../../components/button.jsx';
-import { DataTable } from '../../components/data-table.jsx';
+import { useState } from 'react';
+import { ArrowDownUp, Check, Layers, Plus } from 'lucide-react';
+import { Button, ButtonLink } from '../../components/button.jsx';
 import { FilterBar, FilterSelect, SearchField } from '../../components/filter-bar.jsx';
-import formStyles from '../../components/form.module.css';
 import { PageHeader } from '../../components/page-header.jsx';
-import { Pagination } from '../../components/pagination.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
-import { listCourses } from '../../features/courses/api/courses-api.js';
-import { CourseThumbnail } from '../../features/courses/components/course-thumbnail.jsx';
-import { useCategories } from '../../features/courses/hooks/use-course.js';
+import { CourseGroup } from '../../features/courses/components/course-group.jsx';
+import { CourseViewDialog } from '../../features/courses/components/course-view-dialog.jsx';
+import { DeleteCourseDialog } from '../../features/courses/components/delete-course-dialog.jsx';
+import { COURSE_NEEDS, gradeOptions, groupCourses, matchesCourse, needsOf } from '../../features/courses/course-groups.js';
+import { useAllCourses } from '../../features/courses/hooks/use-course.js';
+import { ManageProgramsDialog } from '../../features/programs/components/manage-programs-dialog.jsx';
+import { usePrograms } from '../../features/programs/hooks/use-programs.js';
 import { useListParams } from '../../hooks/use-list-params.js';
-import { useListQuery } from '../../hooks/use-list-query.js';
-import { formatDate } from '../../utils/format.js';
-import { COURSE_STATUS, NAME_SORTS, toOptions } from '../../utils/labels.js';
+import { cx } from '../../utils/class-names.js';
+import { COURSE_STATUS, toOptions } from '../../utils/labels.js';
+import styles from './courses-page.module.css';
+
+const FILTERS = { q: '', status: '', grade: '', needs: '', programId: '' };
+const UNASSIGNED = 'none';
+const keyOf = ({ id }) => id ?? UNASSIGNED;
+
+function ProgramPicker({ groups, total, value, onChange }) {
+  const options = [{ key: '', name: 'Tất cả', count: total }, ...groups.map(({ program, courses }) => ({ key: keyOf(program), name: program.name, count: courses.length }))];
+  return (
+    <div className={styles.programs} role="group" aria-label="Chọn chương trình">
+      {options.map(({ key, name, count }) => (
+        <button key={key} type="button" className={cx(styles.program, value === key && styles.selected)} aria-pressed={value === key} onClick={() => onChange(key)}>
+          {name} <span className={styles.programCount}>{count}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function CourseCatalog({ courses, programs, params, setParam, onOpen }) {
+  const [wantsSorting, setWantsSorting] = useState(false);
+  const isFiltered = Boolean(params.q || params.status || params.grade || params.needs);
+  const needs = needsOf(courses);
+  const isSorting = wantsSorting && !isFiltered;
+  const allGroups = groupCourses(programs, courses);
+  const orderOf = new Map(allGroups.flatMap((group) => group.courses.map(({ id }, index) => [id, index + 1])));
+  const groups = allGroups.map(({ program, courses: items }) => ({ program, courses: items.filter((course) => matchesCourse(course, params)) }));
+  const selected = groups.some(({ program }) => keyOf(program) === params.programId) ? params.programId : '';
+  const shown = groups.filter(({ program, courses: items }) => (!selected || keyOf(program) === selected) && (items.length > 0 || !isFiltered));
+  const total = groups.reduce((sum, { courses: items }) => sum + items.length, 0);
+
+  return (
+    <>
+      <FilterBar label="Lọc khóa học">
+        <SearchField label="Tìm kiếm" placeholder="Tên hoặc mã khóa học" value={params.q} onChange={(value) => setParam('q', value)} />
+        <FilterSelect label="Khối lớp" allLabel="Mọi khối lớp" options={gradeOptions(courses)} value={params.grade} onChange={(value) => setParam('grade', value)} />
+        <FilterSelect label="Trạng thái" allLabel="Mọi trạng thái" options={toOptions(COURSE_STATUS)} value={params.status} onChange={(value) => setParam('status', value)} />
+        {(needs.length > 0 || params.needs) && <FilterSelect label="Cần xử lý" allLabel="Mọi khóa học" options={params.needs ? toOptions(COURSE_NEEDS) : needs} value={params.needs} onChange={(value) => setParam('needs', value)} />}
+      </FilterBar>
+      <ProgramPicker groups={groups} total={total} value={selected} onChange={(value) => setParam('programId', value)} />
+      <div className={styles.toolbar}>
+        <p role="status">{isSorting ? 'Kéo thả hoặc dùng nút lên, xuống. Thứ tự được lưu ngay.' : `${shown.reduce((sum, { courses: items }) => sum + items.length, 0)} khóa học, xếp từ cơ bản đến nâng cao`}</p>
+        <Button icon={isSorting ? Check : ArrowDownUp} aria-pressed={isSorting} disabled={isFiltered || courses.length < 2} title={isFiltered ? 'Bỏ tìm kiếm và bộ lọc để đổi thứ tự' : undefined} onClick={() => setWantsSorting(!isSorting)}>
+          {isSorting ? 'Xong' : 'Đổi thứ tự'}
+        </Button>
+      </div>
+      {shown.length === 0 ? (
+        <EmptyState title={isFiltered ? 'Không có khóa học phù hợp' : 'Chưa có khóa học'}>{isFiltered ? 'Thử đổi từ khóa, khối lớp hoặc chương trình.' : 'Tạo khóa học đầu tiên để mở lớp và soạn lộ trình.'}</EmptyState>
+      ) : (
+        shown.map(({ program, courses: items }) => <CourseGroup key={keyOf(program)} program={program} courses={items} orderOf={orderOf} isSorting={isSorting} onOpen={onOpen} />)
+      )}
+    </>
+  );
+}
 
 export function CoursesPage() {
-  const { params, setParam } = useListParams({ q: '', status: '', category: '', sort: '-createdAt' });
-  const query = useListQuery(['courses', 'list'], params, listCourses);
-  const categories = useCategories();
-  const hasFilter = Boolean(params.q || params.status || params.category);
+  const { params, setParam } = useListParams(FILTERS);
+  const courses = useAllCourses();
+  const programs = usePrograms();
+  const [{ dialog, target }, setOpen] = useState({});
+  const close = () => setOpen({});
 
   return (
     <>
       <PageHeader title="Khóa học">
+        <Button icon={Layers} onClick={() => setOpen({ dialog: 'programs' })}>
+          Quản lý chương trình
+        </Button>
         <ButtonLink to="/admin/courses/new" variant="primary" icon={Plus}>
           Tạo khóa học
         </ButtonLink>
       </PageHeader>
-      <FilterBar label="Lọc khóa học">
-        <SearchField label="Tìm kiếm" placeholder="Tên hoặc mã khóa học" value={params.q} onChange={(value) => setParam('q', value)} />
-        <FilterSelect label="Trạng thái" allLabel="Mọi trạng thái" options={toOptions(COURSE_STATUS)} value={params.status} onChange={(value) => setParam('status', value)} />
-        <FilterSelect label="Danh mục" allLabel="Mọi danh mục" options={(categories.data ?? []).map((name) => [name, name])} value={params.category} onChange={(value) => setParam('category', value)} />
-        <FilterSelect label="Sắp xếp" options={NAME_SORTS} value={params.sort} onChange={(value) => setParam('sort', value)} />
-      </FilterBar>
-      <QueryView
-        query={query}
-        isEmpty={({ data }) => data.length === 0}
-        empty={<EmptyState title={hasFilter ? 'Không có khóa học phù hợp' : 'Chưa có khóa học'}>{hasFilter ? 'Thử đổi từ khóa hoặc bộ lọc.' : 'Tạo khóa học đầu tiên để soạn lộ trình.'}</EmptyState>}
-      >
-        {({ data, meta }) => (
-          <>
-            <DataTable
-              caption="Danh sách khóa học"
-              busy={query.isPlaceholderData}
-              rows={data}
-              rowKey={({ id }) => id}
-              columns={[
-                {
-                  key: 'name',
-                  header: 'Khóa học',
-                  render: (course) => (
-                    <span className={formStyles.person}>
-                      <CourseThumbnail course={course} small />
-                      <span>
-                        <Link to={`/admin/courses/${course.id}`} className={formStyles.strong}>
-                          {course.name}
-                        </Link>
-                        <span className={formStyles.muted}>
-                          <br />
-                          {course.code}
-                          {course.category && ` - ${course.category}`}
-                        </span>
-                      </span>
-                    </span>
-                  ),
-                },
-                { key: 'status', header: 'Trạng thái', render: ({ status }) => <StatusBadge map={COURSE_STATUS} value={status} /> },
-                { key: 'isPublic', lowPriority: true, header: 'Công khai', render: ({ isPublic }) => (isPublic ? 'Có' : 'Không') },
-                { key: 'lessons', header: 'Bài đã mở', align: 'right', render: ({ openedLessonCount, lessonCount }) => `${openedLessonCount}/${lessonCount}` },
-                { key: 'students', header: 'Học sinh', align: 'right', render: ({ studentCount }) => studentCount },
-                { key: 'createdAt', lowPriority: true, header: 'Ngày tạo', nowrap: true, render: ({ createdAt }) => formatDate(createdAt) },
-              ]}
-            />
-            <Pagination meta={meta} unit="khóa học" onChange={(page) => setParam('page', page)} />
-          </>
+      <QueryView query={courses}>
+        {(items) => (
+          <QueryView query={programs}>
+            {(rows) => <CourseCatalog courses={items} programs={rows} params={params} setParam={setParam} onOpen={(name, course) => setOpen({ dialog: name, target: course })} />}
+          </QueryView>
         )}
       </QueryView>
+      {dialog === 'programs' && <ManageProgramsDialog onClose={close} />}
+      {dialog === 'view' && <CourseViewDialog course={target} onClose={close} />}
+      {dialog === 'delete' && <DeleteCourseDialog course={target} onClose={close} />}
     </>
   );
 }

@@ -16,13 +16,14 @@ export function Band({ tone, id, title, lead, children }) {
   );
 }
 
-export function PageHero({ eyebrow, title, lead, image, children }) {
+export function PageHero({ eyebrow, title, facts = [], lead, image, children }) {
   return (
     <section className={styles.pageHero}>
       <div className={`${styles.inner} ${image ? styles.split : ''}`}>
         <div>
           {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
           <h1 className={styles.pageTitle}>{title}</h1>
+          {facts.length > 0 && <ul className={styles.facts}>{facts.map((fact) => <li key={fact} className={styles.chip}>{fact}</li>)}</ul>}
           {lead && <p className={styles.lead}>{lead}</p>}
           {children && <div className={styles.actions}>{children}</div>}
         </div>

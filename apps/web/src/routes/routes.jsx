@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { AdminLayout } from '../components/admin-layout.jsx';
 import { TopbarLayout } from '../components/topbar-layout.jsx';
 import { LoginPage } from '../pages/login-page.jsx';
+import { RegisterPage } from '../pages/register-page.jsx';
 import { NotFoundPage } from '../pages/not-found-page.jsx';
 import { HomeRedirect, RequireRole } from './guards.jsx';
 import { RouteError } from './route-error.jsx';
@@ -14,6 +15,13 @@ const page = (load, name) => {
 const admin = () => import('../pages/admin/index.js');
 const teacher = () => import('../pages/teacher/index.js');
 const student = () => import('../pages/student/index.js');
+
+const account = () => import('../pages/account/index.js');
+const ACCOUNT_ROUTES = [
+  { path: 'profile', element: page(account, 'ProfilePage') },
+  { path: 'settings', element: page(account, 'SettingsPage') },
+  { path: 'notifications', element: page(account, 'NotificationsPage') },
+];
 
 const TEACHER_NAV = [
   { to: '/teacher', label: 'Tổng quan', end: true },
@@ -31,6 +39,7 @@ export const routes = [
     children: [
       { path: '/', element: <HomeRedirect /> },
       { path: '/login', element: <LoginPage /> },
+      { path: '/register', element: <RegisterPage /> },
       {
         path: '/admin',
         element: (
@@ -47,10 +56,13 @@ export const routes = [
           { path: 'courses/new', element: page(admin, 'CourseCreatePage') },
           { path: 'courses/:courseId', element: page(admin, 'CourseDetailPage') },
           { path: 'courses/:courseId/edit', element: page(admin, 'CourseEditPage') },
+          { path: 'courses/:courseId/classes/:classId', element: page(admin, 'ClassDetailPage') },
           { path: 'courses/:courseId/students/:studentId', element: page(admin, 'StudentProgressPage') },
           { path: 'lessons/:lessonId', element: page(admin, 'LessonEditorPage') },
           { path: 'enrollments', element: page(admin, 'EnrollmentsPage') },
           { path: 'consultations', element: page(admin, 'ConsultationsPage') },
+          { path: 'audit-logs', element: page(admin, 'AuditLogsPage') },
+          ...ACCOUNT_ROUTES,
           { path: '*', element: <NotFoundPage /> },
         ],
       },
@@ -66,7 +78,9 @@ export const routes = [
           { path: 'courses', element: page(teacher, 'CoursesPage') },
           { path: 'courses/:courseId', element: page(teacher, 'CoursePage') },
           { path: 'courses/:courseId/students/:studentId', element: page(teacher, 'StudentProgressPage') },
+          { path: 'classes/:classId', element: page(teacher, 'ClassPage') },
           { path: 'lessons/:lessonId', element: page(teacher, 'LessonPage') },
+          ...ACCOUNT_ROUTES,
           { path: '*', element: <NotFoundPage /> },
         ],
       },
@@ -80,6 +94,7 @@ export const routes = [
         children: [
           { index: true, element: page(student, 'DashboardPage') },
           { path: 'courses', element: page(student, 'CoursesPage') },
+          { path: 'courses/register', element: page(student, 'CourseRegisterPage') },
           { path: 'courses/:courseId', element: page(student, 'CoursePage') },
           { path: 'courses/:courseId/progress', element: page(student, 'CourseProgressPage') },
           { path: 'progress', element: page(student, 'ProgressPage') },
@@ -87,6 +102,7 @@ export const routes = [
           { path: 'lessons/:lessonId/quiz', element: page(student, 'QuizPage') },
           { path: 'lessons/:lessonId/attempts', element: page(student, 'AttemptsPage') },
           { path: 'attempts/:attemptId', element: page(student, 'AttemptPage') },
+          ...ACCOUNT_ROUTES,
           { path: '*', element: <NotFoundPage /> },
         ],
       },

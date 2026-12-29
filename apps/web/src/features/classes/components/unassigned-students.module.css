@@ -1,0 +1,74 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-warm);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-gold-text);
+  font-size: 18px;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: 8px 8px 8px var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+
+.row button {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.name::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-control);
+  content: '';
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.name:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.identity {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}

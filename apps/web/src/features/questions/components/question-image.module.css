@@ -1,0 +1,8 @@
+.image {
+  display: block;
+  align-self: flex-start;
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: var(--radius-card);
+  object-fit: contain;
+}

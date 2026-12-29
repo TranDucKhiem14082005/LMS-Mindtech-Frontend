@@ -27,6 +27,51 @@
   white-space: pre-line;
 }
 
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.typeHint {
+  color: var(--color-text-secondary);
+  font-size: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.field input,
+.match select {
+  min-height: 56px;
+  font-size: 18px;
+}
+
+.match {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-items: center;
+  gap: 8px var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-control) solid var(--color-border-input);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+
+.match label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.matched {
+  border-color: var(--color-accent-navy);
+  background: var(--color-surface-cool);
+}
+
 .options {
   display: flex;
   flex-direction: column;

@@ -8,6 +8,7 @@ import { CourseInfo } from '../../features/courses/components/course-info.jsx';
 import { useCourse } from '../../features/courses/hooks/use-course.js';
 import { StudentRoadmap } from '../../features/lessons/components/student-roadmap.jsx';
 import { useLessons } from '../../features/lessons/hooks/use-lessons.js';
+import { ClassLine, ClassNotice } from './class-line.jsx';
 import styles from './student-pages.module.css';
 
 export function CoursePage() {
@@ -19,9 +20,10 @@ export function CoursePage() {
     <QueryView query={course} errorAction={<ButtonLink to="/student/courses">Về khóa học của em</ButtonLink>}>
       {(data) => (
         <>
-          <PageHeader title={data.name} backTo="/student/courses" backLabel="Khóa học của em">
+          <PageHeader title={data.name} backTo="/student/courses" backLabel="Khóa học của em" meta={data.class && <ClassLine courseClass={data.class} />}>
             <ButtonLink to={`/student/courses/${courseId}/progress`}>Xem kết quả</ButtonLink>
           </PageHeader>
+          <ClassNotice courseClass={data.class} />
           <div className={styles.progress}>
             <LessonProgressBar progress={data.progress} label="Tiến trình khóa học" showPercent />
           </div>

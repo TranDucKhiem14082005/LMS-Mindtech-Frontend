@@ -1,0 +1,35 @@
+.handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:hover {
+  background: var(--color-surface-cool);
+  color: var(--color-text);
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.handle[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.dragging {
+  position: relative;
+  z-index: 1;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-cool);
+  box-shadow: var(--shadow-raised);
+}

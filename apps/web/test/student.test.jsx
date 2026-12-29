@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { apiError, data, mockApi, renderApp, USERS } from './render-app.jsx';
 
-const course = { id: 'c1', code: 'RBS', name: 'Robotics Beta Set', progress: { totalLessons: 3, openedLessons: 2, completedLessons: 1, completionPercent: 33 } };
+const course = { id: 'c1', code: 'RBS', name: 'Robotics Beta Set', class: { name: 'Lớp 1', status: 'active', teachers: ['Cô Hoa'] }, progress: { totalLessons: 3, openedLessons: 2, completedLessons: 1, completionPercent: 33 } };
 const lesson = (id, position, status) => ({ id, courseId: 'c1', title: `Bài học ${id}`, position, status, isOpen: status !== 'locked', hasQuiz: true });
 const quiz = {
   lessonId: 'l1',
@@ -14,7 +14,7 @@ const quiz = {
 };
 const attempt = {
   id: 't1', lessonId: 'l1', score: 2, maxScore: 3, correctCount: 1, totalCount: 2, submittedAt: '2026-12-01T03:00:00.000Z', lessonCompleted: true,
-  answers: quiz.questions.map((question, index) => ({ ...question, selectedOptionId: question.options[index].id, correctOptionId: question.options[0].id, isCorrect: index === 0 })),
+  answers: quiz.questions.map((question, index) => ({ ...question, position: index + 1, explanation: '', hasImage: false, selectedOptionIds: [question.options[index].id], correctOptionIds: [question.options[0].id], text: null, acceptedAnswers: [], pairs: [], isCorrect: index === 0 })),
 };
 const base = { 'GET /auth/session': data(USERS.student) };
 
@@ -27,6 +27,34 @@ test('lộ trình: bài chưa mở có chữ và không bấm được, hai tr�
   expect(within(items[1]).getByRole('link')).toHaveAttribute('href', '/student/lessons/l2');
   expect(within(items[2]).queryByRole('link')).not.toBeInTheDocument();
   expect(within(items[2]).queryByRole('button')).not.toBeInTheDocument();
+});
+
+const noClass = { ...course, class: null, progress: { totalLessons: 1, openedLessons: 0, completedLessons: 0, completionPercent: 0 } };
+
+test('trang khóa hiện lớp và giáo viên của học sinh', async () => {
+  mockApi({ ...base, 'GET /courses/c1': data(course), 'GET /courses/c1/lessons': data([]) });
+  renderApp('/student/courses/c1');
+  expect(await screen.findByText('Lớp 1')).toBeInTheDocument();
+  expect(screen.getByText('Giáo viên: Cô Hoa')).toBeInTheDocument();
+  expect(screen.queryByText(/chờ trung tâm xếp lớp/)).not.toBeInTheDocument();
+});
+
+test('chưa xếp lớp: vẫn thấy lộ trình, bài khóa và có lời nhắc dễ hiểu', async () => {
+  mockApi({ ...base, 'GET /courses/c1': data(noClass), 'GET /courses/c1/lessons': data([lesson('l1', 1, 'locked')]), 'GET /dashboard': data({ role: 'student', courses: [{ ...noClass, openLessons: [], lockedLessonCount: 1 }], recentAttempts: [] }) });
+  const { router } = renderApp('/student/courses/c1');
+  expect(await screen.findByText(/^Em chờ trung tâm xếp lớp nhé/)).toBeInTheDocument();
+  expect((await screen.findByText('Bài học l1')).closest('li')).toHaveTextContent('Chưa mở');
+
+  await router.navigate('/student');
+  expect(await screen.findByText('Em chờ trung tâm xếp lớp nhé.')).toBeInTheDocument();
+  expect(screen.queryByText(/Giáo viên sẽ mở bài/)).not.toBeInTheDocument();
+});
+
+test('lớp đã kết thúc: báo vẫn xem lại được bài đã mở', async () => {
+  mockApi({ ...base, 'GET /courses/c1': data({ ...course, class: { ...course.class, status: 'finished' } }), 'GET /courses/c1/lessons': data([lesson('l1', 1, 'completed')]) });
+  renderApp('/student/courses/c1');
+  expect(await screen.findByText('Lớp đã kết thúc. Em vẫn xem lại được các bài đã mở.')).toBeInTheDocument();
+  expect((await screen.findByText('Bài học l1')).closest('a')).toHaveAttribute('href', '/student/lessons/l1');
 });
 
 test('nhập thẳng URL bài chưa mở thì báo chưa mở', async () => {

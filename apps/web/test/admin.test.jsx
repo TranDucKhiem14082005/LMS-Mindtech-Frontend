@@ -45,12 +45,13 @@ test('bộ lọc nằm trên URL và được gửi tới API', async () => {
   await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('q')).toBe('hoa'));
 });
 
-test('cấp quyền ngay, thu hồi phải xác nhận', async () => {
+test('cấp quyền rồi thu hồi, cả hai đều qua hộp thoại', async () => {
   let status = 'pending';
   const calls = mockApi({
     ...me,
     'GET /enrollments': () => list([enrollment(status)]),
     'GET /courses': list([]),
+    'GET /courses/c1/classes': data([]),
     'PATCH /enrollments/e1': ({ body }) => {
       status = body.status;
       return data(enrollment(status));
@@ -59,10 +60,38 @@ test('cấp quyền ngay, thu hồi phải xác nhận', async () => {
   const patches = () => calls.filter(({ method }) => method === 'PATCH').map(({ body }) => body.status);
   const { user } = renderApp('/admin/enrollments');
   await user.click(await screen.findByRole('button', { name: 'Cấp quyền: Bé An' }));
-  await user.click(await screen.findByRole('button', { name: 'Thu hồi quyền: Bé An' }));
+  const grant = within(screen.getByRole('dialog', { name: 'Cấp quyền và xếp lớp' })).getByRole('button', { name: 'Cấp quyền' });
+  await waitFor(() => expect(grant).toBeEnabled());
+  await user.click(grant);
+  await screen.findByRole('button', { name: 'Xếp lớp: Bé An' });
+  await user.click(screen.getByRole('button', { name: 'Thao tác khác: Bé An' }));
+  await user.click(screen.getByRole('menuitem', { name: 'Thu hồi quyền' }));
   expect(patches()).toEqual(['granted']);
   await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Thu hồi quyền' }));
   await waitFor(() => expect(patches()).toEqual(['granted', 'revoked']));
+});
+
+const dashboard = {
+  role: 'admin', studentCount: 4, teacherCount: 2, courseCount: 35, activeCourseCount: 34, activeClassCount: 1, grantedCount: 3, averageCompletionPercent: 6,
+  todo: { pendingEnrollments: 2, confirmedEnrollments: 0, unassignedStudents: 1, newConsultations: 0, classesWithoutTeacher: 0 },
+  courses: [{ id: 'c1', code: 'RBS', name: 'Robotics', studentCount: 3, activeClassCount: 1, averageCompletionPercent: 6 }],
+};
+
+test('tổng quan: chỉ liệt kê việc còn lại, liên kết thẳng tới danh sách', async () => {
+  mockApi({ ...me, 'GET /dashboard': data(dashboard) });
+  renderApp('/admin');
+  expect(await screen.findByRole('link', { name: /2 đăng ký chờ xử lý/ })).toHaveAttribute('href', '/admin/enrollments?status=pending');
+  expect(screen.getByRole('link', { name: /1 lượt học chưa xếp lớp/ })).toHaveAttribute('href', '/admin/enrollments?unassigned=true');
+  expect(screen.queryByText(/chờ cấp quyền/)).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Học sinh\s*4/ })).toHaveAttribute('href', '/admin/users?role=student');
+});
+
+test('tổng quan: hết việc và chưa có khóa nào có học sinh', async () => {
+  const todo = Object.fromEntries(Object.keys(dashboard.todo).map((key) => [key, 0]));
+  mockApi({ ...me, 'GET /dashboard': data({ ...dashboard, todo, courses: [] }) });
+  renderApp('/admin');
+  expect(await screen.findByText('Không còn việc cần xử lý.')).toBeInTheDocument();
+  expect(screen.getByText('Chưa có khóa nào có học sinh')).toBeInTheDocument();
 });
 
 test('chuyển trạng thái đăng ký đúng hợp đồng API', () => {
@@ -99,7 +128,7 @@ test('đổi thứ tự bài bằng nút, gửi đủ mọi bài và giữ focus
       return data(lessons);
     },
   });
-  const { user } = renderApp('/admin/courses/c1');
+  const { user } = renderApp('/admin/courses/c1?tab=lessons');
   await user.click(await screen.findByRole('button', { name: 'Chuyển "Bài a" xuống' }));
   await waitFor(() => expect(calls.find(({ method }) => method === 'PUT').body).toEqual({ lessonIds: ['b', 'a', 'c'] }));
   await waitFor(() => expect(screen.getByRole('button', { name: 'Chuyển "Bài a" xuống' })).toHaveFocus());
@@ -120,11 +149,11 @@ test('câu hỏi thiếu đáp án đúng thì không lưu được', async () =
 });
 
 test('quy tắc câu hỏi', () => {
-  const valid = { type: 'single_choice', prompt: 'Hỏi', points: '5', options: ['A', 'B'], correctIndex: 0 };
+  const valid = { type: 'single_choice', prompt: 'Hỏi', points: '5', options: [{ content: 'A', isCorrect: true }, { content: 'B', isCorrect: false }] };
   expect(Object.values(questionProblems(valid)).filter(Boolean)).toEqual([]);
   expect(questionProblems({ ...valid, points: '0' }).points).toBeTruthy();
   expect(questionProblems({ ...valid, points: '1.5' }).points).toBeTruthy();
-  expect(questionProblems({ ...valid, options: ['A', ' '] }).options).toBeTruthy();
+  expect(questionProblems({ ...valid, options: [{ content: 'A', isCorrect: true }, { content: ' ', isCorrect: false }] }).options).toBeTruthy();
 });
 
 test('xử lý đăng ký học thử: đổi trạng thái và ghi chú', async () => {
@@ -138,4 +167,15 @@ test('xử lý đăng ký học thử: đổi trạng thái và ghi chú', async
   await user.click(dialog.getByRole('button', { name: 'Lưu' }));
   await waitFor(() => expect(calls.find(({ method }) => method === 'PATCH')?.body).toEqual({ status: 'contacted', note: 'Hẹn thứ 7' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+
+test('học thử: đánh dấu đã liên hệ ngay từ danh sách', async () => {
+  const request = { id: 'r1', parentName: 'Chị Lan', studentName: 'Bé An', phone: '0900 000 000', email: null, message: '', course: null, status: 'new', note: '', createdAt: '2026-12-01T03:00:00.000Z' };
+  const calls = mockApi({ ...me, 'GET /consultation-requests': list([request]), 'PATCH /consultation-requests/r1': data({ ...request, status: 'contacted' }) });
+  const { user } = renderApp('/admin/consultations?status=new');
+  expect(await screen.findByRole('link', { name: 'Gọi Chị Lan, 0900 000 000' })).toHaveAttribute('href', 'tel:0900000000');
+  await user.click(screen.getByRole('button', { name: 'Thao tác khác: Chị Lan' }));
+  await user.click(screen.getByRole('menuitem', { name: 'Đánh dấu đã liên hệ' }));
+  expect(await screen.findByText('Chị Lan: đã liên hệ.')).toBeInTheDocument();
+  expect(calls.find(({ method }) => method === 'PATCH').body).toEqual({ status: 'contacted' });
 });

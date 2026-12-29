@@ -1,11 +1,13 @@
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { updateUser } from '../api/users-api.js';
 
+const DONE = { active: 'Đã khóa', locked: 'Đã mở khóa' };
+
 export function useUserStatus(onSuccess) {
   return useApiMutation((user) => updateUser(user.id, { status: user.status === 'active' ? 'locked' : 'active' }), {
-    invalidate: ['users', 'user'],
+    invalidate: ['users', 'user', 'dashboard'],
     toastError: false,
-    successMessage: (user) => (user.status === 'locked' ? `Đã khóa tài khoản ${user.fullName}.` : `Đã mở khóa tài khoản ${user.fullName}.`),
+    successMessage: (saved, { status }) => `${DONE[status]} tài khoản ${saved.fullName}.`,
     onSuccess,
   });
 }

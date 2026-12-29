@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { cx } from '../../../utils/class-names.js';
-import { LESSON_STATUS } from '../lesson-status.js';
+import { LESSON_STATUS, studentLessonState } from '../lesson-status.js';
 import styles from './student-roadmap.module.css';
 
 function LessonRow({ lesson }) {
-  const { label, icon: Icon } = LESSON_STATUS[lesson.status];
+  const state = studentLessonState(lesson);
+  const { label, icon: Icon } = LESSON_STATUS[state];
   const body = (
     <>
       <span className={styles.position} aria-hidden="true">
@@ -20,8 +21,8 @@ function LessonRow({ lesson }) {
       </span>
     </>
   );
-  const className = cx(styles.row, styles[lesson.status]);
-  if (lesson.status === 'locked') return <div className={className}>{body}</div>;
+  const className = cx(styles.row, styles[lesson.isOpen ? state : 'locked']);
+  if (!lesson.isOpen) return <div className={className}>{body}</div>;
   return (
     <Link className={className} to={`/student/lessons/${lesson.id}`}>
       {body}

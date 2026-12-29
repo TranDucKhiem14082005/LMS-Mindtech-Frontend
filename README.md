@@ -43,6 +43,8 @@ E2E_BASE_URL=http://localhost:5173 E2E_LANDING_URL=http://localhost:3000 \
 E2E_ADMIN_USER=admin E2E_ADMIN_PASSWORD=... npm run e2e
 ```
 
+Đổi `npm run e2e` thành `npm run e2e:extensions` để kiểm tra các tính năng mở rộng (tự đăng ký, dạng câu hỏi mới, khóa bài, nhật ký, xuất CSV).
+
 Chrome không nằm ở đường dẫn mặc định của Windows thì đặt thêm `E2E_CHROME`.
 
 ## Docker

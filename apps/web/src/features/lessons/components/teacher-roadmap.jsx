@@ -1,14 +1,20 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '../../../components/button.jsx';
-import { formatDateTime, formatPercent } from '../../../utils/format.js';
-import { OpenBadge } from './lesson-status-badge.jsx';
+import { History } from 'lucide-react';
+import { Button, IconButton } from '../../../components/button.jsx';
+import { formatPercent } from '../../../utils/format.js';
+import { describeOpening } from '../lesson-status.js';
+import { LessonHistoryDialog } from './lesson-history-dialog.jsx';
+import { OpenBadge, OpenClassesBadge } from './lesson-status-badge.jsx';
 import { OpenLessonDialog } from './open-lesson-dialog.jsx';
 import styles from './lesson-rows.module.css';
 
-export function TeacherRoadmap({ lessons, stats }) {
+// Có courseClass: lộ trình của một lớp, mở bài được khi lớp đang học. Không có: chỉ xem cả khóa.
+export function TeacherRoadmap({ lessons, stats, courseClass }) {
   const [opening, setOpening] = useState(null);
+  const [historyOf, setHistoryOf] = useState(null);
   const statsById = new Map(stats?.lessons.map((item) => [item.id, item]));
+  const query = courseClass ? `?class=${courseClass.id}` : '';
 
   return (
     <>
@@ -19,12 +25,10 @@ export function TeacherRoadmap({ lessons, stats }) {
             <li key={lesson.id} className={styles.row}>
               <span className={styles.position}>{lesson.position}</span>
               <div className={styles.main}>
-                <Link to={`/teacher/lessons/${lesson.id}`} className={styles.title}>
+                <Link to={`/teacher/lessons/${lesson.id}${query}`} className={styles.title}>
                   {lesson.title}
                 </Link>
-                <p className={styles.detail}>
-                  {lesson.isOpen ? `Mở lúc ${formatDateTime(lesson.openedAt)}${lesson.openedBy ? ` bởi ${lesson.openedBy.fullName}` : ''}` : 'Học sinh chưa xem được nội dung'}
-                </p>
+                {courseClass && <p className={styles.detail}>{lesson.isOpen ? describeOpening(lesson) : 'Học sinh chưa xem được nội dung'}</p>}
                 {lesson.isOpen && stat && (
                   <p className={styles.detail}>
                     {stat.completedCount}/{stats.studentCount} học sinh đã xong
@@ -33,18 +37,20 @@ export function TeacherRoadmap({ lessons, stats }) {
                 )}
               </div>
               <div className={styles.side}>
-                <OpenBadge isOpen={lesson.isOpen} />
-                {!lesson.isOpen && lesson.isActive !== false && (
+                {courseClass ? <OpenBadge isOpen={lesson.isOpen} /> : <OpenClassesBadge count={lesson.openClassCount} />}
+                {courseClass?.status === 'active' && !lesson.isOpen && lesson.isActive !== false && (
                   <Button onClick={() => setOpening(lesson)} aria-label={`Mở bài ${lesson.title}`}>
                     Mở bài
                   </Button>
                 )}
+                <IconButton icon={History} label={`Lịch sử mở, khóa: ${lesson.title}`} onClick={() => setHistoryOf(lesson)} />
               </div>
             </li>
           );
         })}
       </ol>
-      {opening && <OpenLessonDialog lesson={opening} onClose={() => setOpening(null)} />}
+      {historyOf && <LessonHistoryDialog lesson={historyOf} onClose={() => setHistoryOf(null)} />}
+      {opening && <OpenLessonDialog lesson={opening} courseClass={courseClass} onClose={() => setOpening(null)} />}
     </>
   );
 }

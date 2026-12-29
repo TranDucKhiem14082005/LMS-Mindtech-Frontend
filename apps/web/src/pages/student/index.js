@@ -1,5 +1,6 @@
 export { DashboardPage } from './dashboard-page.jsx';
 export { CoursesPage } from './courses-page.jsx';
+export { CourseRegisterPage } from './course-register-page.jsx';
 export { CoursePage } from './course-page.jsx';
 export { CourseProgressPage } from './course-progress-page.jsx';
 export { ProgressPage } from './progress-page.jsx';

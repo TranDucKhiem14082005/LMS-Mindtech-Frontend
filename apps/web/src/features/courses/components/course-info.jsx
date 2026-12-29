@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import styles from './course-info.module.css';
 
-const PARTS = [
+export const COURSE_PARTS = [
   ['description', 'Mô tả'],
   ['objectives', 'Mục tiêu'],
   ['audience', 'Đối tượng phù hợp'],
@@ -10,7 +10,7 @@ const PARTS = [
 ];
 
 export function CourseInfo({ course }) {
-  const parts = PARTS.filter(([key]) => course[key]);
+  const parts = COURSE_PARTS.filter(([key]) => course[key]);
   if (parts.length === 0) return null;
   return (
     <details className={styles.info}>

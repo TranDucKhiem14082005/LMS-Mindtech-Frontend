@@ -53,7 +53,12 @@ export function AuthProvider({ children }) {
     setState({ status: 'ready', user: null, endReason: 'logout', error: null });
   }, [queryClient]);
 
-  const value = useMemo(() => ({ ...state, login, logout, refresh }), [state, login, logout, refresh]);
+  const setSettings = useCallback(
+    (settings) => setState((current) => (current.user ? { ...current, user: { ...current.user, settings } } : current)),
+    [],
+  );
+
+  const value = useMemo(() => ({ ...state, login, logout, refresh, setSettings }), [state, login, logout, refresh, setSettings]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

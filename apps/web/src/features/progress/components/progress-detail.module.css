@@ -8,3 +8,17 @@
   background: var(--color-bg);
   box-shadow: var(--shadow-card);
 }
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .bar > div {
+    flex-wrap: wrap;
+    gap: 4px var(--space-1);
+  }
+}

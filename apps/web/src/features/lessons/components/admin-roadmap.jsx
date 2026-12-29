@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { EyeOff, Plus, TriangleAlert } from 'lucide-react';
+import { CirclePlay, Eye, EyeOff, History, Lock, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { ActionMenu } from '../../../components/action-menu.jsx';
 import { Alert } from '../../../components/alert.jsx';
 import { Badge } from '../../../components/badge.jsx';
 import { Button } from '../../../components/button.jsx';
@@ -9,22 +10,26 @@ import { TextField } from '../../../components/fields.jsx';
 import { Form } from '../../../components/form.jsx';
 import { ReorderButtons } from '../../../components/reorder-buttons.jsx';
 import { Section } from '../../../components/section.jsx';
+import { SortableList } from '../../../components/sortable-list.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { useReorder } from '../../../hooks/use-reorder.js';
+import { cx } from '../../../utils/class-names.js';
 import { createLesson, orderLessons } from '../api/lessons-api.js';
-import { useLessons } from '../hooks/use-lessons.js';
+import { lessonsKey, useLessons } from '../hooks/use-lessons.js';
 import { needsCompletionWarning } from '../lesson-status.js';
-import { OpenBadge } from './lesson-status-badge.jsx';
+import { DeleteLessonDialog } from './delete-lesson-dialog.jsx';
+import { LessonHistoryDialog } from './lesson-history-dialog.jsx';
+import { LessonPreviewDialog } from './lesson-preview-dialog.jsx';
 import styles from './lesson-rows.module.css';
 
 function CreateLessonDialog({ courseId, onClose }) {
   const navigate = useNavigate();
   const { values, bind } = useForm({ title: '' });
   const mutation = useApiMutation((title) => createLesson(courseId, { title }), {
-    invalidate: ['lessons', 'course', 'courses'],
+    invalidate: ['lessons', 'lesson-stats', 'classes', 'class', 'course', 'courses'],
     toastError: false,
     successMessage: 'Đã thêm bài học.',
     onSuccess: (lesson) => navigate(`/admin/lessons/${lesson.id}`),
@@ -48,63 +53,98 @@ function CreateLessonDialog({ courseId, onClose }) {
   );
 }
 
-function LessonList({ courseId, lessons }) {
-  const { listRef, move, announcement } = useReorder({
+const titleOf = ({ title }) => title;
+
+function OpenCount({ openCount, classCount }) {
+  if (!classCount) return null;
+  return openCount > 0 ? (
+    <Badge tone="cool" icon={CirclePlay}>
+      Đã mở cho {openCount}/{classCount} lớp
+    </Badge>
+  ) : (
+    <Badge icon={Lock}>Chưa mở cho lớp nào</Badge>
+  );
+}
+
+function LessonList({ courseId, classCount, lessons }) {
+  const [{ dialog, target }, setOpen] = useState({});
+  const close = () => setOpen({});
+  const { listRef, move, moveTo, isSaving, announcement } = useReorder({
     items: lessons,
-    queryKey: ['lessons', courseId],
+    queryKey: lessonsKey(courseId),
     save: (ids) => orderLessons(courseId, ids),
-    nameOf: ({ title }) => title,
+    nameOf: titleOf,
   });
   return (
     <>
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
-      <ol ref={listRef} className={styles.list}>
-        {lessons.map((lesson, index) => (
-          <li key={lesson.id} className={styles.row}>
+      <SortableList items={lessons} nameOf={titleOf} onMove={(from, to) => moveTo(from, to)} listRef={listRef} className={styles.list} rowClassName={styles.row} disabled={isSaving}>
+        {(lesson, index, handle) => (
+          <>
+            {handle}
             <span className={styles.position}>{lesson.position}</span>
-            <div className={styles.main}>
-              <Link to={`/admin/lessons/${lesson.id}`} className={styles.title}>
-                {lesson.title}
-              </Link>
-              {needsCompletionWarning(lesson) && (
-                <p className={styles.warning}>
-                  <TriangleAlert size={16} aria-hidden="true" />
-                  Chưa có câu hỏi ôn tập, học sinh không hoàn thành được
-                </p>
-              )}
+            <div className={styles.body}>
+              <div className={styles.main}>
+                <Link to={`/admin/lessons/${lesson.id}`} className={styles.title}>
+                  {lesson.title}
+                </Link>
+                {needsCompletionWarning(lesson) && (
+                  <p className={styles.warning}>
+                    <TriangleAlert size={16} aria-hidden="true" />
+                    Chưa có câu hỏi ôn tập, học sinh không hoàn thành được
+                  </p>
+                )}
+              </div>
+              <div className={styles.tags}>
+                {!lesson.isActive && (
+                  <Badge tone="warm" icon={EyeOff}>
+                    Đang ẩn
+                  </Badge>
+                )}
+                <OpenCount openCount={lesson.openClassCount ?? 0} classCount={classCount} />
+              </div>
             </div>
-            <div className={styles.side}>
-              {!lesson.isActive && (
-                <Badge tone="warm" icon={EyeOff}>
-                  Đang ẩn
-                </Badge>
-              )}
-              <OpenBadge isOpen={lesson.isOpen} />
+            <div className={cx(styles.side, styles.flush)}>
               <ReorderButtons id={lesson.id} name={lesson.title} index={index} count={lessons.length} onMove={move} />
+              <ActionMenu
+                label={`Thao tác: ${lesson.title}`}
+                items={[
+                  { label: 'Soạn bài', icon: Pencil, to: `/admin/lessons/${lesson.id}` },
+                  { label: 'Xem trước', icon: Eye, onSelect: () => setOpen({ dialog: 'view', target: lesson }) },
+                  { label: 'Lịch sử mở, khóa', icon: History, onSelect: () => setOpen({ dialog: 'history', target: lesson }) },
+                  { label: 'Xóa bài học', icon: Trash2, danger: true, onSelect: () => setOpen({ dialog: 'delete', target: lesson }) },
+                ]}
+              />
             </div>
-          </li>
-        ))}
-      </ol>
+          </>
+        )}
+      </SortableList>
+      {dialog === 'history' && <LessonHistoryDialog lesson={target} onClose={close} />}
+      {dialog === 'view' && <LessonPreviewDialog lesson={target} onClose={close} />}
+      {dialog === 'delete' && <DeleteLessonDialog lesson={target} onClose={close} />}
     </>
   );
 }
 
-export function AdminRoadmap({ courseId }) {
+export function AdminRoadmap({ courseId, classCount = 0 }) {
   const [isCreating, setIsCreating] = useState(false);
   const query = useLessons(courseId);
+  const addButton = (
+    <Button variant="primary" icon={Plus} onClick={() => setIsCreating(true)}>
+      Thêm bài học
+    </Button>
+  );
+  const isEmpty = query.data?.length === 0;
   return (
-    <Section
-      title="Lộ trình bài học"
-      actions={
-        <Button variant="primary" icon={Plus} onClick={() => setIsCreating(true)}>
-          Thêm bài học
-        </Button>
-      }
-    >
-      <QueryView query={query} isEmpty={(lessons) => lessons.length === 0} empty={<EmptyState title="Lộ trình chưa có bài học">Thêm bài đầu tiên để bắt đầu soạn nội dung.</EmptyState>}>
-        {(lessons) => <LessonList courseId={courseId} lessons={lessons} />}
+    <Section title="Lộ trình bài học" description="Dùng chung cho mọi lớp của khóa. Giáo viên mở từng bài cho lớp của mình." actions={!isEmpty && addButton}>
+      <QueryView query={query} isEmpty={(lessons) => lessons.length === 0} empty={
+          <EmptyState title="Lộ trình chưa có bài học" action={addButton}>
+            Thêm lần lượt từng bài theo thứ tự học. Có thể kéo thả để đổi thứ tự sau.
+          </EmptyState>
+        }>
+        {(lessons) => <LessonList courseId={courseId} classCount={classCount} lessons={lessons} />}
       </QueryView>
       {isCreating && <CreateLessonDialog courseId={courseId} onClose={() => setIsCreating(false)} />}
     </Section>

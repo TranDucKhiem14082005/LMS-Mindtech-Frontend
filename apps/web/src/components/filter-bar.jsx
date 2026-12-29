@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { Children, useEffect, useId, useRef, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { useDebouncedValue } from '../hooks/use-debounced-value.js';
+import { cx } from '../utils/class-names.js';
+import { Button } from './button.jsx';
 import { SelectField, TextField } from './fields.jsx';
 import styles from './filter-bar.module.css';
 
@@ -28,10 +31,25 @@ export function SearchField({ label, value, onChange, placeholder }) {
   );
 }
 
+// Ô đầu tiên (tìm kiếm) luôn hiện; trên điện thoại các bộ lọc còn lại thu gọn sau nút "Bộ lọc".
 export function FilterBar({ label, children }) {
+  const id = useId();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [first, ...others] = Children.toArray(children);
+  const activeCount = others.filter(({ props }) => props?.allLabel && props.value).length;
   return (
     <div role="search" aria-label={label} className={styles.bar}>
-      {children}
+      {first}
+      {others.length > 0 && (
+        <>
+          <Button icon={SlidersHorizontal} className={styles.toggle} aria-expanded={isExpanded} aria-controls={id} onClick={() => setIsExpanded((open) => !open)}>
+            {activeCount ? `Bộ lọc (${activeCount})` : 'Bộ lọc'}
+          </Button>
+          <div id={id} className={cx(styles.others, isExpanded && styles.expanded)}>
+            {others}
+          </div>
+        </>
+      )}
     </div>
   );
 }

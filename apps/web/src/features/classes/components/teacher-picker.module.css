@@ -1,0 +1,37 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding-left: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-cool);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--color-border);
+}
+
+.list {
+  max-height: 212px;
+  overflow-wrap: anywhere;
+}

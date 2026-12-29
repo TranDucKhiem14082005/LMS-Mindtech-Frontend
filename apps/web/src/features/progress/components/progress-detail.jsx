@@ -29,7 +29,7 @@ export function StudentProgressDetail({ progress }) {
         rowKey={({ lessonId }) => lessonId}
         columns={[
           { key: 'title', header: 'Bài học', render: ({ position, title }) => <strong>{`${position}. ${title}`}</strong> },
-          { key: 'status', header: 'Trạng thái', render: ({ status }) => <StudentLessonBadge status={status} /> },
+          { key: 'status', header: 'Trạng thái', render: (lesson) => <StudentLessonBadge lesson={lesson} /> },
           { key: 'viewed', header: 'Xem lần đầu', render: ({ firstViewedAt }) => formatDateTime(firstViewedAt) },
           { key: 'completed', header: 'Hoàn thành', render: ({ completedAt }) => formatDateTime(completedAt) },
           { key: 'best', header: 'Điểm cao nhất', align: 'right', render: ({ hasQuiz, best }) => (hasQuiz || best ? formatScore(best) : 'Không có câu hỏi') },

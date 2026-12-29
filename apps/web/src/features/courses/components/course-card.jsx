@@ -6,15 +6,19 @@ export function CourseGrid({ children }) {
   return <ul className={styles.grid}>{children}</ul>;
 }
 
-export function CourseCard({ course, to, children }) {
+export function CourseCard({ course, to, isPublic = false, children }) {
   return (
     <li className={styles.card}>
-      <CourseThumbnail course={course} />
+      <CourseThumbnail course={course} isPublic={isPublic} />
       <div>
         <h2 className={styles.name}>
-          <Link to={to} className={styles.link}>
-            {course.name}
-          </Link>
+          {to ? (
+            <Link to={to} className={styles.link}>
+              {course.name}
+            </Link>
+          ) : (
+            course.name
+          )}
         </h2>
         <p className={styles.code}>{course.code}</p>
       </div>

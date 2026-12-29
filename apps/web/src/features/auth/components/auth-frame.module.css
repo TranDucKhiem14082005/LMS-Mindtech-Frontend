@@ -1,7 +1,7 @@
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--text-zoom));
 }
 
 .art {
@@ -86,4 +86,15 @@
   .panel {
     padding: var(--space-4);
   }
+}
+
+.switch {
+  text-align: center;
+}
+
+.switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
 }

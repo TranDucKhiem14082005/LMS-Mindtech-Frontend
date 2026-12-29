@@ -26,14 +26,14 @@ export const Button = forwardRef(function Button(
   );
 });
 
-export function ButtonLink({ variant = 'secondary', size, block, icon: Icon, children, className, ...rest }) {
+export const ButtonLink = forwardRef(function ButtonLink({ variant = 'secondary', size, block, icon: Icon, children, className, ...rest }, ref) {
   return (
-    <Link className={classes({ variant, size, block, className })} {...rest}>
+    <Link ref={ref} className={classes({ variant, size, block, className })} {...rest}>
       {Icon && <Icon size={20} aria-hidden="true" />}
       {children}
     </Link>
   );
-}
+});
 
 export const IconButton = forwardRef(function IconButton({ icon: Icon, label, className, type = 'button', ...rest }, ref) {
   return (

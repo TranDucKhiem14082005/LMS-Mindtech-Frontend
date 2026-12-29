@@ -1,0 +1,40 @@
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .actions > button:first-child {
+    flex: 1;
+  }
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+@media (max-width: 640px) {
+  .role {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+}
+
+.identity {
+  overflow-wrap: anywhere;
+}
+
+:global(:root[data-text-size='extra_large']) .role {
+  min-width: 112px;
+}
+
+:global(:root[data-text-size='extra_large']) .role > span {
+  border-radius: var(--radius-control);
+  white-space: normal;
+}

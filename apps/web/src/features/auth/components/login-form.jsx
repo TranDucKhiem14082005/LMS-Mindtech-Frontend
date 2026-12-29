@@ -6,14 +6,8 @@ import { TextField } from '../../../components/fields.jsx';
 import { Form } from '../../../components/form.jsx';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
+import { messageOf } from '../error-message.js';
 import { useAuth } from '../hooks/auth-provider.jsx';
-
-function messageOf(error, formMessage) {
-  if (error?.code === 'RATE_LIMITED' && error.retryAfter) {
-    return `${error.message} Thử lại sau khoảng ${Math.ceil(error.retryAfter / 60)} phút.`;
-  }
-  return formMessage;
-}
 
 export function LoginForm() {
   const { login } = useAuth();
