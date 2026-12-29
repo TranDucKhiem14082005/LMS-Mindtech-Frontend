@@ -1,5 +1,7 @@
+import { courseImageName } from '@mindtech/design-tokens/course-image-name.js';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createPublicApi } from '../lib/create-public-api.js';
+import { durationOf, groupCourses } from '../lib/group-courses.js';
 import { listHref, readListParams } from '../lib/list-params.js';
 
 const api = createPublicApi('http://api.test');
@@ -33,8 +35,20 @@ test('khóa không tồn tại hoặc id sai định dạng là không tìm th�
 });
 
 test('chuẩn hóa tham số danh sách', () => {
-  expect(readListParams({ page: '-3', q: ['  a ', 'b'] })).toEqual({ page: 1, q: 'a' });
-  expect(readListParams({ page: '2' })).toEqual({ page: 2, q: '' });
+  expect(readListParams({ page: '-3', q: ['  a ', 'b'] })).toEqual({ page: 1, q: 'a', group: '' });
+  expect(readListParams({ page: '2' })).toEqual({ page: 2, q: '', group: '' });
   expect(listHref({ page: 2, q: 'a b' })).toBe('/khoa-hoc?q=a+b&page=2');
   expect(listHref({ page: 1, q: '' })).toBe('/khoa-hoc');
+});
+
+test('nhóm khóa theo danh mục, đúng thứ tự chương trình', () => {
+  const groups = groupCourses([{ id: 1, category: 'Nhóm lạ' }, { id: 2, category: 'Lập trình' }, { id: 3, category: '' }, { id: 4, category: 'Digital Fluency' }, { id: 5, category: 'Lập trình' }]);
+  expect(groups.map(({ name, items }) => [name, items.map(({ id }) => id)])).toEqual([['Digital Fluency', [4]], ['Lập trình', [2, 5]], ['Nhóm lạ', [1]], ['Khóa học khác', [3]]]);
+  expect(durationOf({ overview: 'Thời lượng: 28 buổi' })).toBe('28 buổi');
+  expect(durationOf({ overview: null })).toBeNull();
+});
+
+test('chọn ảnh minh họa theo tên rồi đến danh mục', () => {
+  const image = (name, category) => courseImageName({ name, category });
+  expect([image('Thiết kế 3D Cơ bản', 'Thiết kế số & 3D'), image('Scratch AI', 'Lập trình'), image('AI for School', ''), image('Khóa mới', 'Robotics & IoT'), image('Khóa mới', null)]).toEqual(['3d', 'coding', 'ai', 'robotics', 'digital']);
 });

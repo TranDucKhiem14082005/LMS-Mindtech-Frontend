@@ -1,3 +1,4 @@
+import hero from '@mindtech/design-tokens/images/hero.webp';
 import { useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Alert } from '../components/alert.jsx';
@@ -23,15 +24,21 @@ export function LoginPage() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.panel}>
-        <Brand />
-        <h1 className={styles.title}>Đăng nhập</h1>
-        <p className={styles.lead}>Dùng tài khoản do trung tâm cấp.</p>
-        {endReason === 'expired' && <Alert tone="warning">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</Alert>}
-        <LoginForm />
-        <a href={LANDING_URL} className={styles.landing}>
-          Về trang giới thiệu
-        </a>
+      <div className={styles.art} aria-hidden="true">
+        <p className={styles.slogan}>Khơi nguồn tư duy, kiến tạo tương lai</p>
+        <img src={hero} alt="" className={styles.hero} />
+      </div>
+      <div className={styles.side}>
+        <div className={styles.panel}>
+          <Brand />
+          <h1 className={styles.title}>Đăng nhập</h1>
+          <p className={styles.lead}>Dùng tài khoản do trung tâm cấp.</p>
+          {endReason === 'expired' && <Alert tone="warning">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</Alert>}
+          <LoginForm />
+          <a href={LANDING_URL} className={styles.landing}>
+            Về trang giới thiệu
+          </a>
+        </div>
       </div>
     </main>
   );

@@ -2,6 +2,10 @@ import Link from 'next/link';
 import { CourseGrid } from '../../components/course-card.jsx';
 import { ApiDownNotice, Notice } from '../../components/notice.jsx';
 import styles from '../../components/page.module.css';
+import { PageHero, TrialCta } from '../../components/sections.jsx';
+import { Picture } from '../../components/picture.jsx';
+import { TRIAL_HREF } from '../../lib/content.js';
+import { groupCourses } from '../../lib/group-courses.js';
 import { listHref, readListParams } from '../../lib/list-params.js';
 import { getCourses } from '../../lib/public-api.js';
 
@@ -34,32 +38,51 @@ function Pagination({ meta, q }) {
 
 export default async function CoursesPage({ searchParams }) {
   const params = readListParams(searchParams);
-  const result = await getCourses(params);
+  const result = await getCourses({ ...params, pageSize: 100 });
+  const groups = result.status === 'ok' ? groupCourses(result.data) : [];
+  const active = groups.find(({ name }) => name === params.group);
+  const shown = active ? [active] : groups;
   return (
-    <section className={styles.band}>
-      <div className={`${styles.inner} ${styles.stack}`}>
-        <h1 className={styles.pageTitle}>Khóa học</h1>
-        <form action="/khoa-hoc" role="search" className={styles.search}>
-          <label className={styles.field}>
-            Tìm theo tên hoặc mã khóa học
-            <input type="search" name="q" defaultValue={params.q} maxLength={100} className={styles.input} />
-          </label>
-          <button type="submit" className={styles.button}>
-            Tìm
-          </button>
-        </form>
-        {result.status !== 'ok' ? (
-          <ApiDownNotice />
-        ) : result.data.length === 0 ? (
-          <Notice title={params.q ? 'Không tìm thấy khóa học phù hợp' : 'Danh sách đang được cập nhật'}>{params.q ? 'Thử tìm bằng từ khóa khác.' : 'Các khóa học sẽ sớm có tại đây.'}</Notice>
-        ) : (
-          <>
-            <h2 className="sr-only">Danh sách khóa học</h2>
-            <CourseGrid courses={result.data} />
-            <Pagination meta={result.meta} q={params.q} />
-          </>
-        )}
-      </div>
-    </section>
+    <>
+      <PageHero title="Khóa học tại MindTech" lead="Các khóa học công nghệ được thiết kế theo độ tuổi, giúp học sinh xây dựng nền tảng kỹ năng số, phát triển tư duy lập trình, Robotics, AI và năng lực sáng tạo." image={<Picture name="coding" eager />}>
+        <Link href={TRIAL_HREF} className={`${styles.button} ${styles.gold}`}>Đăng ký học thử</Link>
+        <Link href="/lo-trinh" className={`${styles.button} ${styles.onDark}`}>Xem lộ trình học</Link>
+      </PageHero>
+      <section className={`${styles.band} ${styles.tinted}`} aria-label="Danh sách khóa học">
+        <div className={`${styles.inner} ${styles.stack}`}>
+          <form action="/khoa-hoc" role="search" className={styles.search}>
+            <label className={styles.field}>
+              Tìm theo tên hoặc mã khóa học
+              <input type="search" name="q" defaultValue={params.q} maxLength={100} className={styles.input} />
+            </label>
+            <button type="submit" className={`${styles.button} ${styles.primary}`}>Tìm</button>
+          </form>
+          {groups.length > 1 && (
+            <nav aria-label="Nhóm khóa học" className={styles.filters}>
+              <Link href={listHref({ q: params.q })} className={styles.filter} aria-current={active ? undefined : 'true'}>Tất cả</Link>
+              {groups.map(({ name }) => (
+                <Link key={name} href={listHref({ q: params.q, group: name })} className={styles.filter} aria-current={active?.name === name ? 'true' : undefined}>{name}</Link>
+              ))}
+            </nav>
+          )}
+          {result.status !== 'ok' ? (
+            <ApiDownNotice />
+          ) : result.data.length === 0 ? (
+            <Notice title={params.q ? 'Không tìm thấy khóa học phù hợp' : 'Danh sách đang được cập nhật'}>{params.q ? 'Thử tìm bằng từ khóa khác.' : 'Các khóa học sẽ sớm có tại đây.'}</Notice>
+          ) : (
+            <>
+              {shown.map(({ name, items }) => (
+                <section key={name} aria-label={name}>
+                  <h2 className={styles.groupTitle}>{name}</h2>
+                  <CourseGrid courses={items} />
+                </section>
+              ))}
+              <Pagination meta={result.meta} q={params.q} />
+            </>
+          )}
+        </div>
+      </section>
+      <TrialCta />
+    </>
   );
 }

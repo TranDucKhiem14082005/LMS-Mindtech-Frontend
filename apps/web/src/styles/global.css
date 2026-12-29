@@ -16,6 +16,10 @@
   }
 }
 
+body {
+  background: var(--color-page);
+}
+
 #root {
   min-height: 100dvh;
 }

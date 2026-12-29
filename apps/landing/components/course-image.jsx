@@ -1,13 +1,10 @@
-import { Bot } from 'lucide-react';
+import { courseImageName } from '@mindtech/design-tokens/course-image-name.js';
+import { Picture } from './picture.jsx';
 import styles from './course.module.css';
 
 export function CourseImage({ course }) {
   if (course.hasThumbnail) {
-    return <img className={styles.image} src={`/api/v1/public/courses/${course.id}/thumbnail`} alt="" />;
+    return <img className={styles.image} src={`/api/v1/public/courses/${course.id}/thumbnail`} alt="" loading="lazy" />;
   }
-  return (
-    <span className={styles.image} aria-hidden="true">
-      <Bot size={64} strokeWidth={1.5} />
-    </span>
-  );
+  return <Picture name={courseImageName(course)} className={styles.image} />;
 }

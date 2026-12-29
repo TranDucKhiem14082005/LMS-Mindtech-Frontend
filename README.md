@@ -6,7 +6,7 @@ Giao diện của MindTech Robotics LMS, gồm hai ứng dụng dùng chung mộ
 |---|---|---|
 | `apps/web` | React 18 + Vite cho Admin, giáo viên, học sinh | http://localhost:5173/app/ |
 | `apps/landing` | Next.js 14 cho trang giới thiệu | http://localhost:3000 |
-| `packages/design-tokens` | Màu, chữ, khoảng cách, font tự host | |
+| `packages/design-tokens` | Màu, chữ, khoảng cách, font tự host, logo và ảnh khóa học | |
 | `mock` | API giả lập, chỉ dùng khi dev | http://localhost:4010 |
 
 ## Chạy

@@ -1,16 +1,9 @@
-import { Bot } from 'lucide-react';
 import { cx } from '../../../utils/class-names.js';
+import { defaultCourseImage } from '../course-images.js';
 import styles from './course-thumbnail.module.css';
 
 export function CourseThumbnail({ course, small = false }) {
-  const className = cx(styles.thumbnail, small && styles.small);
-  if (course.hasThumbnail) {
-    const version = course.updatedAt ? `?v=${encodeURIComponent(course.updatedAt)}` : '';
-    return <img className={className} src={`/api/v1/courses/${course.id}/thumbnail${version}`} alt="" loading="lazy" />;
-  }
-  return (
-    <span className={className} aria-hidden="true">
-      <Bot size={small ? 24 : 56} strokeWidth={1.5} />
-    </span>
-  );
+  const version = course.updatedAt ? `?v=${encodeURIComponent(course.updatedAt)}` : '';
+  const src = course.hasThumbnail ? `/api/v1/courses/${course.id}/thumbnail${version}` : defaultCourseImage(course);
+  return <img className={cx(styles.thumbnail, small && styles.small)} src={src} alt="" loading="lazy" />;
 }

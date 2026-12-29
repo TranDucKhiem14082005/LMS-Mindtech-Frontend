@@ -126,3 +126,16 @@ test('quy tắc câu hỏi', () => {
   expect(questionProblems({ ...valid, points: '1.5' }).points).toBeTruthy();
   expect(questionProblems({ ...valid, options: ['A', ' '] }).options).toBeTruthy();
 });
+
+test('xử lý đăng ký học thử: đổi trạng thái và ghi chú', async () => {
+  const request = { id: 'r1', parentName: 'Chị Lan', studentName: 'Bé An', phone: '0900 000 000', email: null, message: '', course: null, status: 'new', note: '', createdAt: '2026-12-01T03:00:00.000Z' };
+  const calls = mockApi({ ...me, 'GET /consultation-requests': list([request]), 'PATCH /consultation-requests/r1': data({ ...request, status: 'contacted' }) });
+  const { user } = renderApp('/admin/consultations');
+  await user.click(await screen.findByRole('button', { name: 'Xử lý: Chị Lan' }));
+  const dialog = within(screen.getByRole('dialog'));
+  await user.selectOptions(dialog.getByLabelText('Trạng thái'), 'contacted');
+  await user.type(dialog.getByLabelText('Ghi chú của trung tâm'), 'Hẹn thứ 7');
+  await user.click(dialog.getByRole('button', { name: 'Lưu' }));
+  await waitFor(() => expect(calls.find(({ method }) => method === 'PATCH')?.body).toEqual({ status: 'contacted', note: 'Hẹn thứ 7' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});

@@ -18,7 +18,8 @@
   max-width: 440px;
   padding: 6px 6px 6px 16px;
   border: var(--border-control) solid currentcolor;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
   font-weight: 500;
   pointer-events: auto;
 }

@@ -3,10 +3,11 @@
   max-height: calc(100dvh - 32px);
   padding: var(--space-4);
   overflow-y: auto;
-  border: var(--border-control) solid var(--color-text);
+  border: 0;
   border-radius: var(--radius-card);
   background: var(--color-bg);
   color: var(--color-text);
+  box-shadow: var(--shadow-raised);
 }
 
 .dialog[open] {
@@ -16,7 +17,7 @@
 }
 
 .dialog::backdrop {
-  background: var(--color-text);
+  background: var(--color-brand);
   opacity: 0.6;
 }
 
