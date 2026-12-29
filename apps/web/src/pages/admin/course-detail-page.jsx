@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
-import { Pencil, UserPlus } from 'lucide-react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Pencil, Trash2, UserPlus } from 'lucide-react';
 import { StatusBadge } from '../../components/badge.jsx';
 import { Button, ButtonLink } from '../../components/button.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
@@ -8,6 +8,7 @@ import { Section } from '../../components/section.jsx';
 import { QueryView } from '../../components/states.jsx';
 import { TabNav } from '../../components/tabs.jsx';
 import { CourseTeachers } from '../../features/courses/components/course-teachers.jsx';
+import { DeleteCourseDialog } from '../../features/courses/components/delete-course-dialog.jsx';
 import { useCourse } from '../../features/courses/hooks/use-course.js';
 import { CreateEnrollmentDialog } from '../../features/enrollments/components/create-enrollment-dialog.jsx';
 import { EnrollmentList } from '../../features/enrollments/components/enrollment-list.jsx';
@@ -49,6 +50,8 @@ export function CourseDetailPage() {
   const { courseId } = useParams();
   const [searchParams] = useSearchParams();
   const query = useCourse(courseId);
+  const navigate = useNavigate();
+  const [isDeleting, setIsDeleting] = useState(false);
   const tab = TABS.find(({ id }) => id === searchParams.get('tab'))?.id ?? 'lessons';
 
   return (
@@ -73,6 +76,9 @@ export function CourseDetailPage() {
             <ButtonLink to={`/admin/courses/${courseId}/edit`} icon={Pencil}>
               Sửa thông tin
             </ButtonLink>
+            <Button icon={Trash2} onClick={() => setIsDeleting(true)}>
+              Xóa khóa học
+            </Button>
           </PageHeader>
           <TabNav label="Nội dung khóa học" tabs={TABS} current={tab} />
           {tab === 'lessons' && <AdminRoadmap courseId={courseId} />}
@@ -83,6 +89,7 @@ export function CourseDetailPage() {
               <LessonStatsTable courseId={courseId} />
             </Section>
           )}
+          {isDeleting && <DeleteCourseDialog course={course} onDeleted={() => navigate('/admin/courses', { replace: true })} onClose={() => setIsDeleting(false)} />}
         </>
       )}
     </QueryView>

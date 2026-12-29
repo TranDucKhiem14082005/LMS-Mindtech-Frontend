@@ -15,6 +15,13 @@ const admin = () => import('../pages/admin/index.js');
 const teacher = () => import('../pages/teacher/index.js');
 const student = () => import('../pages/student/index.js');
 
+const account = () => import('../pages/account/index.js');
+const ACCOUNT_ROUTES = [
+  { path: 'profile', element: page(account, 'ProfilePage') },
+  { path: 'settings', element: page(account, 'SettingsPage') },
+  { path: 'notifications', element: page(account, 'NotificationsPage') },
+];
+
 const TEACHER_NAV = [
   { to: '/teacher', label: 'Tổng quan', end: true },
   { to: '/teacher/courses', label: 'Khóa học' },
@@ -51,6 +58,7 @@ export const routes = [
           { path: 'lessons/:lessonId', element: page(admin, 'LessonEditorPage') },
           { path: 'enrollments', element: page(admin, 'EnrollmentsPage') },
           { path: 'consultations', element: page(admin, 'ConsultationsPage') },
+          ...ACCOUNT_ROUTES,
           { path: '*', element: <NotFoundPage /> },
         ],
       },
@@ -67,6 +75,7 @@ export const routes = [
           { path: 'courses/:courseId', element: page(teacher, 'CoursePage') },
           { path: 'courses/:courseId/students/:studentId', element: page(teacher, 'StudentProgressPage') },
           { path: 'lessons/:lessonId', element: page(teacher, 'LessonPage') },
+          ...ACCOUNT_ROUTES,
           { path: '*', element: <NotFoundPage /> },
         ],
       },
@@ -87,6 +96,7 @@ export const routes = [
           { path: 'lessons/:lessonId/quiz', element: page(student, 'QuizPage') },
           { path: 'lessons/:lessonId/attempts', element: page(student, 'AttemptsPage') },
           { path: 'attempts/:attemptId', element: page(student, 'AttemptPage') },
+          ...ACCOUNT_ROUTES,
           { path: '*', element: <NotFoundPage /> },
         ],
       },

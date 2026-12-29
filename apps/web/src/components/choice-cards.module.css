@@ -1,0 +1,45 @@
+.legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-1);
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 56px;
+  padding: 8px var(--space-2);
+  border: var(--border-control) solid var(--color-border-input);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card:hover {
+  background: var(--color-surface-cool);
+}
+
+.card:has(input:checked) {
+  border-color: var(--color-accent-navy);
+  background: var(--color-surface-cool);
+}
+
+.card input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--color-accent-navy);
+}
+
+.card svg {
+  flex: none;
+  color: var(--color-accent-navy);
+}

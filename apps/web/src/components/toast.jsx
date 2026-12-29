@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CircleAlert, CircleCheck, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { cx } from '../utils/class-names.js';
 import styles from './toast.module.css';
 
 const ToastContext = createContext(null);
-const DURATION = { success: 5000, error: 9000 };
+const DURATION = { success: 5000, info: 7000, error: 9000 };
+const ICONS = { success: CircleCheck, info: Info, error: CircleAlert };
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
@@ -33,7 +34,7 @@ export function ToastProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ success: (message) => push('success', message), error: (message) => push('error', message) }),
+    () => ({ success: (message) => push('success', message), info: (message) => push('info', message), error: (message) => push('error', message) }),
     [push],
   );
 
@@ -43,7 +44,7 @@ export function ToastProvider({ children }) {
       {createPortal(
         <div className={styles.region} aria-live="polite" role="status">
           {toasts.map(({ id, tone, message }) => {
-            const Icon = tone === 'success' ? CircleCheck : CircleAlert;
+            const Icon = ICONS[tone];
             return (
               <div key={id} className={cx(styles.toast, styles[tone])}>
                 <Icon size={22} aria-hidden="true" />

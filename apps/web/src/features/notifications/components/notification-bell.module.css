@@ -1,0 +1,19 @@
+.bell {
+  position: relative;
+  display: grid;
+}
+
+.count {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-gold);
+  color: var(--color-on-gold);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}

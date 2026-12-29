@@ -68,7 +68,7 @@ export function EnrollmentList({ courseId, prefix = '' }) {
                 ...(courseId ? [] : [{ key: 'course', header: 'Khóa học', render: ({ course }) => course.name }]),
                 { key: 'status', header: 'Trạng thái', render: ({ status }) => <StatusBadge map={ENROLLMENT_STATUS} value={status} /> },
                 { key: 'createdAt', lowPriority: true, header: 'Đăng ký', nowrap: true, render: ({ createdAt }) => formatDate(createdAt) },
-                { key: 'actions', sticky: true, header: 'Thao tác', nowrap: true, render: (row) => <EnrollmentActions enrollment={row} /> },
+                { key: 'actions', sticky: true, header: 'Thao tác', nowrap: true, render: (row) => <EnrollmentActions enrollment={row} onDeleted={() => data.length === 1 && params.page > 1 && setParam('page', params.page - 1)} /> },
               ]}
             />
             <Pagination meta={meta} unit="đăng ký" onChange={(page) => setParam('page', page)} />

@@ -5,6 +5,7 @@ export const createLesson = (courseId, body) => api.post(`/courses/${courseId}/l
 export const orderLessons = (courseId, lessonIds) => api.put(`/courses/${courseId}/lessons/order`, { lessonIds }).then(unwrap);
 export const getLesson = (id, signal) => api.get(`/lessons/${id}`, { signal }).then(unwrap);
 export const updateLesson = (id, body) => api.patch(`/lessons/${id}`, body).then(unwrap);
+export const deleteLesson = (id) => api.delete(`/lessons/${id}`);
 export const openLesson = (id) => api.post(`/lessons/${id}/open`).then(unwrap);
 export const addVideoLink = (lessonId, { name, externalUrl }) =>
   api.post(`/lessons/${lessonId}/assets`, { type: 'video_link', name, externalUrl }).then(unwrap);
@@ -14,5 +15,7 @@ export const uploadAsset = (lessonId, file, options) => {
   form.append('file', file);
   return api.upload('POST', `/lessons/${lessonId}/assets`, form, options).then(unwrap);
 };
+export const updateAsset = (id, body) => api.patch(`/assets/${id}`, body).then(unwrap);
+export const orderAssets = (lessonId, assetIds) => api.put(`/lessons/${lessonId}/assets/order`, { assetIds });
 export const deleteAsset = (id) => api.delete(`/assets/${id}`);
 export const assetUrl = (id) => `/api/v1/assets/${id}/content`;

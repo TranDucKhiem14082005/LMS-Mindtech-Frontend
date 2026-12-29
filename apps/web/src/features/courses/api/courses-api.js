@@ -13,3 +13,5 @@ export const uploadThumbnail = (id, file, options) => {
 export const listTeachers = (courseId, signal) => api.get(`/courses/${courseId}/teachers`, { signal }).then(unwrap);
 export const assignTeacher = (courseId, teacherId) => api.post(`/courses/${courseId}/teachers`, { teacherId });
 export const revokeTeacher = (courseId, teacherId) => api.delete(`/courses/${courseId}/teachers/${teacherId}`);
+export const deleteThumbnail = (id) => api.delete(`/courses/${id}/thumbnail`);
+export const deleteCourse = (id) => api.delete(`/courses/${id}`);

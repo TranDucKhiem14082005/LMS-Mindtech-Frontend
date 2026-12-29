@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { EyeOff, Plus, TriangleAlert } from 'lucide-react';
+import { Eye, EyeOff, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { Alert } from '../../../components/alert.jsx';
 import { Badge } from '../../../components/badge.jsx';
-import { Button } from '../../../components/button.jsx';
+import { Button, IconButton } from '../../../components/button.jsx';
 import { Dialog, DialogActions } from '../../../components/dialog.jsx';
 import { TextField } from '../../../components/fields.jsx';
 import { Form } from '../../../components/form.jsx';
 import { ReorderButtons } from '../../../components/reorder-buttons.jsx';
 import { Section } from '../../../components/section.jsx';
+import { SortableList } from '../../../components/sortable-list.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
@@ -17,6 +18,8 @@ import { useReorder } from '../../../hooks/use-reorder.js';
 import { createLesson, orderLessons } from '../api/lessons-api.js';
 import { useLessons } from '../hooks/use-lessons.js';
 import { needsCompletionWarning } from '../lesson-status.js';
+import { DeleteLessonDialog } from './delete-lesson-dialog.jsx';
+import { LessonPreviewDialog } from './lesson-preview-dialog.jsx';
 import { OpenBadge } from './lesson-status-badge.jsx';
 import styles from './lesson-rows.module.css';
 
@@ -48,21 +51,27 @@ function CreateLessonDialog({ courseId, onClose }) {
   );
 }
 
+const titleOf = ({ title }) => title;
+
 function LessonList({ courseId, lessons }) {
-  const { listRef, move, announcement } = useReorder({
+  const navigate = useNavigate();
+  const [viewing, setViewing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  const { listRef, move, moveTo, isSaving, announcement } = useReorder({
     items: lessons,
     queryKey: ['lessons', courseId],
     save: (ids) => orderLessons(courseId, ids),
-    nameOf: ({ title }) => title,
+    nameOf: titleOf,
   });
   return (
     <>
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
-      <ol ref={listRef} className={styles.list}>
-        {lessons.map((lesson, index) => (
-          <li key={lesson.id} className={styles.row}>
+      <SortableList items={lessons} nameOf={titleOf} onMove={(from, to) => moveTo(from, to)} listRef={listRef} className={styles.list} rowClassName={styles.row} disabled={isSaving}>
+        {(lesson, index, handle) => (
+          <>
+            {handle}
             <span className={styles.position}>{lesson.position}</span>
             <div className={styles.main}>
               <Link to={`/admin/lessons/${lesson.id}`} className={styles.title}>
@@ -83,10 +92,15 @@ function LessonList({ courseId, lessons }) {
               )}
               <OpenBadge isOpen={lesson.isOpen} />
               <ReorderButtons id={lesson.id} name={lesson.title} index={index} count={lessons.length} onMove={move} />
+              <IconButton icon={Eye} label={`Xem: ${lesson.title}`} onClick={() => setViewing(lesson)} />
+              <IconButton icon={Pencil} label={`Sửa: ${lesson.title}`} onClick={() => navigate(`/admin/lessons/${lesson.id}`)} />
+              <IconButton icon={Trash2} label={`Xóa: ${lesson.title}`} onClick={() => setDeleting(lesson)} />
             </div>
-          </li>
-        ))}
-      </ol>
+          </>
+        )}
+      </SortableList>
+      {viewing && <LessonPreviewDialog lesson={viewing} onClose={() => setViewing(null)} />}
+      {deleting && <DeleteLessonDialog lesson={deleting} onClose={() => setDeleting(null)} />}
     </>
   );
 }

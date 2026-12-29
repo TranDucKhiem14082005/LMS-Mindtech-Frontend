@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Trash2 } from 'lucide-react';
 import { Avatar } from '../../components/avatar.jsx';
 import { StatusBadge } from '../../components/badge.jsx';
 import { Button } from '../../components/button.jsx';
 import { DataTable } from '../../components/data-table.jsx';
+import { DeleteDialog } from '../../components/delete-dialog.jsx';
 import { FileUpload, IMAGE_RULES } from '../../components/file-upload.jsx';
 import formStyles from '../../components/form.module.css';
 import { PageHeader } from '../../components/page-header.jsx';
@@ -12,7 +14,8 @@ import { Section } from '../../components/section.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
 import { useAuth } from '../../features/auth/hooks/auth-provider.jsx';
 import { listEnrollments } from '../../features/enrollments/api/enrollments-api.js';
-import { getUser, updateUser, uploadAvatar } from '../../features/users/api/users-api.js';
+import { deleteAvatar, getUser, updateUser, uploadAvatar } from '../../features/users/api/users-api.js';
+import { DeleteUserDialog } from '../../features/users/components/delete-user-dialog.jsx';
 import { ResetPasswordDialog } from '../../features/users/components/reset-password-dialog.jsx';
 import { UserForm } from '../../features/users/components/user-form.jsx';
 import { UserStatusDialog } from '../../features/users/components/user-status-dialog.jsx';
@@ -50,6 +53,7 @@ function StudentCourses({ studentId }) {
 function UserDetail({ user }) {
   const [dialog, setDialog] = useState(null);
   const { user: me, refresh } = useAuth();
+  const navigate = useNavigate();
   const refreshSelf = () => (me.id === user.id ? refresh() : undefined);
   const mutation = useApiMutation((body) => updateUser(user.id, body), {
     invalidate: ['users', 'user', 'dashboard'],
@@ -79,6 +83,11 @@ function UserDetail({ user }) {
         <Button variant={user.status === 'active' ? 'danger' : 'secondary'} onClick={() => setDialog('status')}>
           {user.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa'}
         </Button>
+        {me.id !== user.id && (
+          <Button icon={Trash2} onClick={() => setDialog('delete')}>
+            Xóa tài khoản
+          </Button>
+        )}
       </PageHeader>
       <Section title="Ảnh đại diện">
         <div className={formStyles.avatarRow}>
@@ -92,6 +101,11 @@ function UserDetail({ user }) {
             successMessage="Đã cập nhật ảnh đại diện."
             onUploaded={refreshSelf}
           />
+          {user.hasAvatar && (
+            <Button icon={Trash2} onClick={() => setDialog('avatar')}>
+              Xóa ảnh
+            </Button>
+          )}
         </div>
       </Section>
       <Section title="Thông tin tài khoản">
@@ -100,6 +114,22 @@ function UserDetail({ user }) {
       {user.role === 'student' && <StudentCourses studentId={user.id} />}
       {dialog === 'password' && <ResetPasswordDialog user={user} onClose={close} />}
       {dialog === 'status' && <UserStatusDialog user={user} onClose={close} />}
+      {dialog === 'delete' && <DeleteUserDialog user={user} onDeleted={() => navigate('/admin/users', { replace: true })} onClose={close} />}
+      {dialog === 'avatar' && (
+        <DeleteDialog
+          title="Xóa ảnh đại diện?"
+          confirmLabel="Xóa ảnh"
+          remove={() => deleteAvatar(user.id)}
+          invalidate={['users', 'user']}
+          successMessage="Đã xóa ảnh đại diện."
+          onDeleted={refreshSelf}
+          onClose={close}
+        >
+          <p>
+            <strong>{user.fullName}</strong> sẽ hiện bằng chữ cái đầu của tên.
+          </p>
+        </DeleteDialog>
+      )}
     </>
   );
 }

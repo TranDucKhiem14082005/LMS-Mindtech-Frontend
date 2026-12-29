@@ -2,7 +2,7 @@ import { cx } from '../utils/class-names.js';
 import styles from './data-table.module.css';
 
 const cellClass = (column) =>
-  cx(column.align === 'right' && styles.right, column.nowrap && styles.nowrap, column.lowPriority && styles.lowPriority, column.sticky && styles.sticky);
+  cx(column.align === 'right' && styles.right, column.nowrap && styles.nowrap, column.lowPriority && styles.lowPriority, column.wideOnly && styles.wideOnly, column.sticky && styles.sticky);
 
 export function DataTable({ caption, columns, rows, rowKey, busy }) {
   return (

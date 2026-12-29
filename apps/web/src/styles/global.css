@@ -2,6 +2,15 @@
   --page-title-size: 37px;
   --section-title-size: 28px;
   --content-width: 960px;
+  --text-zoom: 1;
+}
+
+:root[data-text-size='large'] {
+  --text-zoom: 1.125;
+}
+
+:root[data-text-size='extra_large'] {
+  --text-zoom: 1.25;
 }
 
 :root:has([data-area='admin']) {
@@ -18,8 +27,9 @@
 
 body {
   background: var(--color-page);
+  zoom: var(--text-zoom);
 }
 
 #root {
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--text-zoom));
 }

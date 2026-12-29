@@ -1,6 +1,6 @@
 .dialog {
-  width: min(520px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
+  width: min(520px, calc(100vw / var(--text-zoom) - 32px));
+  max-height: calc(100dvh / var(--text-zoom) - 32px);
   padding: var(--space-4);
   overflow-y: auto;
   border: 0;
@@ -8,6 +8,14 @@
   background: var(--color-bg);
   color: var(--color-text);
   box-shadow: var(--shadow-raised);
+  animation: rise 0.18s ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 .dialog[open] {
@@ -22,7 +30,7 @@
 }
 
 .wide {
-  width: min(760px, calc(100vw - 32px));
+  width: min(760px, calc(100vw / var(--text-zoom) - 32px));
 }
 
 .header {

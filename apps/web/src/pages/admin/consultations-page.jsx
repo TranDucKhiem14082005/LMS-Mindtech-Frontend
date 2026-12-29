@@ -1,14 +1,17 @@
 import { useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { StatusBadge } from '../../components/badge.jsx';
-import { Button } from '../../components/button.jsx';
+import { Button, IconButton } from '../../components/button.jsx';
 import { DataTable } from '../../components/data-table.jsx';
+import { DeleteDialog } from '../../components/delete-dialog.jsx';
 import { FilterBar, FilterSelect, SearchField } from '../../components/filter-bar.jsx';
 import formStyles from '../../components/form.module.css';
 import { PageHeader } from '../../components/page-header.jsx';
 import { Pagination } from '../../components/pagination.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
-import { listConsultations } from '../../features/consultations/api/consultations-api.js';
+import { deleteConsultation, listConsultations } from '../../features/consultations/api/consultations-api.js';
 import { ConsultationDialog } from '../../features/consultations/components/consultation-dialog.jsx';
+import { ConsultationFormDialog } from '../../features/consultations/components/consultation-form-dialog.jsx';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
 import { formatDateTime } from '../../utils/format.js';
@@ -22,12 +25,18 @@ const SORTS = [
 export function ConsultationsPage() {
   const { params, setParam } = useListParams({ q: '', status: '', sort: '-createdAt' });
   const query = useListQuery(['consultations'], params, listConsultations);
-  const [selected, setSelected] = useState(null);
+  const [{ dialog, target }, setOpen] = useState({});
+  const close = () => setOpen({});
+  const stepBackIfEmpty = () => query.data?.data.length === 1 && params.page > 1 && setParam('page', params.page - 1);
   const hasFilter = Boolean(params.q || params.status);
 
   return (
     <>
-      <PageHeader title="Đăng ký học thử" />
+      <PageHeader title="Đăng ký học thử">
+        <Button variant="primary" icon={Plus} onClick={() => setOpen({ dialog: 'form' })}>
+          Thêm đăng ký
+        </Button>
+      </PageHeader>
       <FilterBar label="Lọc đăng ký học thử">
         <SearchField label="Tìm kiếm" placeholder="Tên phụ huynh, học sinh, điện thoại" value={params.q} onChange={(value) => setParam('q', value)} />
         <FilterSelect label="Trạng thái" allLabel="Mọi trạng thái" options={toOptions(CONSULTATION_STATUS)} value={params.status} onChange={(value) => setParam('status', value)} />
@@ -66,9 +75,15 @@ export function ConsultationsPage() {
                   header: 'Thao tác',
                   nowrap: true,
                   render: (row) => (
-                    <Button onClick={() => setSelected(row)} aria-label={`Xử lý: ${row.parentName}`}>
-                      Xử lý
-                    </Button>
+                    <div className={formStyles.inline}>
+                      <Button onClick={() => setOpen({ dialog: 'process', target: row })} aria-label={`Xử lý: ${row.parentName}`}>
+                        Xử lý
+                      </Button>
+                      <span>
+                        <IconButton icon={Pencil} label={`Sửa: ${row.parentName}`} onClick={() => setOpen({ dialog: 'form', target: row })} />{' '}
+                        <IconButton icon={Trash2} label={`Xóa: ${row.parentName}`} onClick={() => setOpen({ dialog: 'delete', target: row })} />
+                      </span>
+                    </div>
                   ),
                 },
               ]}
@@ -77,7 +92,23 @@ export function ConsultationsPage() {
           </>
         )}
       </QueryView>
-      {selected && <ConsultationDialog request={selected} onClose={() => setSelected(null)} />}
+      {dialog === 'process' && <ConsultationDialog request={target} onClose={close} />}
+      {dialog === 'form' && <ConsultationFormDialog request={target} onClose={close} />}
+      {dialog === 'delete' && (
+        <DeleteDialog
+          title="Xóa đăng ký học thử?"
+          confirmLabel="Xóa đăng ký"
+          remove={() => deleteConsultation(target.id)}
+          invalidate={['consultations']}
+          successMessage={`Đã xóa đăng ký học thử của ${target.parentName}.`}
+          onDeleted={stepBackIfEmpty}
+          onClose={close}
+        >
+          <p>
+            Đăng ký của phụ huynh <strong>{target.parentName}</strong> cho học sinh <strong>{target.studentName}</strong> sẽ bị xóa hẳn, không khôi phục được.
+          </p>
+        </DeleteDialog>
+      )}
     </>
   );
 }

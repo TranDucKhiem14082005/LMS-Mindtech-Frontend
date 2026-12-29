@@ -22,6 +22,19 @@
   box-shadow: var(--shadow-raised);
   font-weight: 500;
   pointer-events: auto;
+  animation: slide 0.2s ease-out;
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+.info {
+  background: var(--color-surface-cool);
+  color: var(--color-link);
 }
 
 .toast svg {

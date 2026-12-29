@@ -82,6 +82,10 @@
 }
 
 @media (max-width: 640px) {
+  .main {
+    flex-basis: 160px;
+  }
+
   .side {
     width: 100%;
     justify-content: flex-start;

@@ -34,7 +34,7 @@
 
 .mode.active {
   background: var(--color-text);
-  color: var(--color-on-primary);
+  color: var(--color-bg);
 }
 
 .label {

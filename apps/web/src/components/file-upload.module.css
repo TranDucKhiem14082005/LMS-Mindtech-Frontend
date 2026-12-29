@@ -4,6 +4,21 @@
   align-items: flex-start;
   gap: 8px;
   position: relative;
+  flex: 1 1 auto;
+  min-width: min(280px, 100%);
+  padding: var(--space-2);
+  border: var(--border-control) dashed var(--color-border-input);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+}
+
+.over {
+  border-color: var(--color-accent-navy);
+  background: var(--color-surface-cool);
+}
+
+.drop {
+  font-weight: 500;
 }
 
 .input:focus-visible + .label {

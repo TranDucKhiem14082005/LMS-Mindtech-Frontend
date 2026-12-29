@@ -69,3 +69,17 @@
 .nowrap {
   white-space: nowrap;
 }
+
+@media (max-width: 1399px) {
+  .table .wideOnly {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .table td.sticky.nowrap {
+    width: 124px;
+    min-width: 124px;
+    white-space: normal;
+  }
+}

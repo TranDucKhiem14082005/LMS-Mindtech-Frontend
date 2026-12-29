@@ -1,17 +1,20 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { UserPlus } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Eye, Lock, LockOpen, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { Avatar } from '../../components/avatar.jsx';
 import { StatusBadge } from '../../components/badge.jsx';
-import { Button, ButtonLink } from '../../components/button.jsx';
+import { ButtonLink, IconButton } from '../../components/button.jsx';
 import { DataTable } from '../../components/data-table.jsx';
 import { FilterBar, FilterSelect, SearchField } from '../../components/filter-bar.jsx';
 import formStyles from '../../components/form.module.css';
 import { PageHeader } from '../../components/page-header.jsx';
 import { Pagination } from '../../components/pagination.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
+import { useAuth } from '../../features/auth/hooks/auth-provider.jsx';
 import { listUsers } from '../../features/users/api/users-api.js';
+import { DeleteUserDialog } from '../../features/users/components/delete-user-dialog.jsx';
 import { UserStatusDialog } from '../../features/users/components/user-status-dialog.jsx';
+import { UserViewDialog } from '../../features/users/components/user-view-dialog.jsx';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
 import { formatDate } from '../../utils/format.js';
@@ -19,8 +22,12 @@ import { NAME_SORTS, ROLE_LABELS, toOptions, USER_STATUS } from '../../utils/lab
 
 export function UsersPage() {
   const { params, setParam } = useListParams({ q: '', role: '', status: '', sort: '-createdAt' });
-  const [changing, setChanging] = useState(null);
+  const [{ dialog, target }, setOpen] = useState({});
+  const { user: me } = useAuth();
+  const navigate = useNavigate();
   const query = useListQuery(['users', 'list'], params, listUsers);
+  const close = () => setOpen({});
+  const stepBackIfEmpty = () => query.data?.data.length === 1 && params.page > 1 && setParam('page', params.page - 1);
 
   return (
     <>
@@ -74,9 +81,22 @@ export function UsersPage() {
                   align: 'right',
                   nowrap: true,
                   render: (user) => (
-                    <Button onClick={() => setChanging(user)} aria-label={`${user.status === 'active' ? 'Khóa' : 'Mở khóa'} tài khoản ${user.fullName}`}>
-                      {user.status === 'active' ? 'Khóa' : 'Mở khóa'}
-                    </Button>
+                    <>
+                      <IconButton icon={Eye} label={`Xem: ${user.fullName}`} onClick={() => setOpen({ dialog: 'view', target: user })} />{' '}
+                      <IconButton icon={Pencil} label={`Sửa: ${user.fullName}`} onClick={() => navigate(`/admin/users/${user.id}`)} />{' '}
+                      <IconButton
+                        icon={user.status === 'active' ? Lock : LockOpen}
+                        label={`${user.status === 'active' ? 'Khóa' : 'Mở khóa'} tài khoản ${user.fullName}`}
+                        onClick={() => setOpen({ dialog: 'status', target: user })}
+                      />{' '}
+                      <IconButton
+                        icon={Trash2}
+                        label={`Xóa: ${user.fullName}`}
+                        title={user.id === me.id ? 'Không thể xóa tài khoản đang đăng nhập' : `Xóa: ${user.fullName}`}
+                        disabled={user.id === me.id}
+                        onClick={() => setOpen({ dialog: 'delete', target: user })}
+                      />
+                    </>
                   ),
                 },
               ]}
@@ -85,7 +105,9 @@ export function UsersPage() {
           </>
         )}
       </QueryView>
-      {changing && <UserStatusDialog user={changing} onClose={() => setChanging(null)} />}
+      {dialog === 'view' && <UserViewDialog user={target} onClose={close} />}
+      {dialog === 'status' && <UserStatusDialog user={target} onClose={close} />}
+      {dialog === 'delete' && <DeleteUserDialog user={target} onDeleted={stepBackIfEmpty} onClose={close} />}
     </>
   );
 }

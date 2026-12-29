@@ -18,8 +18,9 @@ const notFound = () => new HttpError(404, 'NOT_FOUND', 'Không tìm thấy dữ 
 const forbidden = () => new HttpError(403, 'FORBIDDEN', 'Bạn không có quyền thực hiện thao tác này.');
 const invalid = (field, message) => new HttpError(400, 'VALIDATION_ERROR', 'Dữ liệu chưa hợp lệ.', [{ field, message }]);
 const conflict = (message) => new HttpError(409, 'CONFLICT', message);
+const inUse = (message) => new HttpError(409, 'IN_USE', message);
 
-const db = { users: [], courses: [], lessons: [], assets: [], questions: [], teachers: [], enrollments: [], consultations: [], views: new Map(), completed: new Map(), attempts: [], sessions: new Map(), files: new Map() };
+const db = { users: [], courses: [], lessons: [], assets: [], questions: [], teachers: [], enrollments: [], consultations: [], notifications: [], views: new Map(), completed: new Map(), attempts: [], sessions: new Map(), files: new Map() };
 
 function addUser(role, fullName, username, email = null, days = 10) {
   const user = { id: randomUUID(), fullName, email, username, role, status: 'active', phone: null, hasAvatar: false, createdAt: daysAgo(days), updatedAt: daysAgo(days), password: PASSWORD };
@@ -109,6 +110,11 @@ function seed() {
     attempt(user, [index % 2, 0, index % 2], 7);
     if (index % 3 === 0) attempt(user, [1, 0, 0], 5);
   }
+  notify('course_granted', [student.id, teacher.id], beta, { days: 11 });
+  db.notifications.forEach((item) => { item.readAt = daysAgo(10); });
+  notify('lesson_opened', [student.id], beta, { lesson: second, days: 3 });
+  notify('content_added', [student.id], beta, { lesson: first, days: 1 });
+  notify('lesson_completed', [teacher.id], beta, { lesson: first, actor: student, days: 7 });
 }
 
 const activeLessons = (courseId) => db.lessons.filter((lesson) => lesson.courseId === courseId && lesson.isActive).sort((a, b) => a.position - b.position);
@@ -136,7 +142,17 @@ function averageBest(studentId, courseId) {
   return average(activeLessons(courseId).map(({ id }) => bestOf(studentId, id)).filter(Boolean).map((item) => ratio(item) * 100));
 }
 
-const toUser = ({ password, ...user }) => user;
+const DEFAULT_SETTINGS = { theme: 'light', textSize: 'normal', reduceMotion: false, mutedNotifications: [] };
+const toUser = ({ password, settings, ...user }) => user;
+const toSelf = (user) => ({ ...toUser(user), settings: { ...DEFAULT_SETTINGS, ...user.settings } });
+function notify(type, userIds, course, { lesson = null, actor = null, days = 0 } = {}) {
+  for (const userId of userIds) {
+    if (db.users.find(({ id }) => id === userId).settings?.mutedNotifications?.includes(type)) continue;
+    db.notifications.push({ id: randomUUID(), userId, type, course: pick(course, ['id', 'name']), lesson: lesson && pick(lesson, ['id', 'title']), actor: actor && pick(actor, ['id', 'fullName']), readAt: null, createdAt: daysAgo(days) });
+  }
+}
+const toNotification = ({ userId, ...item }) => item;
+const dropWhere = (key, test) => { db[key] = db[key].filter((item) => !test(item)); };
 const toPerson = (id) => pick(db.users.find((user) => user.id === id), ['id', 'fullName', 'email', 'username']);
 const PUBLIC_KEYS = ['id', 'code', 'name', 'category', 'description', 'objectives', 'audience', 'prerequisites', 'overview', 'hasThumbnail'];
 const toPublicCourse = (course) => ({ ...pick(course, PUBLIC_KEYS), lessonCount: activeLessons(course.id).length });
@@ -228,20 +244,66 @@ route('POST', '/auth/login', ({ body, res }) => {
   const sid = randomUUID();
   db.sessions.set(sid, user.id);
   res.setHeader('Set-Cookie', `__Host-sid=${sid}; Path=/; HttpOnly; Secure; SameSite=Lax`);
-  return { data: toUser(user) };
+  return { data: toSelf(user) };
 }, true);
 route('POST', '/auth/logout', ({ sid, res }) => {
   db.sessions.delete(sid);
   res.setHeader('Set-Cookie', '__Host-sid=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
 });
-route('GET', '/auth/session', ({ user }) => ({ data: user ? toUser(user) : null }), true);
-route('GET', '/me', ({ user }) => ({ data: toUser(user) }));
+route('GET', '/auth/session', ({ user }) => ({ data: user ? toSelf(user) : null }), true);
+route('GET', '/me', ({ user }) => ({ data: toSelf(user) }));
 
 const killSessions = (userId) => db.sessions.forEach((value, key) => value === userId && db.sessions.delete(key));
 function checkUserUnique({ email, username }, id) {
   if (email && db.users.some((user) => user.email === email.toLowerCase() && user.id !== id)) throw conflict('Email đã được dùng.');
   if (username && db.users.some((user) => user.username === username.toLowerCase() && user.id !== id)) throw conflict('Tên tài khoản đã được dùng.');
 }
+function killOtherSessions(user, sid) {
+  const others = [...db.sessions].filter(([key, value]) => value === user.id && key !== sid);
+  others.forEach(([key]) => db.sessions.delete(key));
+  return others.length;
+}
+route('PATCH', '/me', ({ user, body }) => {
+  const changes = Object.fromEntries(Object.entries(body).filter(([key]) => ['fullName', 'email', 'phone'].includes(key)));
+  checkUserUnique(changes, user.id);
+  return { data: toSelf(Object.assign(user, changes, { updatedAt: now() })) };
+});
+route('PUT', '/me/avatar', ({ user, upload }) => {
+  db.files.set(user.id, upload.body);
+  return { data: toUser(Object.assign(user, { hasAvatar: true, updatedAt: now() })) };
+});
+function removeImage(target, flag) {
+  db.files.delete(target.id);
+  Object.assign(target, { [flag]: false, updatedAt: now() });
+}
+route('DELETE', '/me/avatar', ({ user }) => removeImage(user, 'hasAvatar'));
+route('POST', '/me/change-password', ({ user, sid, body }) => {
+  if (body.currentPassword !== user.password) throw invalid('currentPassword', 'Mật khẩu hiện tại không đúng.');
+  if ((body.newPassword ?? '').length < 8) throw invalid('newPassword', 'Mật khẩu cần ít nhất 8 ký tự.');
+  user.password = body.newPassword;
+  killOtherSessions(user, sid);
+});
+route('POST', '/me/logout-others', ({ user, sid }) => ({ data: { count: killOtherSessions(user, sid) } }));
+route('PATCH', '/me/settings', ({ user, body }) => {
+  user.settings = { ...user.settings, ...body };
+  return { data: toSelf(user).settings };
+});
+
+const ownNotifications = (user) => db.notifications.filter(({ userId }) => userId === user.id);
+route('GET', '/notifications', ({ user, query }) => paginate(ownNotifications(user).filter(({ readAt }) => query.get('unread') !== 'true' || !readAt).map(toNotification), query));
+route('GET', '/notifications/unread-count', ({ user }) => ({ data: { count: ownNotifications(user).filter(({ readAt }) => !readAt).length } }));
+route('POST', '/notifications/read-all', ({ user }) => ownNotifications(user).forEach((item) => { item.readAt ??= now(); }));
+route('POST', '/notifications/:id/read', ({ user, id }) => {
+  const item = find(ownNotifications(user), id);
+  item.readAt ??= now();
+  return { data: toNotification(item) };
+});
+route('DELETE', '/notifications/read', ({ user }) => dropWhere('notifications', ({ userId, readAt }) => userId === user.id && readAt));
+route('DELETE', '/notifications/:id', ({ user, id }) => {
+  const target = find(ownNotifications(user), id);
+  dropWhere('notifications', (item) => item === target);
+});
+
 route('GET', '/users', ({ user, query }) => {
   need(user, 'admin');
   const rows = db.users.filter((item) => matches(query, item.fullName, item.email, item.username) && same(query, 'role', item.role) && same(query, 'status', item.status));
@@ -267,6 +329,17 @@ route('PATCH', '/users/:id', ({ user, id, body }) => {
   Object.assign(target, body, { updatedAt: now() });
   return { data: toUser(target) };
 });
+route('DELETE', '/users/:id', ({ user, id }) => {
+  need(user, 'admin');
+  const target = find(db.users, id);
+  if (target === user) throw new HttpError(409, 'SELF_DELETE', 'Bạn không thể xóa tài khoản đang đăng nhập.');
+  const isUsed = db.enrollments.some(({ studentId }) => studentId === id) || db.teachers.some(({ teacherId }) => teacherId === id) || db.lessons.some(({ openedBy }) => openedBy?.id === id);
+  if (isUsed) throw inUse('Tài khoản đã có dữ liệu học tập, phân công hoặc cấp quyền nên không xóa được. Hãy khóa tài khoản.');
+  killSessions(id);
+  dropWhere('notifications', ({ userId }) => userId === id);
+  dropWhere('users', (item) => item === target);
+});
+route('DELETE', '/users/:id/avatar', ({ user, id }) => (need(user, 'admin'), removeImage(find(db.users, id), 'hasAvatar')));
 route('POST', '/users/:id/reset-password', ({ user, id, body }) => {
   need(user, 'admin');
   find(db.users, id).password = body.password;
@@ -305,6 +378,22 @@ route('PUT', '/courses/:id/thumbnail', ({ user, id, upload }) => {
   db.files.set(id, upload.body);
   return { data: toCourse(Object.assign(find(db.courses, id), { hasThumbnail: true, updatedAt: now() }), user) };
 });
+route('DELETE', '/courses/:id/thumbnail', ({ user, id }) => (need(user, 'admin'), removeImage(find(db.courses, id), 'hasThumbnail')));
+function dropLessons(ids) {
+  dropWhere('assets', ({ lessonId }) => ids.includes(lessonId));
+  dropWhere('questions', ({ lessonId }) => ids.includes(lessonId));
+  dropWhere('notifications', ({ lesson }) => ids.includes(lesson?.id));
+  dropWhere('lessons', ({ id }) => ids.includes(id));
+}
+route('DELETE', '/courses/:id', ({ user, id }) => {
+  need(user, 'admin');
+  find(db.courses, id);
+  if (db.enrollments.some(({ courseId }) => courseId === id)) throw inUse('Khóa học đã có đăng ký hoặc dữ liệu học tập nên không xóa được. Hãy chuyển sang ngừng hoạt động.');
+  dropLessons(db.lessons.filter(({ courseId }) => courseId === id).map((lesson) => lesson.id));
+  dropWhere('teachers', ({ courseId }) => courseId === id);
+  dropWhere('notifications', ({ course }) => course.id === id);
+  dropWhere('courses', (course) => course.id === id);
+});
 route('GET', '/courses/:id/thumbnail', ({ user, id }) => (courseFor(user, id), file(db.files.get(id), 'image/png')));
 const publicCourses = () => db.courses.filter(({ status, isPublic }) => status === 'active' && isPublic);
 route('GET', '/public/courses', ({ query }) => paginate(publicCourses().filter(({ name, code }) => matches(query, name, code)).map(toPublicCourse), query), true);
@@ -330,10 +419,20 @@ route('GET', '/lessons/:id', ({ user, id }) => {
   return { data: toLesson(lesson, user) };
 });
 route('PATCH', '/lessons/:id', ({ user, id, body }) => (need(user, 'admin'), { data: toLesson(Object.assign(find(db.lessons, id), body), user) }));
+route('DELETE', '/lessons/:id', ({ user, id }) => {
+  need(user, 'admin');
+  const { courseId } = find(db.lessons, id);
+  if ([...db.views.keys()].some((key) => key.endsWith(`:${id}`)) || db.attempts.some(({ lessonId }) => lessonId === id)) throw inUse('Bài đã có học sinh học nên không xóa được. Hãy ngừng dùng bài.');
+  dropLessons([id]);
+  db.lessons.filter((lesson) => lesson.courseId === courseId).sort((a, b) => a.position - b.position).forEach((lesson, index) => { lesson.position = index + 1; });
+});
 route('POST', '/lessons/:id/open', ({ user, id }) => {
   need(user, 'teacher');
   const lesson = lessonFor(user, id);
-  if (!lesson.openedAt) Object.assign(lesson, { openedAt: now(), openedBy: pick(user, ['id', 'fullName']) });
+  if (!lesson.openedAt) {
+    Object.assign(lesson, { openedAt: now(), openedBy: pick(user, ['id', 'fullName']) });
+    notify('lesson_opened', grantedStudents(lesson.courseId), find(db.courses, lesson.courseId), { lesson });
+  }
   return { data: toLessonItem(lesson, user) };
 });
 route('POST', '/lessons/:id/assets', ({ user, id, body, upload }) => {
@@ -347,6 +446,20 @@ route('POST', '/lessons/:id/assets', ({ user, id, body, upload }) => {
   } else Object.assign(asset, body);
   db.assets.push(asset);
   return { status: 201, data: toAsset(asset) };
+});
+route('PUT', '/lessons/:id/assets/order', ({ user, id, body }) => {
+  need(user, 'admin');
+  find(db.lessons, id);
+  const rows = db.assets.filter(({ lessonId }) => lessonId === id);
+  if (body.assetIds.length !== rows.length || !rows.every((asset) => body.assetIds.includes(asset.id))) throw invalid('assetIds', 'Danh sách phải gồm đủ mọi tệp của bài, không trùng.');
+  dropWhere('assets', ({ lessonId }) => lessonId === id);
+  db.assets.push(...body.assetIds.map((assetId) => find(rows, assetId)));
+});
+route('PATCH', '/assets/:id', ({ user, id, body }) => {
+  need(user, 'admin');
+  const asset = find(db.assets, id);
+  if (body.externalUrl && asset.type !== 'video_link') throw invalid('externalUrl', 'Chỉ link video mới đổi được địa chỉ.');
+  return { data: toAsset(Object.assign(asset, body)) };
 });
 route('DELETE', '/assets/:id', ({ user, id }) => {
   need(user, 'admin');
@@ -389,12 +502,26 @@ route('PATCH', '/enrollments/:id', ({ user, id, body }) => {
   const item = find(db.enrollments, id);
   if (!TRANSITIONS[item.status].includes(body.status)) throw new HttpError(409, 'INVALID_TRANSITION', 'Không thể chuyển sang trạng thái này.');
   Object.assign(item, { status: body.status, updatedAt: now() }, body.status === 'granted' && { grantedAt: now(), revokedAt: null }, body.status === 'revoked' && { revokedAt: now() });
+  if (body.status === 'granted') notify('course_granted', [item.studentId], find(db.courses, item.courseId));
   return { data: toEnrollment(item) };
 });
+route('DELETE', '/enrollments/:id', ({ user, id }) => {
+  need(user, 'admin');
+  if (find(db.enrollments, id).grantedAt) throw inUse('Đăng ký đã từng được cấp quyền nên phải giữ lại lịch sử. Hãy thu hồi quyền.');
+  dropWhere('enrollments', (item) => item.id === id);
+});
 
+const courseRef = (courseId) => {
+  const course = db.courses.find(({ id }) => id === courseId);
+  return course ? pick(course, ['id', 'code', 'name']) : null;
+};
+function addConsultation(body) {
+  const item = { id: randomUUID(), ...pick(body, ['parentName', 'studentName', 'phone']), email: body.email || null, message: body.message ?? '', course: courseRef(body.courseId), status: body.status ?? 'new', note: body.note ?? '', createdAt: now(), updatedAt: now() };
+  db.consultations.push(item);
+  return item;
+}
 route('POST', '/public/consultation-requests', ({ body }) => {
-  const course = db.courses.find(({ id }) => id === body.courseId);
-  db.consultations.push({ id: randomUUID(), ...pick(body, ['parentName', 'studentName', 'phone']), email: body.email || null, message: body.message ?? '', course: course ? pick(course, ['id', 'code', 'name']) : null, status: 'new', note: '', createdAt: now(), updatedAt: now() });
+  addConsultation({ ...body, status: 'new', note: '' });
   return { status: 201, data: { received: true } };
 }, true);
 route('GET', '/consultation-requests', ({ user, query }) => {
@@ -403,7 +530,14 @@ route('GET', '/consultation-requests', ({ user, query }) => {
 });
 route('PATCH', '/consultation-requests/:id', ({ user, id, body }) => {
   need(user, 'admin');
-  return { data: Object.assign(find(db.consultations, id), pick(body, ['status', 'note']), { updatedAt: now() }) };
+  const { courseId, ...fields } = body;
+  return { data: Object.assign(find(db.consultations, id), fields, courseId !== undefined && { course: courseRef(courseId) }, { updatedAt: now() }) };
+});
+route('POST', '/consultation-requests', ({ user, body }) => (need(user, 'admin'), { status: 201, data: addConsultation(body) }));
+route('DELETE', '/consultation-requests/:id', ({ user, id }) => {
+  need(user, 'admin');
+  find(db.consultations, id);
+  dropWhere('consultations', (item) => item.id === id);
 });
 
 route('GET', '/lessons/:id/questions', ({ user, id }) => (need(user, 'admin'), { data: db.questions.filter(({ lessonId }) => lessonId === id).sort((a, b) => a.position - b.position) }));

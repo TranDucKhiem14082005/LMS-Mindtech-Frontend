@@ -1,0 +1,20 @@
+import { Pencil } from 'lucide-react';
+import { ButtonLink } from '../../../components/button.jsx';
+import { Dialog, DialogActions } from '../../../components/dialog.jsx';
+import { QueryView } from '../../../components/states.jsx';
+import { useLesson } from '../hooks/use-lessons.js';
+import { LessonBody } from './lesson-body.jsx';
+
+export function LessonPreviewDialog({ lesson, onClose }) {
+  const query = useLesson(lesson.id);
+  return (
+    <Dialog title={lesson.title} onClose={onClose} wide>
+      <QueryView query={query}>{(detail) => <LessonBody lesson={detail} plain />}</QueryView>
+      <DialogActions>
+        <ButtonLink variant="primary" icon={Pencil} to={`/admin/lessons/${lesson.id}`}>
+          Sửa bài học
+        </ButtonLink>
+      </DialogActions>
+    </Dialog>
+  );
+}

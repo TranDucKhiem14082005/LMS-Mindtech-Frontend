@@ -1,15 +1,16 @@
 import { Wrench } from 'lucide-react';
 import { MarkdownView } from '../../../components/markdown-view.jsx';
+import { cx } from '../../../utils/class-names.js';
 import { AssetView } from './asset-view.jsx';
 import styles from './lesson-body.module.css';
 
-export function LessonBody({ lesson }) {
+export function LessonBody({ lesson, plain = false }) {
   const media = lesson.assets.filter(({ type }) => type !== 'document');
   const documents = lesson.assets.filter(({ type }) => type === 'document');
   const isEmpty = !lesson.content && !lesson.practiceGuide && lesson.assets.length === 0;
 
   return (
-    <article className={styles.body}>
+    <article className={cx(styles.body, plain && styles.plain)}>
       {isEmpty && <p className={styles.empty}>Bài học chưa có nội dung.</p>}
       {lesson.content && <MarkdownView>{lesson.content}</MarkdownView>}
       {media.map((asset) => (

@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
+import '../src/pages/account/index.js';
 import '../src/pages/admin/index.js';
 import '../src/pages/student/index.js';
 import '../src/pages/teacher/index.js';
@@ -18,6 +19,8 @@ export const apiError = (status, code, message, details, headers) => ({ status, 
 export const list = (data) => ({ body: { data, meta: { page: 1, pageSize: 20, total: data.length } } });
 export const data = (value, status = 200) => ({ status, body: { data: value } });
 
+const BACKGROUND = { 'GET /notifications/unread-count': data({ count: 0 }) };
+
 export function mockApi(handlers) {
   const calls = [];
   const fetchMock = vi.fn(async (url, options = {}) => {
@@ -25,8 +28,9 @@ export function mockApi(handlers) {
     const method = options.method ?? 'GET';
     const path = pathname.replace('/api/v1', '');
     const body = options.body ? JSON.parse(options.body) : undefined;
-    calls.push({ method, path, query: Object.fromEntries(searchParams), body });
-    const handler = handlers[`${method} ${path}`];
+    const key = `${method} ${path}`;
+    if (!BACKGROUND[key]) calls.push({ method, path, query: Object.fromEntries(searchParams), body });
+    const handler = handlers[key] ?? BACKGROUND[key];
     if (!handler) throw new Error(`Chưa giả lập ${method} ${path}`);
     const result = typeof handler === 'function' ? await handler({ body, query: searchParams }) : handler;
     const { status = 200, headers } = result;

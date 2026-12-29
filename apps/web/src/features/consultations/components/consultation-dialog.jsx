@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert } from '../../../components/alert.jsx';
 import { Button } from '../../../components/button.jsx';
+import { DetailList } from '../../../components/detail-list.jsx';
 import { Dialog, DialogActions } from '../../../components/dialog.jsx';
 import { SelectField, TextareaField } from '../../../components/fields.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
@@ -8,7 +9,6 @@ import { splitErrors } from '../../../utils/form-errors.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { CONSULTATION_STATUS, toOptions } from '../../../utils/labels.js';
 import { updateConsultation } from '../api/consultations-api.js';
-import styles from './consultation-dialog.module.css';
 
 export function ConsultationDialog({ request, onClose }) {
   const [status, setStatus] = useState(request.status);
@@ -27,18 +27,11 @@ export function ConsultationDialog({ request, onClose }) {
     ['Khóa quan tâm', request.course?.name],
     ['Lời nhắn', request.message],
     ['Gửi lúc', formatDateTime(request.createdAt)],
-  ].filter(([, value]) => value);
+  ];
 
   return (
     <Dialog title={request.parentName} onClose={onClose} busy={mutation.isPending}>
-      <dl className={styles.details}>
-        {details.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <DetailList items={details} />
       <SelectField label="Trạng thái" options={toOptions(CONSULTATION_STATUS)} value={status} error={errors.fields.status} onChange={(event) => setStatus(event.target.value)} />
       <TextareaField label="Ghi chú của trung tâm" value={note} maxLength={2000} error={errors.fields.note} onChange={(event) => setNote(event.target.value)} />
       <Alert tone="error">{errors.form}</Alert>

@@ -1,19 +1,16 @@
 import { Link, NavLink } from 'react-router-dom';
-import { useAuth } from '../features/auth/hooks/auth-provider.jsx';
+import { AccountBar } from '../features/account/components/account-bar.jsx';
 import { cx } from '../utils/class-names.js';
 import { AppMain, SkipLink } from './app-main.jsx';
-import { Avatar } from './avatar.jsx';
 import { Brand } from './brand.jsx';
-import { LogoutButton } from './logout-button.jsx';
 import styles from './topbar-layout.module.css';
 
 export function TopbarLayout({ nav, wide = false }) {
-  const { user } = useAuth();
   return (
     <>
       <SkipLink />
       <header className={styles.header}>
-        <div className={cx(styles.inner, wide && styles.wide)}>
+        <div className={styles.inner}>
           <Link to={nav[0].to} className={styles.home}>
             <Brand />
           </Link>
@@ -24,11 +21,7 @@ export function TopbarLayout({ nav, wide = false }) {
               </NavLink>
             ))}
           </nav>
-          <div className={styles.user}>
-            <Avatar user={user} />
-            <span className={styles.name}>{user.fullName}</span>
-            <LogoutButton />
-          </div>
+          <AccountBar />
         </div>
       </header>
       <AppMain wide={wide} />

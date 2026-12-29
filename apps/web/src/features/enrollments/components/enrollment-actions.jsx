@@ -1,14 +1,17 @@
 import { useState } from 'react';
+import { Eye, Trash2 } from 'lucide-react';
 import { Alert } from '../../../components/alert.jsx';
-import { Button } from '../../../components/button.jsx';
+import { Button, IconButton } from '../../../components/button.jsx';
+import { DeleteDialog } from '../../../components/delete-dialog.jsx';
 import { ConfirmDialog, Dialog } from '../../../components/dialog.jsx';
 import formStyles from '../../../components/form.module.css';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { ENROLLMENT_STATUS } from '../../../utils/labels.js';
-import { updateEnrollment } from '../api/enrollments-api.js';
+import { deleteEnrollment, updateEnrollment } from '../api/enrollments-api.js';
 import { TRANSITION_HINTS, TRANSITION_LABELS, TRANSITIONS } from '../transitions.js';
+import { EnrollmentViewDialog } from './enrollment-view-dialog.jsx';
 
-export function EnrollmentActions({ enrollment }) {
+export function EnrollmentActions({ enrollment, onDeleted }) {
   const [dialog, setDialog] = useState(null);
   const mutation = useApiMutation((status) => updateEnrollment(enrollment.id, status), {
     invalidate: ['enrollments', 'students', 'course', 'courses', 'dashboard', 'lesson-stats'],
@@ -38,6 +41,27 @@ export function EnrollmentActions({ enrollment }) {
         <Button variant="ghost" disabled={mutation.isPending} onClick={() => setDialog('others')} aria-label={`Thao tác khác: ${student}`}>
           Khác
         </Button>
+      )}
+      <span>
+        <IconButton icon={Eye} label={`Xem đăng ký: ${student}`} onClick={() => setDialog('view')} />{' '}
+        {!enrollment.grantedAt && <IconButton icon={Trash2} label={`Xóa đăng ký: ${student}`} disabled={mutation.isPending} onClick={() => setDialog('delete')} />}
+      </span>
+      {dialog === 'view' && <EnrollmentViewDialog enrollment={enrollment} onClose={close} />}
+      {dialog === 'delete' && (
+        <DeleteDialog
+          title="Xóa đăng ký?"
+          confirmLabel="Xóa đăng ký"
+          remove={() => deleteEnrollment(enrollment.id)}
+          invalidate={['enrollments']}
+          successMessage={`Đã xóa đăng ký của ${student}.`}
+          onDeleted={onDeleted}
+          onClose={close}
+        >
+          <p>
+            Đăng ký của <strong>{student}</strong> vào khóa <strong>{enrollment.course.name}</strong> sẽ bị xóa hẳn.
+          </p>
+          <p>Tài khoản học sinh và khóa học vẫn giữ nguyên.</p>
+        </DeleteDialog>
       )}
       {dialog === 'others' && (
         <Dialog title="Cập nhật đăng ký" onClose={close} busy={mutation.isPending}>

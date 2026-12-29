@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { StatusBadge } from '../../components/badge.jsx';
-import { ButtonLink } from '../../components/button.jsx';
+import { ButtonLink, IconButton } from '../../components/button.jsx';
 import { DataTable } from '../../components/data-table.jsx';
 import { FilterBar, FilterSelect, SearchField } from '../../components/filter-bar.jsx';
 import formStyles from '../../components/form.module.css';
@@ -10,6 +11,8 @@ import { Pagination } from '../../components/pagination.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
 import { listCourses } from '../../features/courses/api/courses-api.js';
 import { CourseThumbnail } from '../../features/courses/components/course-thumbnail.jsx';
+import { CourseViewDialog } from '../../features/courses/components/course-view-dialog.jsx';
+import { DeleteCourseDialog } from '../../features/courses/components/delete-course-dialog.jsx';
 import { useCategories } from '../../features/courses/hooks/use-course.js';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
@@ -20,6 +23,10 @@ export function CoursesPage() {
   const { params, setParam } = useListParams({ q: '', status: '', category: '', sort: '-createdAt' });
   const query = useListQuery(['courses', 'list'], params, listCourses);
   const categories = useCategories();
+  const [{ dialog, target }, setOpen] = useState({});
+  const navigate = useNavigate();
+  const close = () => setOpen({});
+  const stepBackIfEmpty = () => query.data?.data.length === 1 && params.page > 1 && setParam('page', params.page - 1);
   const hasFilter = Boolean(params.q || params.status || params.category);
 
   return (
@@ -71,13 +78,30 @@ export function CoursesPage() {
                 { key: 'isPublic', lowPriority: true, header: 'Công khai', render: ({ isPublic }) => (isPublic ? 'Có' : 'Không') },
                 { key: 'lessons', header: 'Bài đã mở', align: 'right', render: ({ openedLessonCount, lessonCount }) => `${openedLessonCount}/${lessonCount}` },
                 { key: 'students', header: 'Học sinh', align: 'right', render: ({ studentCount }) => studentCount },
-                { key: 'createdAt', lowPriority: true, header: 'Ngày tạo', nowrap: true, render: ({ createdAt }) => formatDate(createdAt) },
+                { key: 'createdAt', wideOnly: true, header: 'Ngày tạo', nowrap: true, render: ({ createdAt }) => formatDate(createdAt) },
+                {
+                  key: 'actions',
+                  sticky: true,
+                  header: 'Thao tác',
+                  hideHeader: true,
+                  align: 'right',
+                  nowrap: true,
+                  render: (course) => (
+                    <>
+                      <IconButton icon={Eye} label={`Xem: ${course.name}`} onClick={() => setOpen({ dialog: 'view', target: course })} />{' '}
+                      <IconButton icon={Pencil} label={`Sửa: ${course.name}`} onClick={() => navigate(`/admin/courses/${course.id}/edit`)} />{' '}
+                      <IconButton icon={Trash2} label={`Xóa: ${course.name}`} onClick={() => setOpen({ dialog: 'delete', target: course })} />
+                    </>
+                  ),
+                },
               ]}
             />
             <Pagination meta={meta} unit="khóa học" onChange={(page) => setParam('page', page)} />
           </>
         )}
       </QueryView>
+      {dialog === 'view' && <CourseViewDialog course={target} onClose={close} />}
+      {dialog === 'delete' && <DeleteCourseDialog course={target} onDeleted={stepBackIfEmpty} onClose={close} />}
     </>
   );
 }

@@ -63,7 +63,7 @@
   margin-bottom: var(--space-5);
   padding: var(--space-5);
   border-radius: var(--radius-hero);
-  background: radial-gradient(circle at 100% 0, var(--color-accent-navy), transparent 55%), linear-gradient(135deg, var(--color-brand), var(--color-brand-soft));
+  background: radial-gradient(circle at 100% 0, var(--color-brand-glow), transparent 55%), linear-gradient(135deg, var(--color-brand), var(--color-brand-soft));
 }
 
 .banner .title {
