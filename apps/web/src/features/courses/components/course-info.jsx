@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react';
+import { CourseCurriculum, hasCurriculum } from './course-curriculum.jsx';
 import styles from './course-info.module.css';
 
 export const COURSE_PARTS = [
@@ -8,24 +9,35 @@ export const COURSE_PARTS = [
   ['prerequisites', 'Yêu cầu đầu vào'],
   ['overview', 'Nội dung tổng quan'],
 ];
+const IN_CURRICULUM = ['objectives', 'audience'];
+
+// Có khung chương trình thì mục tiêu và đối tượng đã nằm trong đó.
+export const partsOf = (course) =>
+  COURSE_PARTS.filter(([key]) => course[key] && !(hasCurriculum(course) && IN_CURRICULUM.includes(key))).map(([key, label]) => [label, course[key]]);
 
 export function CourseInfo({ course }) {
-  const parts = COURSE_PARTS.filter(([key]) => course[key]);
-  if (parts.length === 0) return null;
+  const parts = partsOf(course);
+  const isStructured = hasCurriculum(course);
+  if (parts.length === 0 && !isStructured) return null;
   return (
     <details className={styles.info}>
       <summary className={styles.summary}>
         Giới thiệu khóa học
         <ChevronDown size={24} aria-hidden="true" />
       </summary>
-      <dl className={styles.parts}>
-        {parts.map(([key, label]) => (
-          <div key={key}>
-            <dt>{label}</dt>
-            <dd>{course[key]}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className={styles.parts}>
+        {parts.length > 0 && (
+          <dl>
+            {parts.map(([label, text]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {isStructured && <CourseCurriculum course={course} showModules={false} />}
+      </div>
     </details>
   );
 }

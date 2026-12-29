@@ -19,5 +19,10 @@ export function gradesOf({ gradeFrom, gradeTo }) {
   return gradeTo ? `Đến lớp ${gradeTo}` : null;
 }
 
-export const lengthOf = ({ overview, lessonCount }) =>
-  /^Thời lượng: (\d+ buổi)$/m.exec(overview ?? '')?.[1] ?? (lessonCount > 0 ? `${lessonCount} bài học` : null);
+export const durationOf = ({ sessionCount, sessionMinutes }) =>
+  sessionCount ? [`${sessionCount} buổi`, sessionMinutes && `${sessionMinutes} phút`].filter(Boolean).join(' x ') : null;
+
+export const sessionsOf = ({ fromSession, toSession }) => (fromSession === toSession ? `Buổi ${fromSession}` : `Buổi ${fromSession}-${toSession}`);
+
+export const lengthOf = ({ sessionCount, overview, lessonCount }) =>
+  (sessionCount ? `${sessionCount} buổi` : null) ?? /^Thời lượng: (\d+ buổi)$/m.exec(overview ?? '')?.[1] ?? (lessonCount > 0 ? `${lessonCount} bài học` : null);

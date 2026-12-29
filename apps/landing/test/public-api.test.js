@@ -1,7 +1,7 @@
 import { courseImageName } from '@mindtech/design-tokens/course-image-name.js';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createPublicApi } from '../lib/create-public-api.js';
-import { gradesOf, groupCourses, lengthOf, levelOf } from '../lib/group-courses.js';
+import { durationOf, gradesOf, groupCourses, lengthOf, levelOf, sessionsOf } from '../lib/group-courses.js';
 import { listHref, readListParams } from '../lib/list-params.js';
 
 const api = createPublicApi('http://api.test');
@@ -54,6 +54,9 @@ test('trình độ, khối lớp và thời lượng của khóa', () => {
   expect(lengthOf({ overview: 'Thời lượng: 28 buổi', lessonCount: 3 })).toBe('28 buổi');
   expect(lengthOf({ overview: null, lessonCount: 3 })).toBe('3 bài học');
   expect(lengthOf({ overview: '', lessonCount: 0 })).toBeNull();
+  expect(lengthOf({ sessionCount: 20, overview: 'Thời lượng: 32 buổi', lessonCount: 9 })).toBe('20 buổi');
+  expect([durationOf({ sessionCount: 20, sessionMinutes: 90 }), durationOf({ sessionCount: 20 }), durationOf({})]).toEqual(['20 buổi x 90 phút', '20 buổi', null]);
+  expect([sessionsOf({ fromSession: 5, toSession: 5 }), sessionsOf({ fromSession: 6, toSession: 9 })]).toEqual(['Buổi 5', 'Buổi 6-9']);
 });
 
 test('chọn ảnh minh họa theo tên rồi đến danh mục', () => {

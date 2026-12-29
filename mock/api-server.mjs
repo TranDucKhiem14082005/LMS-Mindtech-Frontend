@@ -34,7 +34,7 @@ function addProgram(name, description = '') {
 }
 const nextPosition = (programId) => Math.max(0, ...db.courses.filter((course) => course.programId === programId).map(({ position }) => position)) + 1;
 function addCourse(code, name, extra = {}) {
-  const course = { id: randomUUID(), code, name, programId: null, level: null, gradeFrom: null, gradeTo: null, previousId: null, description: `${name} là khóa học mẫu dùng để kiểm tra giao diện.`, objectives: '', audience: '', prerequisites: '', overview: '', status: 'active', isPublic: true, hasThumbnail: false, createdAt: daysAgo(30 - db.courses.length), updatedAt: daysAgo(5), ...extra };
+  const course = { id: randomUUID(), code, name, programId: null, level: null, gradeFrom: null, gradeTo: null, previousId: null, description: `${name} là khóa học mẫu dùng để kiểm tra giao diện.`, objectives: '', audience: '', prerequisites: '', overview: '', sessionCount: null, sessionMinutes: null, curriculum: null, status: 'active', isPublic: true, hasThumbnail: false, createdAt: daysAgo(30 - db.courses.length), updatedAt: daysAgo(5), ...extra };
   course.position = nextPosition(course.programId);
   db.courses.push(course);
   return course;
@@ -77,7 +77,15 @@ function seed() {
   addCourse('DF7', 'Digital Fluency 7', { programId: digital, level: 'intermediate', gradeFrom: 7, gradeTo: 7, status: 'draft', isPublic: false });
   const scratch = addCourse('SCRATCH-CB', 'Scratch Cơ bản', { programId: coding, level: 'basic', gradeFrom: 4 });
   addCourse('SCRATCH-AI', 'Scratch AI', { programId: coding, level: 'intermediate', gradeFrom: 4, previousId: scratch.id });
-  const beta = addCourse('RBS', 'Robotics Beta Set', { programId: robotics, level: 'basic', gradeFrom: 4, gradeTo: 5, objectives: 'Lắp ráp robot cơ bản.\nHiểu động cơ và cảm biến.', audience: 'Học sinh tiểu học', prerequisites: 'Không yêu cầu', overview: 'Mỗi bài gồm phần học, thực hành và ôn tập.' });
+  const beta = addCourse('RBS', 'Robotics Beta Set', { programId: robotics, level: 'basic', gradeFrom: 4, gradeTo: 5, objectives: 'Lắp ráp robot cơ bản.\nHiểu động cơ và cảm biến.', audience: 'Học sinh tiểu học', prerequisites: 'Không yêu cầu', overview: 'Mỗi bài gồm phần học, thực hành và ôn tập.', sessionCount: 17, sessionMinutes: 90, curriculum: {
+    outcomes: ['Lắp ráp và lập trình được các mô hình robot cơ bản bằng lệnh kéo thả.', 'Điều khiển được motor, double motor, màn hình hiển thị và âm thanh.'],
+    modules: [
+      { fromSession: 1, toSession: 1, title: 'Làm quen Beta Set', content: 'C6-RCU, bộ phận kit, bật/tắt, cổng kết nối.', output: 'Robot chào hỏi hiển thị tên trên màn hình.' },
+      { fromSession: 2, toSession: 17, title: 'Tracker & Tổng kết dự án', content: 'Đèn chạy, nhạc cụ, xe dò line.', output: 'Trình bày dự án cuối khóa.' },
+    ],
+    foundation: 'Lắp ráp robot, lập trình khối.',
+    nextSteps: 'Robotics Betaset nâng cao.',
+  } });
   const alpha = addCourse('RAA', 'Robotics Alpha A', { programId: robotics });
   addCourse('RSM', 'RoboSim', { programId: robotics, level: 'basic', gradeFrom: 6, status: 'inactive' });
   addCourse('INT', 'Intelli');
@@ -194,7 +202,7 @@ function notify(type, userIds, course, { lesson = null, actor = null, days = 0 }
 const toNotification = ({ userId, ...item }) => item;
 const dropWhere = (key, test) => { db[key] = db[key].filter((item) => !test(item)); };
 const toPerson = (id) => pick(db.users.find((user) => user.id === id), ['id', 'fullName', 'email', 'username']);
-const PUBLIC_KEYS = ['id', 'code', 'name', 'level', 'gradeFrom', 'gradeTo', 'description', 'objectives', 'audience', 'prerequisites', 'overview', 'hasThumbnail'];
+const PUBLIC_KEYS = ['id', 'code', 'name', 'level', 'gradeFrom', 'gradeTo', 'description', 'objectives', 'audience', 'prerequisites', 'overview', 'sessionCount', 'sessionMinutes', 'curriculum', 'hasThumbnail'];
 const programOf = (course) => db.programs.find(({ id }) => id === course.programId);
 const toPublicCourse = (course) => ({ ...pick(course, PUBLIC_KEYS), category: programOf(course)?.name ?? null, lessonCount: activeLessons(course.id).length });
 const courseRef = (courseId) => {

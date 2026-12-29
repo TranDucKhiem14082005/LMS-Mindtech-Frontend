@@ -8,7 +8,9 @@ import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { COURSE_LEVEL, COURSE_STATUS, toOptions } from '../../../utils/labels.js';
 import { usePrograms } from '../../programs/hooks/use-programs.js';
 import { groupCourses } from '../course-groups.js';
+import { CURRICULUM_FIELDS, curriculumProblems, toCurriculumBody, toCurriculumValues } from '../curriculum-form.js';
 import { useAllCourses } from '../hooks/use-course.js';
+import { CurriculumFields } from './curriculum-fields.jsx';
 import { FieldRow, FormPanel, SaveBar } from './form-panel.jsx';
 
 const TEXT_AREAS = [
@@ -20,7 +22,7 @@ const TEXT_AREAS = [
 ];
 const NULLABLE = ['programId', 'level', 'gradeFrom', 'gradeTo', 'previousId'];
 const GRADES = Array.from({ length: 12 }, (_, index) => [String(index + 1), `Lớp ${index + 1}`]);
-const FIELDS = ['code', 'name', 'status', 'isPublic', ...NULLABLE, ...TEXT_AREAS.map(([key]) => key)];
+const FIELDS = ['code', 'name', 'status', 'isPublic', ...NULLABLE, ...TEXT_AREAS.map(([key]) => key), ...CURRICULUM_FIELDS];
 
 const toValues = (course, programId = '') => ({
   code: course?.code ?? '',
@@ -33,6 +35,7 @@ const toValues = (course, programId = '') => ({
   status: course?.status ?? 'draft',
   isPublic: course?.isPublic ?? false,
   ...Object.fromEntries(TEXT_AREAS.map(([key]) => [key, course?.[key] ?? ''])),
+  ...toCurriculumValues(course),
 });
 
 function toBodyValue(key, value) {
@@ -70,7 +73,7 @@ function PreviousCourseField({ courseId, programs, ...rest }) {
 export function CourseForm({ course, defaultProgramId, mutation }) {
   const isNew = !course;
   const programs = usePrograms();
-  const { values, changes, isDirty, bind, bindCheckbox, reset } = useForm(toValues(course, defaultProgramId));
+  const { values, changes, isDirty, setValue, bind, bindCheckbox, reset } = useForm(toValues(course, defaultProgramId));
   const errors = useFormErrors(mutation.error, FIELDS);
 
   const submit = () => {
@@ -78,9 +81,11 @@ export function CourseForm({ course, defaultProgramId, mutation }) {
       name: !values.name.trim() && 'Nhập tên khóa học.',
       code: codeProblem(values.code.trim()),
       gradeTo: values.gradeFrom && values.gradeTo && Number(values.gradeTo) < Number(values.gradeFrom) && 'Lớp kết thúc phải bằng hoặc lớn hơn lớp bắt đầu.',
+      ...curriculumProblems(values),
     });
     if (!isValid) return;
-    const body = Object.fromEntries(Object.entries(isNew ? values : changes).map(([key, value]) => [key, toBodyValue(key, value)]));
+    const entries = Object.entries(isNew ? values : changes).filter(([key]) => !CURRICULUM_FIELDS.includes(key));
+    const body = { ...Object.fromEntries(entries.map(([key, value]) => [key, toBodyValue(key, value)])), ...toCurriculumBody(values, Object.keys(changes)) };
     mutation.mutate(body, { onSuccess: (saved) => !isNew && reset(toValues(saved)) });
   };
 
@@ -113,6 +118,7 @@ export function CourseForm({ course, defaultProgramId, mutation }) {
           <TextareaField key={key} label={label} rows={4} error={errors.fields[key]} {...bind(key)} />
         ))}
       </FormPanel>
+      <CurriculumFields values={values} setValue={setValue} bind={bind} errors={errors.fields} />
       <SaveBar isSticky={isNew || isDirty} note={!isNew && isDirty ? 'Có thay đổi chưa lưu' : ''}>
         <Button type="submit" variant="primary" loading={mutation.isPending} disabled={!isNew && !isDirty}>
           {isNew ? 'Tạo khóa học' : 'Lưu thay đổi'}

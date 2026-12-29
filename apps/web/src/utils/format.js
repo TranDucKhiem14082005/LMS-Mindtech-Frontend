@@ -14,6 +14,12 @@ export function formatGrades({ gradeFrom, gradeTo }) {
   if (gradeFrom) return `Từ lớp ${gradeFrom}`;
   return gradeTo ? `Đến lớp ${gradeTo}` : '';
 }
+export const formatLength = ({ sessionCount, sessionMinutes }) =>
+  [sessionCount && `${sessionCount} buổi`, sessionMinutes && `${sessionMinutes} phút${sessionCount ? '' : ' mỗi buổi'}`].filter(Boolean).join(' x ');
+export function formatSessions({ fromSession, toSession }) {
+  if (!fromSession) return '';
+  return !toSession || Number(fromSession) === Number(toSession) ? `Buổi ${fromSession}` : `Buổi ${fromSession}-${toSession}`;
+}
 export const formatPeriod = ({ startDate, endDate }) => {
   if (startDate && endDate) return `${formatDate(startDate)} - ${formatDate(endDate)}`;
   if (startDate) return `Từ ${formatDate(startDate)}`;
