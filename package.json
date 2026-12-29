@@ -1,0 +1,26 @@
+{
+  "name": "mindtech-lms-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @mindtech/web",
+    "dev:landing": "npm run dev -w @mindtech/landing",
+    "mock": "node mock/api-server.mjs",
+    "build": "npm run build -w @mindtech/web && npm run build -w @mindtech/landing",
+    "build:web": "npm run build -w @mindtech/web",
+    "build:landing": "npm run build -w @mindtech/landing",
+    "test": "npm run test -w @mindtech/web && npm run test -w @mindtech/landing",
+    "e2e": "node e2e/demo.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

@@ -1,0 +1,38 @@
+:root {
+  --color-bg: #ffffff;
+  --color-surface-warm: #f7eded;
+  --color-surface-cool: #eef0fb;
+  --color-text: #1d2342;
+  --color-heading: #000000;
+  --color-text-secondary: #5b6078;
+  --color-border-input: #767676;
+  --color-border: #e0e0e0;
+
+  --color-primary: #000000;
+  --color-on-primary: #ffffff;
+  --color-link: #313191;
+  --color-focus: #313191;
+
+  --color-accent-gold: #fab417;
+  --color-accent-navy: #313191;
+  --color-accent-purple: #5050a1;
+
+  --color-success: #1b7a3d;
+  --color-success-bg: #e8f5ec;
+  --color-error: #b3261e;
+  --color-error-bg: #fdecea;
+
+  --font-display: "Be Vietnam Pro", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  --space-1: 12px;
+  --space-2: 16px;
+  --space-3: 20px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 60px;
+
+  --radius-card: 10px;
+  --radius-full: 9999px;
+  --border-control: 2px;
+}

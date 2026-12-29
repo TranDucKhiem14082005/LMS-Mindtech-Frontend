@@ -1,0 +1,128 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { questionProblems } from '../src/features/questions/question-rules.js';
+import { TRANSITIONS } from '../src/features/enrollments/transitions.js';
+import { apiError, data, list, mockApi, renderApp, USERS } from './render-app.jsx';
+
+const me = { 'GET /me': data(USERS.admin) };
+const student = { id: 's1', fullName: 'Bé An', email: null, username: 'bean' };
+const enrollment = (status) => ({ id: 'e1', status, student, course: { id: 'c1', code: 'RBS', name: 'Robotics Beta Set' }, grantedAt: null, revokedAt: null, createdAt: '2026-12-01T03:00:00.000Z' });
+const lesson = { id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: false, isActive: true, completeOnView: false, content: 'Nội dung', practiceGuide: '', assets: [] };
+
+test('lỗi validate của API hiện dưới đúng ô nhập', async () => {
+  mockApi({ ...me, 'POST /users': apiError(400, 'VALIDATION_ERROR', 'Dữ liệu chưa hợp lệ.', [{ field: 'username', message: 'Tên tài khoản không hợp lệ.' }]) });
+  const { user } = renderApp('/admin/users/new');
+  await user.type(await screen.findByLabelText(/Họ và tên/), 'Bé An');
+  await user.type(screen.getByLabelText('Tên tài khoản'), 'bean');
+  await user.type(screen.getByLabelText(/Mật khẩu ban đầu/), 'matkhau123');
+  await user.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+  await waitFor(() => expect(screen.getByLabelText('Tên tài khoản')).toHaveAccessibleDescription(/Tên tài khoản không hợp lệ/));
+  expect(screen.getByLabelText('Tên tài khoản')).toHaveFocus();
+});
+
+test('tạo tài khoản: kiểm tra trước khi gửi và bỏ ô trống', async () => {
+  const calls = mockApi({ ...me, 'POST /users': data({ ...USERS.student, fullName: 'Bé An' }, 201), 'GET /users': list([]) });
+  const { user } = renderApp('/admin/users/new');
+  await user.click(await screen.findByRole('button', { name: 'Tạo tài khoản' }));
+  expect(screen.getByText('Nhập email hoặc tên tài khoản.')).toBeInTheDocument();
+  expect(calls.some(({ method }) => method === 'POST')).toBe(false);
+
+  await user.type(screen.getByLabelText(/Họ và tên/), 'Bé An');
+  await user.type(screen.getByLabelText('Tên tài khoản'), 'bean');
+  await user.type(screen.getByLabelText(/Mật khẩu ban đầu/), 'matkhau123');
+  await user.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+  await waitFor(() => expect(calls.find(({ method }) => method === 'POST')?.body).toEqual({ fullName: 'Bé An', username: 'bean', password: 'matkhau123', role: 'student' }));
+});
+
+test('bộ lọc nằm trên URL và được gửi tới API', async () => {
+  const calls = mockApi({ ...me, 'GET /users': list([]) });
+  const { user, router } = renderApp('/admin/users?role=teacher&page=3');
+  await screen.findByText('Không có tài khoản phù hợp');
+  expect(calls.at(-1).query).toMatchObject({ role: 'teacher', page: '3', sort: '-createdAt' });
+  await user.selectOptions(screen.getByLabelText('Trạng thái'), 'locked');
+  await waitFor(() => expect(calls.at(-1).query).toMatchObject({ role: 'teacher', status: 'locked', page: '1' }));
+  await user.type(screen.getByLabelText('Tìm kiếm'), 'hoa');
+  await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('q')).toBe('hoa'));
+});
+
+test('cấp quyền ngay, thu hồi phải xác nhận', async () => {
+  let status = 'pending';
+  const calls = mockApi({
+    ...me,
+    'GET /enrollments': () => list([enrollment(status)]),
+    'GET /courses': list([]),
+    'PATCH /enrollments/e1': ({ body }) => {
+      status = body.status;
+      return data(enrollment(status));
+    },
+  });
+  const patches = () => calls.filter(({ method }) => method === 'PATCH').map(({ body }) => body.status);
+  const { user } = renderApp('/admin/enrollments');
+  await user.click(await screen.findByRole('button', { name: 'Cấp quyền: Bé An' }));
+  await user.click(await screen.findByRole('button', { name: 'Thu hồi quyền: Bé An' }));
+  expect(patches()).toEqual(['granted']);
+  await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Thu hồi quyền' }));
+  await waitFor(() => expect(patches()).toEqual(['granted', 'revoked']));
+});
+
+test('chuyển trạng thái đăng ký đúng hợp đồng API', () => {
+  const sorted = Object.fromEntries(Object.entries(TRANSITIONS).map(([from, to]) => [from, [...to].sort()]));
+  expect(sorted).toEqual({
+    pending: ['cancelled', 'confirmed', 'granted', 'rejected'],
+    confirmed: ['cancelled', 'granted'],
+    granted: ['revoked'],
+    revoked: ['granted'],
+    rejected: ['pending'],
+    cancelled: ['pending'],
+  });
+});
+
+test('cảnh báo bài không hoàn thành được, tắt khi bật tùy chọn', async () => {
+  const calls = mockApi({ ...me, 'GET /lessons/l1': data(lesson), 'GET /lessons/l1/questions': data([]), 'PATCH /lessons/l1': data({ ...lesson, completeOnView: true }) });
+  const { user } = renderApp('/admin/lessons/l1');
+  expect(await screen.findByText('Học sinh chưa hoàn thành được bài này.')).toBeInTheDocument();
+  await user.click(screen.getByLabelText('Hoàn thành khi đã xem'));
+  expect(screen.queryByText('Học sinh chưa hoàn thành được bài này.')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Lưu bài học' }));
+  await waitFor(() => expect(calls.find(({ method }) => method === 'PATCH').body).toEqual({ completeOnView: true }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Lưu bài học' })).toBeDisabled());
+});
+
+test('đổi thứ tự bài bằng nút, gửi đủ mọi bài và giữ focus', async () => {
+  let lessons = ['a', 'b', 'c'].map((id, index) => ({ ...lesson, id, title: `Bài ${id}`, position: index + 1 }));
+  const calls = mockApi({
+    ...me,
+    'GET /courses/c1': data({ id: 'c1', code: 'RBS', name: 'Robotics', status: 'active', studentCount: 0, lessonCount: 3, openedLessonCount: 0 }),
+    'GET /courses/c1/lessons': () => data(lessons),
+    'PUT /courses/c1/lessons/order': ({ body }) => {
+      lessons = body.lessonIds.map((id, index) => ({ ...lessons.find((item) => item.id === id), position: index + 1 }));
+      return data(lessons);
+    },
+  });
+  const { user } = renderApp('/admin/courses/c1');
+  await user.click(await screen.findByRole('button', { name: 'Chuyển "Bài a" xuống' }));
+  await waitFor(() => expect(calls.find(({ method }) => method === 'PUT').body).toEqual({ lessonIds: ['b', 'a', 'c'] }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Chuyển "Bài a" xuống' })).toHaveFocus());
+  expect(screen.getByText('Đã chuyển "Bài a" tới vị trí 2')).toBeInTheDocument();
+});
+
+test('câu hỏi thiếu đáp án đúng thì không lưu được', async () => {
+  const calls = mockApi({ ...me, 'GET /lessons/l1': data(lesson), 'GET /lessons/l1/questions': data([]) });
+  const { user } = renderApp('/admin/lessons/l1');
+  await user.click(await screen.findByRole('button', { name: 'Thêm câu hỏi' }));
+  const dialog = screen.getByRole('dialog', { name: 'Thêm câu hỏi' });
+  await user.type(within(dialog).getByLabelText(/^Câu hỏi/), 'Robot có gì?');
+  await user.type(within(dialog).getByLabelText('Lựa chọn 1'), 'Động cơ');
+  await user.type(within(dialog).getByLabelText('Lựa chọn 2'), 'Cánh');
+  await user.click(within(dialog).getByRole('button', { name: 'Lưu câu hỏi' }));
+  expect(within(dialog).getByText('Chọn một đáp án đúng.')).toBeInTheDocument();
+  expect(calls.some(({ method }) => method === 'POST')).toBe(false);
+});
+
+test('quy tắc câu hỏi', () => {
+  const valid = { type: 'single_choice', prompt: 'Hỏi', points: '5', options: ['A', 'B'], correctIndex: 0 };
+  expect(Object.values(questionProblems(valid)).filter(Boolean)).toEqual([]);
+  expect(questionProblems({ ...valid, points: '0' }).points).toBeTruthy();
+  expect(questionProblems({ ...valid, points: '1.5' }).points).toBeTruthy();
+  expect(questionProblems({ ...valid, options: ['A', ' '] }).options).toBeTruthy();
+});

@@ -1,0 +1,27 @@
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.track {
+  flex: 1;
+  min-width: 72px;
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-accent-navy);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+}
+
+.fill {
+  height: 100%;
+  background: var(--color-accent-navy);
+}
+
+.text {
+  flex: none;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}

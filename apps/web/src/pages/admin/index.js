@@ -1,0 +1,11 @@
+export { DashboardPage } from './dashboard-page.jsx';
+export { UsersPage } from './users-page.jsx';
+export { UserCreatePage } from './user-create-page.jsx';
+export { UserDetailPage } from './user-detail-page.jsx';
+export { CoursesPage } from './courses-page.jsx';
+export { CourseCreatePage } from './course-create-page.jsx';
+export { CourseDetailPage } from './course-detail-page.jsx';
+export { CourseEditPage } from './course-edit-page.jsx';
+export { StudentProgressPage } from './student-progress-page.jsx';
+export { LessonEditorPage } from './lesson-editor-page.jsx';
+export { EnrollmentsPage } from './enrollments-page.jsx';

@@ -1,0 +1,42 @@
+import { render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter } from 'react-router-dom';
+import { vi } from 'vitest';
+import '../src/pages/admin/index.js';
+import '../src/pages/student/index.js';
+import '../src/pages/teacher/index.js';
+import { App } from '../src/app.jsx';
+import { routes } from '../src/routes/routes.jsx';
+
+export const USERS = {
+  admin: { id: 'u-admin', fullName: 'Quản Trị', email: 'admin@example.com', username: 'admin', role: 'admin', status: 'active', phone: null, hasAvatar: false },
+  teacher: { id: 'u-teacher', fullName: 'Cô Hoa', email: null, username: 'cohoa', role: 'teacher', status: 'active', phone: null, hasAvatar: false },
+  student: { id: 'u-student', fullName: 'Bé An', email: null, username: 'bean', role: 'student', status: 'active', phone: null, hasAvatar: false },
+};
+
+export const apiError = (status, code, message, details, headers) => ({ status, headers, body: { error: { code, message, details } } });
+export const list = (data) => ({ body: { data, meta: { page: 1, pageSize: 20, total: data.length } } });
+export const data = (value, status = 200) => ({ status, body: { data: value } });
+
+export function mockApi(handlers) {
+  const calls = [];
+  const fetchMock = vi.fn(async (url, options = {}) => {
+    const { pathname, searchParams } = new URL(url, 'http://localhost');
+    const method = options.method ?? 'GET';
+    const path = pathname.replace('/api/v1', '');
+    const body = options.body ? JSON.parse(options.body) : undefined;
+    calls.push({ method, path, query: Object.fromEntries(searchParams), body });
+    const handler = handlers[`${method} ${path}`];
+    if (!handler) throw new Error(`Chưa giả lập ${method} ${path}`);
+    const result = typeof handler === 'function' ? await handler({ body, query: searchParams }) : handler;
+    const { status = 200, headers } = result;
+    return new Response(status === 204 ? null : JSON.stringify(result.body), { status, headers });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return calls;
+}
+
+export function renderApp(path) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  return { user: userEvent.setup(), router, ...render(<App router={router} />) };
+}

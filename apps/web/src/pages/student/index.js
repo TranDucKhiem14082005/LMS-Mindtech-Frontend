@@ -1,0 +1,9 @@
+export { DashboardPage } from './dashboard-page.jsx';
+export { CoursesPage } from './courses-page.jsx';
+export { CoursePage } from './course-page.jsx';
+export { CourseProgressPage } from './course-progress-page.jsx';
+export { ProgressPage } from './progress-page.jsx';
+export { LessonPage } from './lesson-page.jsx';
+export { QuizPage } from './quiz-page.jsx';
+export { AttemptsPage } from './attempts-page.jsx';
+export { AttemptPage } from './attempt-page.jsx';

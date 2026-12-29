@@ -1,0 +1,79 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-4);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-control) solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-cool);
+}
+
+.card:nth-child(even) {
+  background: var(--color-surface-warm);
+}
+
+.card:hover {
+  border-color: var(--color-accent-navy);
+}
+
+.image {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-card);
+  background: var(--color-accent-navy);
+  color: var(--color-accent-gold);
+  object-fit: cover;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.category,
+.count {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.name {
+  font-size: 21px;
+}
+
+.name a {
+  color: var(--color-heading);
+  text-decoration: none;
+}
+
+.name a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  content: '';
+}
+
+.name a:focus-visible {
+  outline: none;
+}
+
+.name a:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}

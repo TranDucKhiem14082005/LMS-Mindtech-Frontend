@@ -1,0 +1,21 @@
+:root {
+  --page-title-size: 37px;
+  --section-title-size: 28px;
+  --content-width: 960px;
+}
+
+:root:has([data-area='admin']) {
+  --page-title-size: 28px;
+  --section-title-size: 22px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --page-title-size: 28px;
+    --section-title-size: 22px;
+  }
+}
+
+#root {
+  min-height: 100dvh;
+}

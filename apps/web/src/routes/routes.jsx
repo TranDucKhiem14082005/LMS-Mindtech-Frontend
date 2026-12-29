@@ -1,0 +1,95 @@
+import { lazy } from 'react';
+import { AdminLayout } from '../components/admin-layout.jsx';
+import { TopbarLayout } from '../components/topbar-layout.jsx';
+import { LoginPage } from '../pages/login-page.jsx';
+import { NotFoundPage } from '../pages/not-found-page.jsx';
+import { HomeRedirect, RequireRole } from './guards.jsx';
+import { RouteError } from './route-error.jsx';
+
+const page = (load, name) => {
+  const Page = lazy(() => load().then((module) => ({ default: module[name] })));
+  return <Page />;
+};
+
+const admin = () => import('../pages/admin/index.js');
+const teacher = () => import('../pages/teacher/index.js');
+const student = () => import('../pages/student/index.js');
+
+const TEACHER_NAV = [
+  { to: '/teacher', label: 'Tổng quan', end: true },
+  { to: '/teacher/courses', label: 'Khóa học' },
+];
+const STUDENT_NAV = [
+  { to: '/student', label: 'Trang chủ', end: true },
+  { to: '/student/courses', label: 'Khóa học' },
+  { to: '/student/progress', label: 'Kết quả của em' },
+];
+
+export const routes = [
+  {
+    errorElement: <RouteError />,
+    children: [
+      { path: '/', element: <HomeRedirect /> },
+      { path: '/login', element: <LoginPage /> },
+      {
+        path: '/admin',
+        element: (
+          <RequireRole role="admin">
+            <AdminLayout />
+          </RequireRole>
+        ),
+        children: [
+          { index: true, element: page(admin, 'DashboardPage') },
+          { path: 'users', element: page(admin, 'UsersPage') },
+          { path: 'users/new', element: page(admin, 'UserCreatePage') },
+          { path: 'users/:userId', element: page(admin, 'UserDetailPage') },
+          { path: 'courses', element: page(admin, 'CoursesPage') },
+          { path: 'courses/new', element: page(admin, 'CourseCreatePage') },
+          { path: 'courses/:courseId', element: page(admin, 'CourseDetailPage') },
+          { path: 'courses/:courseId/edit', element: page(admin, 'CourseEditPage') },
+          { path: 'courses/:courseId/students/:studentId', element: page(admin, 'StudentProgressPage') },
+          { path: 'lessons/:lessonId', element: page(admin, 'LessonEditorPage') },
+          { path: 'enrollments', element: page(admin, 'EnrollmentsPage') },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        path: '/teacher',
+        element: (
+          <RequireRole role="teacher">
+            <TopbarLayout nav={TEACHER_NAV} wide />
+          </RequireRole>
+        ),
+        children: [
+          { index: true, element: page(teacher, 'DashboardPage') },
+          { path: 'courses', element: page(teacher, 'CoursesPage') },
+          { path: 'courses/:courseId', element: page(teacher, 'CoursePage') },
+          { path: 'courses/:courseId/students/:studentId', element: page(teacher, 'StudentProgressPage') },
+          { path: 'lessons/:lessonId', element: page(teacher, 'LessonPage') },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        path: '/student',
+        element: (
+          <RequireRole role="student">
+            <TopbarLayout nav={STUDENT_NAV} />
+          </RequireRole>
+        ),
+        children: [
+          { index: true, element: page(student, 'DashboardPage') },
+          { path: 'courses', element: page(student, 'CoursesPage') },
+          { path: 'courses/:courseId', element: page(student, 'CoursePage') },
+          { path: 'courses/:courseId/progress', element: page(student, 'CourseProgressPage') },
+          { path: 'progress', element: page(student, 'ProgressPage') },
+          { path: 'lessons/:lessonId', element: page(student, 'LessonPage') },
+          { path: 'lessons/:lessonId/quiz', element: page(student, 'QuizPage') },
+          { path: 'lessons/:lessonId/attempts', element: page(student, 'AttemptsPage') },
+          { path: 'attempts/:attemptId', element: page(student, 'AttemptPage') },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      { path: '*', element: <NotFoundPage standalone /> },
+    ],
+  },
+];

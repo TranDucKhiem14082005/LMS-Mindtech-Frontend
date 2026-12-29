@@ -1,0 +1,20 @@
+.section + .section {
+  margin-top: var(--space-5);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.title {
+  font-size: var(--section-title-size);
+}
+
+.description {
+  color: var(--color-text-secondary);
+}

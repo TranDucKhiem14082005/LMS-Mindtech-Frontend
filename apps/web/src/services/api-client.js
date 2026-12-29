@@ -1,0 +1,108 @@
+const BASE = '/api/v1';
+const GENERIC_MESSAGE = 'Có lỗi xảy ra. Vui lòng thử lại.';
+const NETWORK_MESSAGE = 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.';
+
+export class ApiError extends Error {
+  constructor({ status = 0, code = 'UNKNOWN', message = GENERIC_MESSAGE, details = [], retryAfter = null }) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.details = details;
+    this.retryAfter = retryAfter;
+  }
+}
+
+const unauthenticatedListeners = new Set();
+
+export function onUnauthenticated(listener) {
+  unauthenticatedListeners.add(listener);
+  return () => unauthenticatedListeners.delete(listener);
+}
+
+export function toQuery(params = {}) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : '';
+}
+
+function parseJson(text) {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function toResult(status, text, retryAfter) {
+  const body = parseJson(text);
+  if (status >= 200 && status < 300) return body;
+
+  const payload = body?.error ?? {};
+  const error = new ApiError({
+    status,
+    code: payload.code ?? (status === 413 ? 'FILE_TOO_LARGE' : 'UNKNOWN'),
+    message: payload.message ?? (status === 413 ? 'Tệp quá lớn.' : GENERIC_MESSAGE),
+    details: Array.isArray(payload.details) ? payload.details : [],
+    retryAfter: retryAfter ? Number(retryAfter) || null : null,
+  });
+  if (status === 401 && error.code !== 'INVALID_CREDENTIALS') {
+    unauthenticatedListeners.forEach((listener) => listener());
+  }
+  throw error;
+}
+
+async function request(method, path, { body, signal } = {}) {
+  let response;
+  let text;
+  try {
+    response = await fetch(`${BASE}${path}`, {
+      method,
+      signal,
+      credentials: 'same-origin',
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    text = await response.text();
+  } catch (cause) {
+    if (cause?.name === 'AbortError') throw cause;
+    throw new ApiError({ code: 'NETWORK_ERROR', message: NETWORK_MESSAGE });
+  }
+  return toResult(response.status, text, response.headers.get('Retry-After'));
+}
+
+function upload(method, path, formData, { onProgress, signal } = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, `${BASE}${path}`);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100));
+    };
+    xhr.onload = () => {
+      try {
+        resolve(toResult(xhr.status, xhr.responseText, xhr.getResponseHeader('Retry-After')));
+      } catch (error) {
+        reject(error);
+      }
+    };
+    xhr.onerror = () => reject(new ApiError({ code: 'NETWORK_ERROR', message: NETWORK_MESSAGE }));
+    xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'));
+    signal?.addEventListener('abort', () => xhr.abort());
+    xhr.send(formData);
+  });
+}
+
+export const api = {
+  get: (path, options) => request('GET', path, options),
+  post: (path, body, options) => request('POST', path, { ...options, body }),
+  put: (path, body, options) => request('PUT', path, { ...options, body }),
+  patch: (path, body, options) => request('PATCH', path, { ...options, body }),
+  delete: (path, options) => request('DELETE', path, options),
+  upload,
+};
+
+export const unwrap = (body) => body.data;

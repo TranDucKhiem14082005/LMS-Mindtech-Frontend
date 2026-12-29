@@ -1,0 +1,50 @@
+import { FilterBar, FilterSelect, SearchField } from '../../components/filter-bar.jsx';
+import { PageHeader } from '../../components/page-header.jsx';
+import { Pagination } from '../../components/pagination.jsx';
+import { StatusBadge } from '../../components/badge.jsx';
+import { EmptyState, QueryView } from '../../components/states.jsx';
+import { listCourses } from '../../features/courses/api/courses-api.js';
+import { CourseCard, CourseGrid } from '../../features/courses/components/course-card.jsx';
+import { useListParams } from '../../hooks/use-list-params.js';
+import { useListQuery } from '../../hooks/use-list-query.js';
+import { COURSE_STATUS, toOptions } from '../../utils/labels.js';
+
+export function CoursesPage() {
+  const { params, setParam } = useListParams({ q: '', status: '', sort: 'name' });
+  const query = useListQuery(['courses', 'list'], params, listCourses);
+  const hasFilter = Boolean(params.q || params.status);
+  return (
+    <>
+      <PageHeader title="Khóa học" />
+      <FilterBar label="Lọc khóa học">
+        <SearchField label="Tìm khóa học" placeholder="Tên hoặc mã" value={params.q} onChange={(value) => setParam('q', value)} />
+        <FilterSelect label="Trạng thái" allLabel="Mọi trạng thái" options={toOptions(COURSE_STATUS)} value={params.status} onChange={(value) => setParam('status', value)} />
+      </FilterBar>
+      <QueryView
+        query={query}
+        isEmpty={({ data }) => data.length === 0}
+        empty={<EmptyState title={hasFilter ? 'Không có khóa học phù hợp' : 'Bạn chưa được phân công khóa học'}>{hasFilter ? 'Thử đổi từ khóa hoặc bộ lọc.' : 'Admin sẽ phân công khóa học cho bạn.'}</EmptyState>}
+      >
+        {({ data, meta }) => (
+          <>
+            <CourseGrid>
+              {data.map((course, index) => (
+                <CourseCard key={course.id} course={course} index={index} to={`/teacher/courses/${course.id}`}>
+                  <p>
+                    {course.studentCount} học sinh - đã mở {course.openedLessonCount}/{course.lessonCount} bài
+                  </p>
+                  {course.status !== 'active' && (
+                    <div>
+                      <StatusBadge map={COURSE_STATUS} value={course.status} />
+                    </div>
+                  )}
+                </CourseCard>
+              ))}
+            </CourseGrid>
+            <Pagination meta={meta} unit="khóa học" onChange={(page) => setParam('page', page)} />
+          </>
+        )}
+      </QueryView>
+    </>
+  );
+}

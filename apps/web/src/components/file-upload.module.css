@@ -1,0 +1,24 @@
+.upload {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  position: relative;
+}
+
+.input:focus-visible + .label {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.input:disabled + .label {
+  border-color: var(--color-border);
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}

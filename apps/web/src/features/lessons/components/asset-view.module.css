@@ -1,0 +1,53 @@
+.image {
+  max-height: 540px;
+  border-radius: var(--radius-card);
+}
+
+.video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-primary);
+}
+
+.caption {
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-control) solid var(--color-accent-navy);
+  border-radius: var(--radius-card);
+  text-decoration: none;
+}
+
+.file:hover {
+  background: var(--color-surface-cool);
+}
+
+.file svg {
+  flex: none;
+}
+
+.file > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}

@@ -1,0 +1,18 @@
+import { api, unwrap } from '../../../services/api-client.js';
+
+export const listLessons = (courseId, signal) => api.get(`/courses/${courseId}/lessons`, { signal }).then(unwrap);
+export const createLesson = (courseId, body) => api.post(`/courses/${courseId}/lessons`, body).then(unwrap);
+export const orderLessons = (courseId, lessonIds) => api.put(`/courses/${courseId}/lessons/order`, { lessonIds }).then(unwrap);
+export const getLesson = (id, signal) => api.get(`/lessons/${id}`, { signal }).then(unwrap);
+export const updateLesson = (id, body) => api.patch(`/lessons/${id}`, body).then(unwrap);
+export const openLesson = (id) => api.post(`/lessons/${id}/open`).then(unwrap);
+export const addVideoLink = (lessonId, { name, externalUrl }) =>
+  api.post(`/lessons/${lessonId}/assets`, { type: 'video_link', name, externalUrl }).then(unwrap);
+export const uploadAsset = (lessonId, file, options) => {
+  const form = new FormData();
+  form.append('name', file.name);
+  form.append('file', file);
+  return api.upload('POST', `/lessons/${lessonId}/assets`, form, options).then(unwrap);
+};
+export const deleteAsset = (id) => api.delete(`/assets/${id}`);
+export const assetUrl = (id) => `/api/v1/assets/${id}/content`;
