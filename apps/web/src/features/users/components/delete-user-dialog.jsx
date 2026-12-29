@@ -2,6 +2,22 @@ import { DeleteDialog } from '../../../components/delete-dialog.jsx';
 import { deleteUser } from '../api/users-api.js';
 
 export function DeleteUserDialog({ user, onDeleted, onClose }) {
+  if (user.status === 'pending') {
+    return (
+      <DeleteDialog
+        title="Từ chối tài khoản?"
+        name={user.fullName}
+        confirmLabel="Từ chối"
+        remove={() => deleteUser(user.id)}
+        invalidate={['users', 'dashboard']}
+        successMessage={`Đã từ chối và xóa tài khoản ${user.fullName}.`}
+        onDeleted={onDeleted}
+        onClose={onClose}
+      >
+        <p>Tài khoản đang chờ duyệt sẽ bị xóa hẳn, không khôi phục được. Muốn vào học thì phải đăng ký lại.</p>
+      </DeleteDialog>
+    );
+  }
   return (
     <DeleteDialog
       title="Xóa tài khoản?"

@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { AdminLayout } from '../components/admin-layout.jsx';
 import { TopbarLayout } from '../components/topbar-layout.jsx';
 import { LoginPage } from '../pages/login-page.jsx';
+import { RegisterPage } from '../pages/register-page.jsx';
 import { NotFoundPage } from '../pages/not-found-page.jsx';
 import { HomeRedirect, RequireRole } from './guards.jsx';
 import { RouteError } from './route-error.jsx';
@@ -38,6 +39,7 @@ export const routes = [
     children: [
       { path: '/', element: <HomeRedirect /> },
       { path: '/login', element: <LoginPage /> },
+      { path: '/register', element: <RegisterPage /> },
       {
         path: '/admin',
         element: (
@@ -90,6 +92,7 @@ export const routes = [
         children: [
           { index: true, element: page(student, 'DashboardPage') },
           { path: 'courses', element: page(student, 'CoursesPage') },
+          { path: 'courses/register', element: page(student, 'CourseRegisterPage') },
           { path: 'courses/:courseId', element: page(student, 'CoursePage') },
           { path: 'courses/:courseId/progress', element: page(student, 'CourseProgressPage') },
           { path: 'progress', element: page(student, 'ProgressPage') },

@@ -87,3 +87,14 @@
     padding: var(--space-4);
   }
 }
+
+.switch {
+  text-align: center;
+}
+
+.switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}

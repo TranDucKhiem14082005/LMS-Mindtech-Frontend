@@ -18,7 +18,8 @@
     "build:web": "npm run build -w @mindtech/web",
     "build:landing": "npm run build -w @mindtech/landing",
     "test": "npm run test -w @mindtech/web && npm run test -w @mindtech/landing",
-    "e2e": "node e2e/demo.mjs"
+    "e2e": "node e2e/demo.mjs",
+    "e2e:extensions": "node e2e/extensions.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1"

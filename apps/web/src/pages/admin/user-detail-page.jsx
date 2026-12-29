@@ -80,12 +80,12 @@ function UserDetail({ user }) {
         }
       >
         <Button onClick={() => setDialog('password')}>Đặt lại mật khẩu</Button>
-        <Button variant={user.status === 'active' ? 'danger' : 'secondary'} onClick={() => setDialog('status')}>
-          {user.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa'}
+        <Button variant={{ active: 'danger', pending: 'primary' }[user.status]} onClick={() => setDialog('status')}>
+          {{ active: 'Khóa tài khoản', locked: 'Mở khóa', pending: 'Duyệt tài khoản' }[user.status]}
         </Button>
         {me.id !== user.id && (
           <Button icon={Trash2} onClick={() => setDialog('delete')}>
-            Xóa tài khoản
+            {user.status === 'pending' ? 'Từ chối' : 'Xóa tài khoản'}
           </Button>
         )}
       </PageHeader>
