@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert } from '../../../components/alert.jsx';
 import { Button } from '../../../components/button.jsx';
 import { TextField } from '../../../components/fields.jsx';
@@ -9,13 +10,20 @@ import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { passwordProblem, userProblems } from '../../users/user-rules.js';
 import { register } from '../api/auth-api.js';
 import { messageOf } from '../error-message.js';
+import { useAuth } from '../hooks/auth-provider.jsx';
 
 const EMPTY = { fullName: '', username: '', email: '', phone: '', password: '' };
 
-export function RegisterForm({ onSent }) {
+export function RegisterForm() {
+  const { login } = useAuth();
+  const { state } = useLocation();
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const { values, bind } = useForm(EMPTY);
-  const mutation = useApiMutation(register, { toastError: false, successMessage: 'Đã gửi đăng ký tài khoản.', onSuccess: onSent });
+  // Tài khoản đã tạo xong: đăng nhập hộ bị lỗi thì sang trang đăng nhập, không báo đăng ký lỗi.
+  const enter = (_, { username, email, password }) =>
+    login({ identifier: username ?? email, password }).catch(() => navigate('/login', { state }));
+  const mutation = useApiMutation(register, { toastError: false, successMessage: 'Đăng ký tài khoản thành công.', onSuccess: enter });
   const errors = useFormErrors(mutation.error, Object.keys(EMPTY));
 
   const submit = () => {
@@ -45,7 +53,7 @@ export function RegisterForm({ onSent }) {
         {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
       </Button>
       <Button type="submit" variant="primary" size="large" block loading={mutation.isPending}>
-        Gửi đăng ký
+        Đăng ký
       </Button>
     </Form>
   );

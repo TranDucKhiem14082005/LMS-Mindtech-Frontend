@@ -15,7 +15,6 @@ export function LoginForm() {
   const { values, bind } = useForm({ identifier: '', password: '' });
   const mutation = useMutation({ mutationFn: login });
   const errors = useFormErrors(mutation.error, ['identifier', 'password']);
-  const isWaiting = errors.form && mutation.error?.code === 'ACCOUNT_PENDING';
 
   const submit = () => {
     const isValid = errors.check({
@@ -27,15 +26,7 @@ export function LoginForm() {
 
   return (
     <Form onSubmit={submit} errors={errors.fields}>
-      {isWaiting ? (
-        <div role="alert">
-          <Alert tone="warning">
-            <strong>Tài khoản đang chờ duyệt.</strong> Trung tâm duyệt xong thì đăng nhập được.
-          </Alert>
-        </div>
-      ) : (
-        <Alert tone="error">{messageOf(mutation.error, errors.form)}</Alert>
-      )}
+      <Alert tone="error">{messageOf(mutation.error, errors.form)}</Alert>
       <TextField label="Email hoặc tên tài khoản" autoComplete="username" autoCapitalize="none" spellCheck={false} error={errors.fields.identifier} {...bind('identifier')} />
       <TextField label="Mật khẩu" type={showPassword ? 'text' : 'password'} autoComplete="current-password" error={errors.fields.password} {...bind('password')} />
       <Button variant="ghost" aria-pressed={showPassword} onClick={() => setShowPassword((shown) => !shown)}>

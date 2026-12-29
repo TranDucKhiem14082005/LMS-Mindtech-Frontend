@@ -9,24 +9,42 @@ async function fillRegister(user) {
   await user.type(await screen.findByLabelText(/^Họ và tên học sinh/), 'Bé An');
   await user.type(screen.getByLabelText('Tên tài khoản'), 'bean');
   await user.type(screen.getByLabelText(/^Mật khẩu/), 'matkhau123');
-  await user.click(screen.getByRole('button', { name: 'Gửi đăng ký' }));
+  await user.click(screen.getByRole('button', { name: 'Đăng ký' }));
 }
 
-test('đăng ký tài khoản: từ trang đăng nhập, gửi xong báo chờ duyệt', async () => {
-  const calls = mockApi({ ...guest, 'POST /auth/register': data({ received: true }, 201) });
+test('đăng ký tài khoản: từ trang đăng nhập, đăng ký xong vào thẳng trang học sinh', async () => {
+  const calls = mockApi({
+    ...guest,
+    'POST /auth/register': data({ received: true }, 201),
+    'POST /auth/login': data(USERS.student),
+    'GET /courses': list([]),
+    'GET /me/enrollments': data([]),
+  });
   const { user, router } = renderApp('/login');
   await user.click(await screen.findByRole('link', { name: 'Đăng ký tài khoản' }));
   expect(router.state.location.pathname).toBe('/register');
-  await user.click(await screen.findByRole('button', { name: 'Gửi đăng ký' }));
+  await user.click(await screen.findByRole('button', { name: 'Đăng ký' }));
   expect(screen.getByText('Nhập họ và tên.')).toBeInTheDocument();
   expect(calls.some(({ method }) => method === 'POST')).toBe(false);
 
   await fillRegister(user);
-  expect(await screen.findByRole('heading', { name: 'Đã gửi đăng ký' })).toBeInTheDocument();
-  expect(screen.getByText(/đang chờ trung tâm duyệt/)).toBeInTheDocument();
-  expect(calls.find(({ method }) => method === 'POST').body).toEqual({ fullName: 'Bé An', username: 'bean', password: 'matkhau123' });
-  await user.click(screen.getByRole('link', { name: 'Về trang đăng nhập' }));
+  expect(await screen.findByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument();
+  expect(router.state.location.pathname).toMatch(/^\/student/);
+  expect(screen.getByText('Đăng ký tài khoản thành công.')).toBeInTheDocument();
+  expect(calls.filter(({ method }) => method === 'POST').map(({ body }) => body)).toEqual([
+    { fullName: 'Bé An', username: 'bean', password: 'matkhau123' },
+    { identifier: 'bean', password: 'matkhau123' },
+  ]);
+});
+
+test('đăng ký xong nhưng tự đăng nhập lỗi: sang trang đăng nhập, không báo đăng ký lỗi', async () => {
+  mockApi({ ...guest, 'POST /auth/register': data({ received: true }, 201), 'POST /auth/login': apiError(500, 'INTERNAL', 'Lỗi hệ thống.') });
+  const { user, router } = renderApp('/register');
+  await fillRegister(user);
   expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe('/login');
+  expect(screen.getByText('Đăng ký tài khoản thành công.')).toBeInTheDocument();
+  expect(screen.queryByText('Lỗi hệ thống.')).not.toBeInTheDocument();
 });
 
 test('đăng ký trùng tên hoặc gửi quá nhiều thì báo rõ', async () => {
@@ -36,17 +54,8 @@ test('đăng ký trùng tên hoặc gửi quá nhiều thì báo rõ', async () 
   await fillRegister(user);
   await waitFor(() => expect(screen.getByLabelText('Tên tài khoản')).toHaveAccessibleDescription(/đã được dùng/));
   result = apiError(429, 'RATE_LIMITED', 'Gửi quá nhiều lần.', undefined, { 'Retry-After': '600' });
-  await user.click(screen.getByRole('button', { name: 'Gửi đăng ký' }));
+  await user.click(screen.getByRole('button', { name: 'Đăng ký' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('khoảng 10 phút');
-});
-
-test('đăng nhập khi tài khoản chờ duyệt', async () => {
-  mockApi({ ...guest, 'POST /auth/login': apiError(403, 'ACCOUNT_PENDING', 'Tài khoản chưa được duyệt.') });
-  const { user } = renderApp('/login');
-  await user.type(await screen.findByLabelText('Email hoặc tên tài khoản'), 'bean');
-  await user.type(screen.getByLabelText('Mật khẩu'), 'matkhau123');
-  await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Tài khoản đang chờ duyệt.');
 });
 
 const publicCourse = (id, name) => ({ id, code: id, name, category: null, description: 'Lắp robot', hasThumbnail: true, lessonCount: 8 });

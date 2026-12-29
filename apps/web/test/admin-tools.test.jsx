@@ -1,11 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { apiError, data, list, mockApi, renderApp, USERS } from './render-app.jsx';
 
 const AT = '2026-12-01T03:00:00.000Z';
 const me = { 'GET /auth/session': data(USERS.admin) };
 const course = { id: 'c1', code: 'RBS', name: 'Robotics', status: 'active', studentCount: 1, lessonCount: 1, openedLessonCount: 1 };
-const pending = { ...USERS.student, status: 'pending', createdAt: AT, updatedAt: AT };
 const sent = (calls, method) => calls.filter((call) => call.method === method);
 
 test('nhật ký: hiện tên đã lưu, lọc theo thao tác và khóa học, có trong menu', async () => {
@@ -90,40 +89,4 @@ test('giáo viên không có nút xuất CSV', async () => {
   renderApp('/teacher/courses/c1?tab=students');
   await screen.findByText('Khóa học chưa có học sinh');
   expect(screen.queryByRole('button', { name: 'Xuất CSV' })).not.toBeInTheDocument();
-});
-
-test('tài khoản chờ duyệt: lọc, duyệt và từ chối đều phải xác nhận', async () => {
-  let users = [pending, { ...pending, id: 'u2', fullName: 'Bé Bình', username: 'bebinh' }];
-  const calls = mockApi({
-    ...me,
-    'GET /users': () => list(users),
-    'PATCH /users/u-student': () => {
-      users = [{ ...pending, status: 'active' }, users[1]];
-      return data(users[0]);
-    },
-    'DELETE /users/u2': () => {
-      users = [users[0]];
-      return { status: 204 };
-    },
-  });
-  const { user } = renderApp('/admin/users');
-  await user.selectOptions(await screen.findByLabelText('Trạng thái'), 'Chờ duyệt');
-  await waitFor(() => expect(calls.at(-1).query.status).toBe('pending'));
-  await user.click(await screen.findByRole('button', { name: 'Duyệt: Bé An' }));
-  expect(sent(calls, 'PATCH')).toHaveLength(0);
-  await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Duyệt tài khoản' }));
-  expect(await screen.findByText('Đã duyệt tài khoản Bé An.')).toBeInTheDocument();
-  expect(sent(calls, 'PATCH')[0].body).toEqual({ status: 'active' });
-
-  await user.click(screen.getByRole('button', { name: 'Từ chối: Bé Bình' }));
-  await user.click(within(screen.getByRole('alertdialog', { name: 'Từ chối tài khoản?' })).getByRole('button', { name: 'Từ chối' }));
-  expect(await screen.findByText('Đã từ chối và xóa tài khoản Bé Bình.')).toBeInTheDocument();
-});
-
-test('trang tài khoản chờ duyệt có nút Duyệt và Từ chối', async () => {
-  mockApi({ ...me, 'GET /users/u-student': data(pending), 'GET /enrollments': list([]) });
-  renderApp('/admin/users/u-student');
-  expect(await screen.findByRole('button', { name: 'Duyệt tài khoản' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Từ chối' })).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Khóa tài khoản' })).not.toBeInTheDocument();
 });

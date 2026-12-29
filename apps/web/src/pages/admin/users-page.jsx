@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, Lock, LockOpen, Pencil, Trash2, UserPlus, UserX } from 'lucide-react';
+import { Eye, Lock, LockOpen, Pencil, Trash2, UserPlus } from 'lucide-react';
 import { Avatar } from '../../components/avatar.jsx';
 import { StatusBadge } from '../../components/badge.jsx';
-import { Button, ButtonLink, IconButton } from '../../components/button.jsx';
+import { ButtonLink, IconButton } from '../../components/button.jsx';
 import { DataTable } from '../../components/data-table.jsx';
 import { FilterBar, FilterSelect, SearchField } from '../../components/filter-bar.jsx';
 import formStyles from '../../components/form.module.css';
@@ -83,30 +83,19 @@ export function UsersPage() {
                   render: (user) => (
                     <>
                       <IconButton icon={Eye} label={`Xem: ${user.fullName}`} onClick={() => setOpen({ dialog: 'view', target: user })} />{' '}
-                      {user.status === 'pending' ? (
-                        <>
-                          <Button onClick={() => setOpen({ dialog: 'status', target: user })} aria-label={`Duyệt: ${user.fullName}`}>
-                            Duyệt
-                          </Button>{' '}
-                          <IconButton icon={UserX} label={`Từ chối: ${user.fullName}`} onClick={() => setOpen({ dialog: 'delete', target: user })} />
-                        </>
-                      ) : (
-                        <>
-                          <IconButton icon={Pencil} label={`Sửa: ${user.fullName}`} onClick={() => navigate(`/admin/users/${user.id}`)} />{' '}
-                          <IconButton
-                            icon={user.status === 'active' ? Lock : LockOpen}
-                            label={`${user.status === 'active' ? 'Khóa' : 'Mở khóa'} tài khoản ${user.fullName}`}
-                            onClick={() => setOpen({ dialog: 'status', target: user })}
-                          />{' '}
-                          <IconButton
-                            icon={Trash2}
-                            label={`Xóa: ${user.fullName}`}
-                            title={user.id === me.id ? 'Không thể xóa tài khoản đang đăng nhập' : `Xóa: ${user.fullName}`}
-                            disabled={user.id === me.id}
-                            onClick={() => setOpen({ dialog: 'delete', target: user })}
-                          />
-                        </>
-                      )}
+                      <IconButton icon={Pencil} label={`Sửa: ${user.fullName}`} onClick={() => navigate(`/admin/users/${user.id}`)} />{' '}
+                      <IconButton
+                        icon={user.status === 'active' ? Lock : LockOpen}
+                        label={`${user.status === 'active' ? 'Khóa' : 'Mở khóa'} tài khoản ${user.fullName}`}
+                        onClick={() => setOpen({ dialog: 'status', target: user })}
+                      />{' '}
+                      <IconButton
+                        icon={Trash2}
+                        label={`Xóa: ${user.fullName}`}
+                        title={user.id === me.id ? 'Không thể xóa tài khoản đang đăng nhập' : `Xóa: ${user.fullName}`}
+                        disabled={user.id === me.id}
+                        onClick={() => setOpen({ dialog: 'delete', target: user })}
+                      />
                     </>
                   ),
                 },

@@ -1,6 +1,5 @@
 export const ROLE_LABELS = { admin: 'Quản trị viên', teacher: 'Giáo viên', student: 'Học sinh' };
 export const USER_STATUS = {
-  pending: { label: 'Chờ duyệt', tone: 'warm' },
   active: { label: 'Đang hoạt động', tone: 'success' },
   locked: { label: 'Đã khóa', tone: 'error' },
 };

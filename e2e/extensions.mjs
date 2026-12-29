@@ -98,16 +98,7 @@ await feature('M3.3 Tự đăng ký tài khoản', async () => {
   await student.getByLabel('Tên tài khoản').fill(`hsx.${RUN}`);
   await student.getByLabel(/^Mật khẩu/).first().fill(PASSWORD);
   await shot(student, 'register');
-  await button(student, /Gửi đăng ký|Đăng ký/).last().click();
-  await seen(student, /duyệt/);
-  await fillLogin(student, `hsx.${RUN}`);
-  await seen(student, /chờ.*duyệt/);
-  await admin.goto(at('admin', `/users?status=pending&q=${NAME}`));
-  await button(admin, `Duyệt: ${NAME}`).click();
-  await shot(admin, 'approve');
-  await button(admin, 'Duyệt tài khoản').last().click();
-  await admin.getByRole('dialog').or(admin.getByRole('alertdialog')).waitFor({ state: 'detached' });
-  await button(student, 'Đăng nhập').click();
+  await button(student, 'Đăng ký').click();
   await button(student, 'Đăng xuất').waitFor();
 });
 
