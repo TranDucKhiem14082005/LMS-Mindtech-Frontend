@@ -17,8 +17,8 @@ export function CoursesPage() {
         {({ data, meta }) => (
           <>
             <CourseGrid>
-              {data.map((course, index) => (
-                <CourseCard key={course.id} course={course} index={index} to={`/student/courses/${course.id}`}>
+              {data.map((course) => (
+                <CourseCard key={course.id} course={course} to={`/student/courses/${course.id}`}>
                   <LessonProgressBar progress={course.progress} label={`Tiến trình khóa ${course.name}`} />
                 </CourseCard>
               ))}

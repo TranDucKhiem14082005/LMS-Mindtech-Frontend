@@ -51,7 +51,7 @@ export function DashboardPage() {
   const query = useDashboard();
   return (
     <>
-      <PageHeader title={`Chào ${user.fullName}!`} documentTitle="Trang chủ" />
+      <PageHeader title={`Chào ${user.fullName}!`} documentTitle="Trang chủ" lead="Hôm nay mình cùng khám phá điều mới nhé." banner />
       <QueryView query={query}>
         {({ courses, recentAttempts }) => (
           <>

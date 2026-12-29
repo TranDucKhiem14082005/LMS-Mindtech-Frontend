@@ -4,7 +4,7 @@ import { questionProblems } from '../src/features/questions/question-rules.js';
 import { TRANSITIONS } from '../src/features/enrollments/transitions.js';
 import { apiError, data, list, mockApi, renderApp, USERS } from './render-app.jsx';
 
-const me = { 'GET /me': data(USERS.admin) };
+const me = { 'GET /auth/session': data(USERS.admin) };
 const student = { id: 's1', fullName: 'Bé An', email: null, username: 'bean' };
 const enrollment = (status) => ({ id: 'e1', status, student, course: { id: 'c1', code: 'RBS', name: 'Robotics Beta Set' }, grantedAt: null, revokedAt: null, createdAt: '2026-12-01T03:00:00.000Z' });
 const lesson = { id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: false, isActive: true, completeOnView: false, content: 'Nội dung', practiceGuide: '', assets: [] };
@@ -125,4 +125,17 @@ test('quy tắc câu hỏi', () => {
   expect(questionProblems({ ...valid, points: '0' }).points).toBeTruthy();
   expect(questionProblems({ ...valid, points: '1.5' }).points).toBeTruthy();
   expect(questionProblems({ ...valid, options: ['A', ' '] }).options).toBeTruthy();
+});
+
+test('xử lý đăng ký học thử: đổi trạng thái và ghi chú', async () => {
+  const request = { id: 'r1', parentName: 'Chị Lan', studentName: 'Bé An', phone: '0900 000 000', email: null, message: '', course: null, status: 'new', note: '', createdAt: '2026-12-01T03:00:00.000Z' };
+  const calls = mockApi({ ...me, 'GET /consultation-requests': list([request]), 'PATCH /consultation-requests/r1': data({ ...request, status: 'contacted' }) });
+  const { user } = renderApp('/admin/consultations');
+  await user.click(await screen.findByRole('button', { name: 'Xử lý: Chị Lan' }));
+  const dialog = within(screen.getByRole('dialog'));
+  await user.selectOptions(dialog.getByLabelText('Trạng thái'), 'contacted');
+  await user.type(dialog.getByLabelText('Ghi chú của trung tâm'), 'Hẹn thứ 7');
+  await user.click(dialog.getByRole('button', { name: 'Lưu' }));
+  await waitFor(() => expect(calls.find(({ method }) => method === 'PATCH')?.body).toEqual({ status: 'contacted', note: 'Hẹn thứ 7' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });

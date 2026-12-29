@@ -16,7 +16,7 @@ const attempt = {
   id: 't1', lessonId: 'l1', score: 2, maxScore: 3, correctCount: 1, totalCount: 2, submittedAt: '2026-12-01T03:00:00.000Z', lessonCompleted: true,
   answers: quiz.questions.map((question, index) => ({ ...question, selectedOptionId: question.options[index].id, correctOptionId: question.options[0].id, isCorrect: index === 0 })),
 };
-const base = { 'GET /me': data(USERS.student) };
+const base = { 'GET /auth/session': data(USERS.student) };
 
 test('lộ trình: bài chưa mở có chữ và không bấm được, hai trạng thái kia là link', async () => {
   mockApi({ ...base, 'GET /courses/c1': data(course), 'GET /courses/c1/lessons': data([lesson('l1', 1, 'completed'), lesson('l2', 2, 'open'), lesson('l3', 3, 'locked')]) });

@@ -28,8 +28,8 @@ export function CoursesPage() {
         {({ data, meta }) => (
           <>
             <CourseGrid>
-              {data.map((course, index) => (
-                <CourseCard key={course.id} course={course} index={index} to={`/teacher/courses/${course.id}`}>
+              {data.map((course) => (
+                <CourseCard key={course.id} course={course} to={`/teacher/courses/${course.id}`}>
                   <p>
                     {course.studentCount} học sinh - đã mở {course.openedLessonCount}/{course.lessonCount} bài
                   </p>

@@ -19,7 +19,7 @@ const forbidden = () => new HttpError(403, 'FORBIDDEN', 'Bạn không có quyề
 const invalid = (field, message) => new HttpError(400, 'VALIDATION_ERROR', 'Dữ liệu chưa hợp lệ.', [{ field, message }]);
 const conflict = (message) => new HttpError(409, 'CONFLICT', message);
 
-const db = { users: [], courses: [], lessons: [], assets: [], questions: [], teachers: [], enrollments: [], views: new Map(), completed: new Map(), attempts: [], sessions: new Map(), files: new Map() };
+const db = { users: [], courses: [], lessons: [], assets: [], questions: [], teachers: [], enrollments: [], consultations: [], views: new Map(), completed: new Map(), attempts: [], sessions: new Map(), files: new Map() };
 
 function addUser(role, fullName, username, email = null, days = 10) {
   const user = { id: randomUUID(), fullName, email, username, role, status: 'active', phone: null, hasAvatar: false, createdAt: daysAgo(days), updatedAt: daysAgo(days), password: PASSWORD };
@@ -234,6 +234,7 @@ route('POST', '/auth/logout', ({ sid, res }) => {
   db.sessions.delete(sid);
   res.setHeader('Set-Cookie', '__Host-sid=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
 });
+route('GET', '/auth/session', ({ user }) => ({ data: user ? toUser(user) : null }), true);
 route('GET', '/me', ({ user }) => ({ data: toUser(user) }));
 
 const killSessions = (userId) => db.sessions.forEach((value, key) => value === userId && db.sessions.delete(key));
@@ -389,6 +390,20 @@ route('PATCH', '/enrollments/:id', ({ user, id, body }) => {
   if (!TRANSITIONS[item.status].includes(body.status)) throw new HttpError(409, 'INVALID_TRANSITION', 'Không thể chuyển sang trạng thái này.');
   Object.assign(item, { status: body.status, updatedAt: now() }, body.status === 'granted' && { grantedAt: now(), revokedAt: null }, body.status === 'revoked' && { revokedAt: now() });
   return { data: toEnrollment(item) };
+});
+
+route('POST', '/public/consultation-requests', ({ body }) => {
+  const course = db.courses.find(({ id }) => id === body.courseId);
+  db.consultations.push({ id: randomUUID(), ...pick(body, ['parentName', 'studentName', 'phone']), email: body.email || null, message: body.message ?? '', course: course ? pick(course, ['id', 'code', 'name']) : null, status: 'new', note: '', createdAt: now(), updatedAt: now() });
+  return { status: 201, data: { received: true } };
+}, true);
+route('GET', '/consultation-requests', ({ user, query }) => {
+  need(user, 'admin');
+  return paginate(db.consultations.filter((item) => matches(query, item.parentName, item.studentName, item.phone, item.email) && same(query, 'status', item.status)), query);
+});
+route('PATCH', '/consultation-requests/:id', ({ user, id, body }) => {
+  need(user, 'admin');
+  return { data: Object.assign(find(db.consultations, id), pick(body, ['status', 'note']), { updatedAt: now() }) };
 });
 
 route('GET', '/lessons/:id/questions', ({ user, id }) => (need(user, 'admin'), { data: db.questions.filter(({ lessonId }) => lessonId === id).sort((a, b) => a.position - b.position) }));

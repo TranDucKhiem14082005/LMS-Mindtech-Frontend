@@ -50,6 +50,7 @@ export const routes = [
           { path: 'courses/:courseId/students/:studentId', element: page(admin, 'StudentProgressPage') },
           { path: 'lessons/:lessonId', element: page(admin, 'LessonEditorPage') },
           { path: 'enrollments', element: page(admin, 'EnrollmentsPage') },
+          { path: 'consultations', element: page(admin, 'ConsultationsPage') },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

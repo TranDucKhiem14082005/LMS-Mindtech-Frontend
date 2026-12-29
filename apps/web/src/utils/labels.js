@@ -16,6 +16,11 @@ export const ENROLLMENT_STATUS = {
   cancelled: { label: 'Đã hủy', tone: 'neutral' },
   revoked: { label: 'Đã thu hồi', tone: 'error' },
 };
+export const CONSULTATION_STATUS = {
+  new: { label: 'Mới', tone: 'warm' },
+  contacted: { label: 'Đã liên hệ', tone: 'cool' },
+  closed: { label: 'Đã xong', tone: 'neutral' },
+};
 export const PROGRESS_LABELS = {
   not_started: 'Chưa bắt đầu',
   in_progress: 'Đang học',

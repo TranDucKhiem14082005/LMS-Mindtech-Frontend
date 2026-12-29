@@ -14,7 +14,7 @@ async function fillLogin(user) {
 }
 
 test('đăng nhập xong về trang chính của vai trò', async () => {
-  const calls = mockApi({ 'GET /me': unauthenticated, 'POST /auth/login': data(USERS.student), 'GET /dashboard': studentDashboard });
+  const calls = mockApi({ 'GET /auth/session': data(null), 'POST /auth/login': data(USERS.student), 'GET /dashboard': studentDashboard });
   const { user, router } = renderApp('/');
   await fillLogin(user);
   expect(await screen.findByRole('heading', { name: 'Chào Bé An!' })).toBeInTheDocument();
@@ -23,7 +23,7 @@ test('đăng nhập xong về trang chính của vai trò', async () => {
 });
 
 test('giữ đường dẫn định vào, trừ khi thuộc vai trò khác', async () => {
-  mockApi({ 'GET /me': unauthenticated, 'POST /auth/login': data(USERS.student), 'GET /courses': list([]) });
+  mockApi({ 'GET /auth/session': data(null), 'POST /auth/login': data(USERS.student), 'GET /courses': list([]) });
   const { user, router } = renderApp('/student/courses');
   await fillLogin(user);
   await screen.findByText('Em chưa có khóa học nào');
@@ -33,7 +33,7 @@ test('giữ đường dẫn định vào, trừ khi thuộc vai trò khác', asy
 });
 
 test('sai mật khẩu hiện thông báo của API và ở lại trang đăng nhập', async () => {
-  mockApi({ 'GET /me': unauthenticated, 'POST /auth/login': apiError(401, 'INVALID_CREDENTIALS', 'Tài khoản hoặc mật khẩu không đúng.') });
+  mockApi({ 'GET /auth/session': data(null), 'POST /auth/login': apiError(401, 'INVALID_CREDENTIALS', 'Tài khoản hoặc mật khẩu không đúng.') });
   const { user, router } = renderApp('/login');
   await fillLogin(user);
   expect(await screen.findByRole('alert')).toHaveTextContent('Tài khoản hoặc mật khẩu không đúng.');
@@ -41,10 +41,16 @@ test('sai mật khẩu hiện thông báo của API và ở lại trang đăng n
 });
 
 test('thử sai quá nhiều hiện thời gian chờ', async () => {
-  mockApi({ 'GET /me': unauthenticated, 'POST /auth/login': apiError(429, 'RATE_LIMITED', 'Đăng nhập sai quá nhiều lần.', undefined, { 'Retry-After': '600' }) });
+  mockApi({ 'GET /auth/session': data(null), 'POST /auth/login': apiError(429, 'RATE_LIMITED', 'Đăng nhập sai quá nhiều lần.', undefined, { 'Retry-After': '600' }) });
   const { user } = renderApp('/login');
   await fillLogin(user);
   expect(await screen.findByRole('alert')).toHaveTextContent('khoảng 10 phút');
+});
+
+test('link về trang giới thiệu trỏ đúng ứng dụng landing khi dev', async () => {
+  mockApi({ 'GET /auth/session': data(null) });
+  renderApp('/login');
+  expect(await screen.findByRole('link', { name: 'Về trang giới thiệu' })).toHaveAttribute('href', 'http://localhost:3000/');
 });
 
 describe('chặn theo vai trò', () => {
@@ -54,15 +60,15 @@ describe('chặn theo vai trò', () => {
     ['teacher', '/admin/enrollments'],
     ['admin', '/student'],
   ])('%s không vào được %s', async (role, path) => {
-    const calls = mockApi({ 'GET /me': data(USERS[role]) });
+    const calls = mockApi({ 'GET /auth/session': data(USERS[role]) });
     renderApp(path);
     expect(await screen.findByText('Bạn không có quyền vào trang này')).toBeInTheDocument();
-    expect(calls.map((call) => call.path)).toEqual(['/me']);
+    expect(calls.map((call) => call.path)).toEqual(['/auth/session']);
   });
 });
 
 test('401 giữa chừng xóa phiên và về trang đăng nhập', async () => {
-  mockApi({ 'GET /me': data(USERS.student), 'GET /dashboard': unauthenticated });
+  mockApi({ 'GET /auth/session': data(USERS.student), 'GET /dashboard': unauthenticated });
   const { router } = renderApp('/student');
   expect(await screen.findByText(/Phiên đăng nhập đã hết hạn. Vui lòng/)).toBeInTheDocument();
   expect(router.state.location.pathname).toBe('/login');
@@ -70,7 +76,7 @@ test('401 giữa chừng xóa phiên và về trang đăng nhập', async () => 
 });
 
 test('đăng xuất không giữ lại đường dẫn cũ', async () => {
-  mockApi({ 'GET /me': data(USERS.student), 'GET /dashboard': studentDashboard, 'POST /auth/logout': { status: 204 } });
+  mockApi({ 'GET /auth/session': data(USERS.student), 'GET /dashboard': studentDashboard, 'POST /auth/logout': { status: 204 } });
   const { user, router } = renderApp('/student');
   await user.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
   await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
@@ -79,7 +85,7 @@ test('đăng xuất không giữ lại đường dẫn cũ', async () => {
 });
 
 test('mất kết nối khi mở app thì cho thử lại, không coi là chưa đăng nhập', async () => {
-  mockApi({ 'GET /me': apiError(503, 'UNAVAILABLE', 'Hệ thống đang bận.') });
+  mockApi({ 'GET /auth/session': apiError(503, 'UNAVAILABLE', 'Hệ thống đang bận.') });
   renderApp('/student');
   expect(await screen.findByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
 });

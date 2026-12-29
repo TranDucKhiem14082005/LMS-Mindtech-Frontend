@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { "./*.css": "./*.css" },
+  "exports": {
+    "./*.css": "./*.css",
+    "./images/*": "./images/*",
+    "./course-image-name.js": "./course-image-name.js"
+  },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.0.0",
     "@fontsource/inter": "^5.0.0"

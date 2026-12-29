@@ -3,6 +3,10 @@
   flex-direction: column;
   gap: var(--space-5);
   max-width: 960px;
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-card);
 }
 
 .empty {
@@ -41,4 +45,10 @@
   border-radius: var(--radius-full);
   background: var(--color-accent-gold);
   color: var(--color-primary);
+}
+
+@media (max-width: 640px) {
+  .body {
+    padding: var(--space-3) var(--space-2);
+  }
 }

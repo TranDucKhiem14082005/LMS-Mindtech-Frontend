@@ -5,6 +5,10 @@
 }
 
 .narrow {
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-card);
   max-width: 720px;
 }
 

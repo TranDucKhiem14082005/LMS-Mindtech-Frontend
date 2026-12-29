@@ -1,21 +1,30 @@
 :root {
   --color-bg: #ffffff;
-  --color-surface-warm: #f7eded;
-  --color-surface-cool: #eef0fb;
+  --color-page: #f6f9fc;
+  --color-surface-warm: #fff5da;
+  --color-surface-cool: #eef4fc;
   --color-text: #1d2342;
-  --color-heading: #000000;
-  --color-text-secondary: #5b6078;
-  --color-border-input: #767676;
-  --color-border: #e0e0e0;
+  --color-heading: #071b3a;
+  --color-text-secondary: #4b5d73;
+  --color-border-input: #7a879a;
+  --color-border: #dde5ef;
 
-  --color-primary: #000000;
+  --color-primary: #0b2a55;
   --color-on-primary: #ffffff;
-  --color-link: #313191;
-  --color-focus: #313191;
+  --color-primary-hover: #1746a2;
+  --color-link: #1746a2;
+  --color-focus: #1746a2;
 
-  --color-accent-gold: #fab417;
-  --color-accent-navy: #313191;
+  --color-accent-gold: #ffb72b;
+  --color-accent-navy: #1746a2;
   --color-accent-purple: #5050a1;
+
+  --color-brand: #071b3a;
+  --color-brand-soft: #0b2a55;
+  --color-on-brand: #ffffff;
+  --color-on-brand-muted: #c9d6ea;
+  --color-on-gold: #071b3a;
+  --color-gold-text: #7a4d00;
 
   --color-success: #1b7a3d;
   --color-success-bg: #e8f5ec;
@@ -32,7 +41,11 @@
   --space-5: 40px;
   --space-6: 60px;
 
-  --radius-card: 10px;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-hero: 28px;
   --radius-full: 9999px;
+  --shadow-card: 0 1px 2px rgb(7 27 58 / 6%), 0 8px 24px rgb(7 27 58 / 7%);
+  --shadow-raised: 0 4px 8px rgb(7 27 58 / 8%), 0 16px 40px rgb(7 27 58 / 14%);
   --border-control: 2px;
 }

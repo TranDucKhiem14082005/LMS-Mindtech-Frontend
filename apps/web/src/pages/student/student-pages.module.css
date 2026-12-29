@@ -10,11 +10,8 @@
   gap: var(--space-2);
   padding: var(--space-4);
   border-radius: var(--radius-card);
-  background: var(--color-surface-cool);
-}
-
-.course:nth-child(even) {
-  background: var(--color-surface-warm);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-card);
 }
 
 .courseHead {
@@ -54,16 +51,17 @@
   gap: var(--space-1);
   min-height: 56px;
   padding: 8px var(--space-2);
-  border: var(--border-control) solid var(--color-accent-navy);
-  border-radius: var(--radius-card);
-  background: var(--color-bg);
+  border: var(--border-control) solid var(--color-accent-gold);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-warm);
+  color: var(--color-heading);
   font-size: 18px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .nextLink:hover {
-  background: var(--color-surface-cool);
+  box-shadow: var(--shadow-card);
   text-decoration: underline;
 }
 
@@ -78,6 +76,8 @@
 }
 
 .results {
+  background: var(--color-bg);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   border: 1px solid var(--color-border);

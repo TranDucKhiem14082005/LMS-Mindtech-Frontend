@@ -6,7 +6,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-full);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -24,7 +24,7 @@
 
 .warm {
   background: var(--color-surface-warm);
-  color: var(--color-heading);
+  color: var(--color-gold-text);
 }
 
 .success {

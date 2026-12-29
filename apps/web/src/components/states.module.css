@@ -8,6 +8,10 @@
   text-align: center;
 }
 
+.circle svg {
+  flex: none;
+}
+
 .circle {
   display: grid;
   place-items: center;

@@ -27,6 +27,6 @@
 }
 
 .active {
-  border-bottom-color: var(--color-accent-navy);
+  border-bottom-color: var(--color-accent-gold);
   color: var(--color-accent-navy);
 }

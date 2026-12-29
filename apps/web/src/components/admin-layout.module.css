@@ -13,7 +13,12 @@
   height: 100dvh;
   padding: var(--space-3) var(--space-1);
   overflow-y: auto;
-  background: var(--color-surface-cool);
+  background: linear-gradient(180deg, var(--color-brand), var(--color-brand-soft));
+  color: var(--color-on-brand);
+}
+
+.sidebar :focus-visible {
+  outline-color: var(--color-accent-gold);
 }
 
 .home {
@@ -37,19 +42,20 @@
   gap: var(--space-1);
   min-height: 48px;
   padding: 0 var(--space-1);
-  border-radius: var(--radius-card);
-  color: var(--color-text);
+  border-radius: var(--radius-control);
+  color: var(--color-on-brand-muted);
   font-weight: 600;
   text-decoration: none;
 }
 
 .link:hover {
-  background: var(--color-bg);
+  background: rgb(255 255 255 / 10%);
+  color: var(--color-on-brand);
 }
 
 .link.active {
-  background: var(--color-accent-navy);
-  color: var(--color-on-primary);
+  background: var(--color-accent-gold);
+  color: var(--color-on-gold);
 }
 
 .user {
@@ -67,11 +73,12 @@
 
 .logout {
   grid-column: 1 / -1;
+  color: var(--color-on-brand);
   justify-content: flex-start;
 }
 
 .logout:hover {
-  background: var(--color-bg);
+  background: rgb(255 255 255 / 10%);
 }
 
 @media (max-width: 1199px) {
@@ -88,8 +95,9 @@
     padding: 0;
   }
 
-  .home span {
-    font-size: 18px;
+  .home img {
+    width: 92px;
+    height: auto;
   }
 
   .link {
@@ -138,12 +146,17 @@
     flex: 1 0 100%;
     flex-direction: row;
     order: 3;
+    gap: 0;
+    max-width: 100%;
   }
 
   .link {
-    flex: 1;
+    flex: 1 1 0;
     width: auto;
-    padding: 0 4px;
+    min-width: 0;
+    min-height: 72px;
+    line-height: 1.25;
+    padding: 0;
   }
 
   .user,

@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardList, LayoutDashboard, Users } from 'lucide-react';
+import { BookOpen, ClipboardList, LayoutDashboard, PhoneCall, Users } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../features/auth/hooks/auth-provider.jsx';
 import { cx } from '../utils/class-names.js';
@@ -13,6 +13,7 @@ const NAV = [
   { to: '/admin/users', label: 'Tài khoản', icon: Users },
   { to: '/admin/courses', label: 'Khóa học', icon: BookOpen },
   { to: '/admin/enrollments', label: 'Đăng ký', icon: ClipboardList },
+  { to: '/admin/consultations', label: 'Học thử', icon: PhoneCall },
 ];
 
 export function AdminLayout() {

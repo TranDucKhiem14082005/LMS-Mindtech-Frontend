@@ -14,7 +14,7 @@ export function DashboardPage() {
   const query = useDashboard();
   return (
     <>
-      <PageHeader title={`Xin chào, ${user.fullName}`} documentTitle="Tổng quan" />
+      <PageHeader title={`Xin chào, ${user.fullName}`} documentTitle="Tổng quan" lead="Theo dõi các khóa học phụ trách và mở bài cho học sinh." banner />
       <Section title="Khóa học phụ trách">
         <QueryView query={query} isEmpty={({ courses }) => courses.length === 0} empty={<EmptyState title="Bạn chưa được phân công khóa học">Admin sẽ phân công khóa học cho bạn.</EmptyState>}>
           {({ courses }) => (

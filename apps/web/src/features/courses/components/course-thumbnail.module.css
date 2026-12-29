@@ -1,15 +1,13 @@
 .thumbnail {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-card);
-  background: var(--color-accent-navy);
-  color: var(--color-accent-gold);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-cool);
   object-fit: cover;
 }
 
 .small {
   flex: none;
-  width: 72px;
+  width: 96px;
 }
