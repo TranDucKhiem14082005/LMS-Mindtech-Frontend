@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Clock, GraduationCap } from 'lucide-react';
-import { durationOf } from '../lib/group-courses.js';
+import { gradesOf, lengthOf, levelOf } from '../lib/group-courses.js';
 import { CourseImage } from './course-image.jsx';
 import styles from './course.module.css';
 
@@ -8,7 +8,8 @@ export function CourseGrid({ courses, headingLevel: Heading = 'h3' }) {
   return (
     <ul className={styles.grid}>
       {courses.map((course) => {
-        const length = durationOf(course) ?? (course.lessonCount > 0 ? `${course.lessonCount} bài học` : null);
+        const length = lengthOf(course);
+        const fit = [levelOf(course), gradesOf(course) ?? course.audience].filter(Boolean).join(' - ');
         return (
           <li key={course.id} className={styles.card}>
             <CourseImage course={course} />
@@ -22,10 +23,10 @@ export function CourseGrid({ courses, headingLevel: Heading = 'h3' }) {
               <Heading className={styles.name}>
                 <Link href={`/khoa-hoc/${course.id}`}>{course.name}</Link>
               </Heading>
-              {course.audience && (
+              {fit && (
                 <p className={styles.audience}>
                   <GraduationCap size={18} aria-hidden="true" />
-                  <span>{course.audience}</span>
+                  <span>{fit}</span>
                 </p>
               )}
               {course.description && <p className={styles.excerpt}>{course.description}</p>}

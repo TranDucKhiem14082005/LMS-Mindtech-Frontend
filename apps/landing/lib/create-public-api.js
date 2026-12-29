@@ -17,7 +17,7 @@ export function createPublicApi(baseUrl) {
 
   return {
     getCourses({ page = 1, pageSize = 12, q = '' } = {}) {
-      const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize), sort: 'name' });
+      const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
       if (q) query.set('q', q);
       return request(`/courses?${query}`);
     },

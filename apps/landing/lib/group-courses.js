@@ -1,16 +1,23 @@
-import { CATEGORIES } from './content.js';
-
 const OTHER = 'Khóa học khác';
-const ORDER = CATEGORIES.map(({ name }) => name);
-const rank = (name) => (name === OTHER ? Infinity : ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length);
+const LEVELS = { basic: 'Cơ bản', intermediate: 'Trung cấp', advanced: 'Nâng cao' };
 
+// API đã xếp theo chương trình rồi thứ tự học, ở đây chỉ gom nhóm và giữ nguyên thứ tự.
 export function groupCourses(courses) {
   const groups = new Map();
   for (const course of courses) {
     const name = course.category || OTHER;
     groups.set(name, [...(groups.get(name) ?? []), course]);
   }
-  return [...groups].map(([name, items]) => ({ name, items })).sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, 'vi'));
+  return [...groups].map(([name, items]) => ({ name, items }));
 }
 
-export const durationOf = (course) => /^Thời lượng: (\d+ buổi)$/m.exec(course.overview ?? '')?.[1] ?? null;
+export const levelOf = ({ level }) => LEVELS[level] ?? null;
+
+export function gradesOf({ gradeFrom, gradeTo }) {
+  if (gradeFrom && gradeTo) return gradeFrom === gradeTo ? `Lớp ${gradeFrom}` : `Lớp ${gradeFrom}-${gradeTo}`;
+  if (gradeFrom) return `Từ lớp ${gradeFrom}`;
+  return gradeTo ? `Đến lớp ${gradeTo}` : null;
+}
+
+export const lengthOf = ({ overview, lessonCount }) =>
+  /^Thời lượng: (\d+ buổi)$/m.exec(overview ?? '')?.[1] ?? (lessonCount > 0 ? `${lessonCount} bài học` : null);

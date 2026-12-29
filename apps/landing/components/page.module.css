@@ -456,10 +456,15 @@
 }
 
 .chips,
+.facts,
 .filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.facts {
+  margin: var(--space-2) 0;
 }
 
 .chip,

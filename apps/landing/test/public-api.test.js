@@ -1,7 +1,7 @@
 import { courseImageName } from '@mindtech/design-tokens/course-image-name.js';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createPublicApi } from '../lib/create-public-api.js';
-import { durationOf, groupCourses } from '../lib/group-courses.js';
+import { gradesOf, groupCourses, lengthOf, levelOf } from '../lib/group-courses.js';
 import { listHref, readListParams } from '../lib/list-params.js';
 
 const api = createPublicApi('http://api.test');
@@ -16,6 +16,7 @@ test('đọc danh sách khóa công khai, không dùng cache', async () => {
   const [url, options] = fetch.mock.calls[0];
   expect(new URL(url).pathname).toBe('/api/v1/public/courses');
   expect(new URL(url).searchParams.get('q')).toBe('robot & máy');
+  expect(new URL(url).searchParams.has('sort')).toBe(false);
   expect(options.cache).toBe('no-store');
 });
 
@@ -41,11 +42,18 @@ test('chuẩn hóa tham số danh sách', () => {
   expect(listHref({ page: 1, q: '' })).toBe('/khoa-hoc');
 });
 
-test('nhóm khóa theo danh mục, đúng thứ tự chương trình', () => {
-  const groups = groupCourses([{ id: 1, category: 'Nhóm lạ' }, { id: 2, category: 'Lập trình' }, { id: 3, category: '' }, { id: 4, category: 'Digital Fluency' }, { id: 5, category: 'Lập trình' }]);
-  expect(groups.map(({ name, items }) => [name, items.map(({ id }) => id)])).toEqual([['Digital Fluency', [4]], ['Lập trình', [2, 5]], ['Nhóm lạ', [1]], ['Khóa học khác', [3]]]);
-  expect(durationOf({ overview: 'Thời lượng: 28 buổi' })).toBe('28 buổi');
-  expect(durationOf({ overview: null })).toBeNull();
+test('nhóm khóa theo chương trình, giữ đúng thứ tự API trả về', () => {
+  const groups = groupCourses([{ id: 1, category: 'Robotics' }, { id: 2, category: 'Lập trình' }, { id: 3, category: 'Lập trình' }, { id: 4, category: null }]);
+  expect(groups.map(({ name, items }) => [name, items.map(({ id }) => id)])).toEqual([['Robotics', [1]], ['Lập trình', [2, 3]], ['Khóa học khác', [4]]]);
+});
+
+test('trình độ, khối lớp và thời lượng của khóa', () => {
+  expect(['basic', 'intermediate', 'advanced', null].map((level) => levelOf({ level }))).toEqual(['Cơ bản', 'Trung cấp', 'Nâng cao', null]);
+  const grades = (gradeFrom, gradeTo) => gradesOf({ gradeFrom, gradeTo });
+  expect([grades(4, 4), grades(4, 6), grades(5, null), grades(null, 9), grades(null, null)]).toEqual(['Lớp 4', 'Lớp 4-6', 'Từ lớp 5', 'Đến lớp 9', null]);
+  expect(lengthOf({ overview: 'Thời lượng: 28 buổi', lessonCount: 3 })).toBe('28 buổi');
+  expect(lengthOf({ overview: null, lessonCount: 3 })).toBe('3 bài học');
+  expect(lengthOf({ overview: '', lessonCount: 0 })).toBeNull();
 });
 
 test('chọn ảnh minh họa theo tên rồi đến danh mục', () => {

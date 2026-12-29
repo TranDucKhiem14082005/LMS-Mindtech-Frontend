@@ -6,7 +6,7 @@ import { ApiDownNotice } from '../../../components/notice.jsx';
 import styles from '../../../components/page.module.css';
 import { PageHero, TrialCta } from '../../../components/sections.jsx';
 import { APP_URL } from '../../../lib/config.js';
-import { durationOf } from '../../../lib/group-courses.js';
+import { gradesOf, lengthOf, levelOf } from '../../../lib/group-courses.js';
 import { getCourse } from '../../../lib/public-api.js';
 
 const PARTS = [
@@ -39,13 +39,13 @@ export default async function CoursePage({ params }) {
 
   const course = result.data;
   const parts = PARTS.filter(([key]) => course[key]);
-  const length = durationOf(course) ?? (course.lessonCount > 0 ? `${course.lessonCount} bài học` : null);
+  const facts = [levelOf(course), gradesOf(course), lengthOf(course)].filter(Boolean);
   return (
     <>
       <div className={styles.crumb}>
         <div className={styles.inner}><Link href="/khoa-hoc" className={styles.back}><ChevronLeft size={20} aria-hidden="true" />Tất cả khóa học</Link></div>
       </div>
-      <PageHero eyebrow={[course.category, length].filter(Boolean).join(' - ')} title={course.name} lead={course.description} image={<CourseImage course={course} />}>
+      <PageHero eyebrow={course.category} title={course.name} facts={facts} lead={course.description} image={<CourseImage course={course} />}>
         <Link href={`/lien-he?khoa=${course.id}#dang-ky-hoc-thu`} className={`${styles.button} ${styles.gold}`}>Đăng ký học thử</Link>
         <a href={APP_URL} className={`${styles.button} ${styles.onDark}`}>Đăng nhập để học</a>
       </PageHero>
