@@ -6,7 +6,8 @@
   "exports": {
     "./*.css": "./*.css",
     "./images/*": "./images/*",
-    "./course-image-name.js": "./course-image-name.js"
+    "./course-image-name.js": "./course-image-name.js",
+    "./site-content.js": "./site-content.js"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.0.0",

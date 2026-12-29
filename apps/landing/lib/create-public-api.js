@@ -21,6 +21,7 @@ export function createPublicApi(baseUrl) {
       if (q) query.set('q', q);
       return request(`/courses?${query}`);
     },
+    getSiteContent: () => request('/site-content'),
     getCourse: (id) => request(`/courses/${encodeURIComponent(id)}`),
   };
 }

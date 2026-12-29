@@ -40,6 +40,8 @@
 
 .logo img {
   width: auto;
+  max-width: 180px;
+  object-fit: contain;
   height: 52px;
 }
 
@@ -143,6 +145,8 @@
 
 .footerLogo img {
   width: auto;
+  max-width: 220px;
+  object-fit: contain;
   height: 48px;
 }
 

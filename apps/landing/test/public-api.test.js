@@ -1,5 +1,7 @@
 import { courseImageName } from '@mindtech/design-tokens/course-image-name.js';
+import { mergeSiteContent, SITE_DEFAULTS } from '@mindtech/design-tokens/site-content.js';
 import { afterEach, expect, test, vi } from 'vitest';
+import { phoneHref, splitBold, splitParagraphs } from '../lib/content.js';
 import { createPublicApi } from '../lib/create-public-api.js';
 import { durationOf, gradesOf, groupCourses, lengthOf, levelOf, sessionsOf } from '../lib/group-courses.js';
 import { listHref, readListParams } from '../lib/list-params.js';
@@ -62,4 +64,17 @@ test('trình độ, khối lớp và thời lượng của khóa', () => {
 test('chọn ảnh minh họa theo tên rồi đến danh mục', () => {
   const image = (name, category) => courseImageName({ name, category });
   expect([image('Thiết kế 3D Cơ bản', 'Thiết kế số & 3D'), image('Scratch AI', 'Lập trình'), image('AI for School', ''), image('Khóa mới', 'Robotics & IoT'), image('Khóa mới', null)]).toEqual(['3d', 'coding', 'ai', 'robotics', 'digital']);
+});
+
+test('nội dung Landing: phần Admin đã sửa thay phần gốc, phần khác và trường mới giữ nguyên', () => {
+  const merged = mergeSiteContent({ contact: { title: 'Mới' } });
+  expect(merged.contact).toEqual({ title: 'Mới', lead: SITE_DEFAULTS.contact.lead });
+  expect(merged.home).toEqual(SITE_DEFAULTS.home);
+  expect(mergeSiteContent(undefined)).toEqual(SITE_DEFAULTS);
+});
+
+test('số điện thoại, đoạn văn và chữ đậm', () => {
+  expect([phoneHref('0384 172 272'), phoneHref('+84 384.172.272')]).toEqual(['tel:+84384172272', 'tel:+84384172272']);
+  expect(splitParagraphs('Một\n\n\nHai\r\n\r\nBa\nbốn\n')).toEqual(['Một', 'Hai', 'Ba\nbốn']);
+  expect(splitBold('a **b** <c>')).toEqual([{ text: 'a ', isBold: false }, { text: 'b', isBold: true }, { text: ' <c>', isBold: false }]);
 });

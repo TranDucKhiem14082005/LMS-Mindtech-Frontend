@@ -31,7 +31,7 @@ function Actions({ className, onNavigate }) {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ logo }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef(null);
@@ -56,7 +56,7 @@ export function SiteHeader() {
       {isOpen && <div className={styles.backdrop} onClick={close} aria-hidden="true" />}
       <div className={styles.headerInner}>
         <Link href="/" className={styles.logo} onClick={close}>
-          <Picture name="logo" alt="MindTech - Trang chủ" eager />
+          <Picture name={logo} alt="MindTech - Trang chủ" eager />
         </Link>
         <button
           ref={toggleRef}

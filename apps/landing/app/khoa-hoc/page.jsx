@@ -7,7 +7,7 @@ import { Picture } from '../../components/picture.jsx';
 import { TRIAL_HREF } from '../../lib/content.js';
 import { groupCourses } from '../../lib/group-courses.js';
 import { listHref, readListParams } from '../../lib/list-params.js';
-import { getCourses } from '../../lib/public-api.js';
+import { getCourses, getSite } from '../../lib/public-api.js';
 
 export const metadata = {
   title: 'Khóa học',
@@ -38,13 +38,13 @@ function Pagination({ meta, q }) {
 
 export default async function CoursesPage({ searchParams }) {
   const params = readListParams(searchParams);
-  const result = await getCourses({ ...params, pageSize: 100 });
+  const [result, { courses, general }] = await Promise.all([getCourses({ ...params, pageSize: 100 }), getSite()]);
   const groups = result.status === 'ok' ? groupCourses(result.data) : [];
   const active = groups.find(({ name }) => name === params.group);
   const shown = active ? [active] : groups;
   return (
     <>
-      <PageHero title="Khóa học tại MindTech" lead="Các khóa học công nghệ được thiết kế theo độ tuổi, giúp học sinh xây dựng nền tảng kỹ năng số, phát triển tư duy lập trình, Robotics, AI và năng lực sáng tạo." image={<Picture name="coding" eager />}>
+      <PageHero title={courses.title} lead={courses.lead} image={<Picture name={courses.image} eager />}>
         <Link href={TRIAL_HREF} className={`${styles.button} ${styles.gold}`}>Đăng ký học thử</Link>
         <Link href="/lo-trinh" className={`${styles.button} ${styles.onDark}`}>Xem lộ trình học</Link>
       </PageHero>
@@ -82,7 +82,7 @@ export default async function CoursesPage({ searchParams }) {
           )}
         </div>
       </section>
-      <TrialCta />
+      <TrialCta content={general} />
     </>
   );
 }

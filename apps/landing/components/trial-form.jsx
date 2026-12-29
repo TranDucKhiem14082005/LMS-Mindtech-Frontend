@@ -10,7 +10,6 @@ const FIELDS = [
   { name: 'studentName', label: 'Họ tên học sinh', required: true, autoComplete: 'off', maxLength: 100 },
   { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', maxLength: 254 },
 ];
-const FAILED = 'Chưa gửi được đăng ký. Vui lòng thử lại hoặc gọi 0384 172 272.';
 
 export function validate(values) {
   const errors = {};
@@ -20,11 +19,12 @@ export function validate(values) {
   return errors;
 }
 
-export function TrialForm({ course }) {
+export function TrialForm({ course, phone }) {
   const [state, setState] = useState({ status: 'idle', errors: {}, message: '' });
   const formRef = useRef(null);
   const doneRef = useRef(null);
   const { status, errors, message } = state;
+  const failed = `Chưa gửi được đăng ký. Vui lòng thử lại hoặc gọi ${phone}.`;
 
   useEffect(() => {
     if (status === 'done') doneRef.current?.focus();
@@ -47,9 +47,9 @@ export function TrialForm({ course }) {
       if (response.ok) return setState({ status: 'done', errors: {}, message: '' });
       const { error } = await response.json();
       const fieldErrors = Object.fromEntries((error.details ?? []).filter(({ field }) => FIELDS.some(({ name }) => name === field)).map((item) => [item.field, item.message]));
-      setState({ status: 'idle', errors: fieldErrors, message: Object.keys(fieldErrors).length > 0 ? '' : response.status < 500 ? error.message : FAILED });
+      setState({ status: 'idle', errors: fieldErrors, message: Object.keys(fieldErrors).length > 0 ? '' : response.status < 500 ? error.message : failed });
     } catch {
-      setState({ status: 'idle', errors: {}, message: FAILED });
+      setState({ status: 'idle', errors: {}, message: failed });
     }
   }
 

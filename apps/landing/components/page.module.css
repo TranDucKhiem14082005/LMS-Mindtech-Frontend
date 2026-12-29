@@ -64,6 +64,17 @@
   max-width: 540px;
 }
 
+/* Ảnh gốc có sẵn khoảng trống bên trái cho chữ; ảnh khác thì nằm riêng nửa phải. */
+.heroPhoto .heroImage {
+  right: 0;
+  width: 44%;
+  object-fit: cover;
+}
+
+.heroPhoto .heroText {
+  max-width: min(540px, 50%);
+}
+
 .heroTitle {
   font-size: 54px;
   font-weight: 800;
@@ -447,8 +458,12 @@
   font-size: 24px;
 }
 
+.spaced {
+  margin-top: var(--space-4);
+}
+
 .note {
-  margin-block: var(--space-3) var(--space-4);
+  margin-top: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-control);
   background: var(--color-surface-warm);
@@ -660,7 +675,13 @@
     object-position: right;
   }
 
-  .heroText {
+  .heroPhoto .heroImage {
+    width: 100%;
+    object-position: center;
+  }
+
+  .heroText,
+  .heroPhoto .heroText {
     max-width: none;
   }
 

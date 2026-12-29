@@ -8,7 +8,7 @@ import styles from '../../../components/page.module.css';
 import { PageHero, TrialCta } from '../../../components/sections.jsx';
 import { APP_URL } from '../../../lib/config.js';
 import { gradesOf, lengthOf, levelOf } from '../../../lib/group-courses.js';
-import { getCourse } from '../../../lib/public-api.js';
+import { getCourse, getSite } from '../../../lib/public-api.js';
 
 const PARTS = [
   ['prerequisites', 'Yêu cầu đầu vào'],
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function CoursePage({ params }) {
-  const result = await getCourse(params.id);
+  const [result, { general }] = await Promise.all([getCourse(params.id), getSite()]);
   if (result.status === 'not-found') notFound();
   if (result.status === 'error') {
     return (
@@ -67,7 +67,7 @@ export default async function CoursePage({ params }) {
         </section>
       )}
       {course.curriculum && <CourseCurriculum curriculum={course.curriculum} />}
-      <TrialCta />
+      <TrialCta content={general} />
     </>
   );
 }

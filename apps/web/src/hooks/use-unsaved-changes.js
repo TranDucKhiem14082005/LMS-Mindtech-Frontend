@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useBlocker } from 'react-router-dom';
 
+const placeOf = ({ pathname, search }) => `${pathname}?${new URLSearchParams(search).get('tab') ?? ''}`;
+
 export function useUnsavedChanges(isDirty) {
   useEffect(() => {
     if (!isDirty) return undefined;
@@ -11,6 +13,6 @@ export function useUnsavedChanges(isDirty) {
 
   return useBlocker(
     ({ currentLocation, nextLocation }) =>
-      isDirty && currentLocation.pathname !== nextLocation.pathname && nextLocation.pathname !== '/login',
+      isDirty && placeOf(currentLocation) !== placeOf(nextLocation) && nextLocation.pathname !== '/login',
   );
 }

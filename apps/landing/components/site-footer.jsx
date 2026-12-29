@@ -1,19 +1,19 @@
 import Link from 'next/link';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { APP_URL } from '../lib/config.js';
-import { CONTACT, TRIAL_HREF } from '../lib/content.js';
+import { phoneHref, TRIAL_HREF } from '../lib/content.js';
 import { Picture } from './picture.jsx';
 import styles from './site.module.css';
 
-export function SiteFooter() {
+export function SiteFooter({ content }) {
   return (
     <footer className={styles.footer}>
       <div className={styles.footerInner}>
         <div>
           <span className={styles.footerLogo}>
-            <Picture name="logo" alt="MindTech" />
+            <Picture name={content.logo} alt="MindTech" />
           </span>
-          <p>Trung tâm Giáo dục Công nghệ MindTech. Khơi nguồn tư duy - Kiến tạo tương lai.</p>
+          {content.slogan && <p>{content.slogan}</p>}
         </div>
         <nav aria-label="Liên kết cuối trang">
           <h2 className={styles.footerTitle}>Khám phá</h2>
@@ -27,11 +27,11 @@ export function SiteFooter() {
         <div>
           <h2 className={styles.footerTitle}>Liên hệ</h2>
           <ul className={styles.footerList}>
-            <li><Phone size={18} aria-hidden="true" /><a href={CONTACT.phoneHref}>{CONTACT.phone}</a></li>
-            <li><Mail size={18} aria-hidden="true" /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
-            <li><MapPin size={18} aria-hidden="true" /><span>{CONTACT.address}</span></li>
-            <li><Clock size={18} aria-hidden="true" /><span>{CONTACT.hours.map((line) => <span key={line} className={styles.line}>{line}</span>)}</span></li>
-            <li><a href={CONTACT.facebook} target="_blank" rel="noreferrer">Facebook MindTech Nha Trang</a></li>
+            <li><Phone size={18} aria-hidden="true" /><a href={phoneHref(content.phone)}>{content.phone}</a></li>
+            <li><Mail size={18} aria-hidden="true" /><a href={`mailto:${content.email}`}>{content.email}</a></li>
+            <li><MapPin size={18} aria-hidden="true" /><span>{content.address}</span></li>
+            <li><Clock size={18} aria-hidden="true" /><span>{content.hours.map((line) => <span key={line} className={styles.line}>{line}</span>)}</span></li>
+            <li><a href={content.facebook} target="_blank" rel="noreferrer">Facebook MindTech Nha Trang</a></li>
           </ul>
         </div>
       </div>

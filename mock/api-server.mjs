@@ -20,7 +20,7 @@ const invalid = (field, message) => new HttpError(400, 'VALIDATION_ERROR', 'Dữ
 const conflict = (message) => new HttpError(409, 'CONFLICT', message);
 const inUse = (message) => new HttpError(409, 'IN_USE', message);
 
-const db = { users: [], programs: [], courses: [], classes: [], audits: [], lessons: [], assets: [], questions: [], teachers: [], enrollments: [], consultations: [], notifications: [], views: new Map(), completed: new Map(), attempts: [], sessions: new Map(), files: new Map() };
+const db = { users: [], programs: [], courses: [], classes: [], audits: [], lessons: [], assets: [], questions: [], teachers: [], enrollments: [], consultations: [], notifications: [], views: new Map(), completed: new Map(), attempts: [], sessions: new Map(), files: new Map(), site: new Map() };
 
 function addUser(role, fullName, username, email = null, days = 10) {
   const user = { id: randomUUID(), fullName, email, username, role, status: 'active', phone: null, hasAvatar: false, createdAt: daysAgo(days), updatedAt: daysAgo(days), password: PASSWORD };
@@ -895,6 +895,30 @@ route('DELETE', '/consultation-requests/:id', ({ user, id }) => {
   need(user, 'admin');
   find(db.consultations, id);
   dropWhere('consultations', (item) => item.id === id);
+});
+
+route('GET', '/public/site-content', () => ({ data: Object.fromEntries([...db.site.values()].map(({ key, content }) => [key, content])) }), true);
+route('GET', '/public/site-images/:id', ({ id }) => {
+  const image = db.files.get(id);
+  if (!image?.type) throw new HttpError(404, 'NOT_FOUND', 'Không tìm thấy ảnh.');
+  return file(image.body, image.type);
+}, true);
+route('GET', '/site-content', ({ user }) => (need(user, 'admin'), { data: [...db.site.values()] }));
+route('PUT', '/site-content/:id', ({ user, id, body }) => {
+  need(user, 'admin');
+  const section = { key: id, content: body, updatedAt: now(), updatedBy: pick(user, ['id', 'fullName']) };
+  db.site.set(id, section);
+  return { data: section };
+});
+route('DELETE', '/site-content/:id', ({ user, id }) => {
+  need(user, 'admin');
+  db.site.delete(id);
+});
+route('POST', '/site-images', ({ user, upload }) => {
+  need(user, 'admin');
+  const id = randomUUID();
+  db.files.set(id, { body: upload.body, type: upload.type });
+  return { status: 201, data: { id } };
 });
 
 route('GET', '/lessons/:id/questions', ({ user, id }) => (needManager(user, find(db.lessons, id)), { data: db.questions.filter(({ lessonId }) => lessonId === id).sort((a, b) => a.position - b.position) }));

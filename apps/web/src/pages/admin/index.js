@@ -11,4 +11,5 @@ export { LessonEditorPage } from './lesson-editor-page.jsx';
 export { EnrollmentsPage } from './enrollments-page.jsx';
 export { AuditLogsPage } from './audit-logs-page.jsx';
 export { ConsultationsPage } from './consultations-page.jsx';
+export { SiteContentPage } from './site-content-page.jsx';
 export { ClassDetailPage } from './class-detail-page.jsx';

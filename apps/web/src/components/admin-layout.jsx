@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { BookOpen, ClipboardList, History, LayoutDashboard, PhoneCall, Users } from 'lucide-react';
+import { BookOpen, ClipboardList, Globe, History, LayoutDashboard, PhoneCall, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { AccountBar } from '../features/account/components/account-bar.jsx';
 import { cx } from '../utils/class-names.js';
@@ -13,6 +13,7 @@ const NAV = [
   { to: '/admin/courses', label: 'Khóa học', icon: BookOpen, also: '/admin/lessons/' },
   { to: '/admin/enrollments', label: 'Đăng ký', icon: ClipboardList },
   { to: '/admin/consultations', label: 'Học thử', icon: PhoneCall },
+  { to: '/admin/site', label: 'Trang giới thiệu', icon: Globe },
   { to: '/admin/audit-logs', label: 'Nhật ký', icon: History },
 ];
 

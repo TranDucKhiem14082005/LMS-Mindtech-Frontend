@@ -11,6 +11,11 @@
   pointer-events: none;
 }
 
+/* Chừa chỗ để thông báo không che nút Lưu ở thanh dính cuối màn hình. */
+:root:has([data-sticky-bar]) .region {
+  bottom: 96px;
+}
+
 .toast {
   display: flex;
   align-items: center;
