@@ -5,7 +5,9 @@ import { Section } from '../../components/section.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
 import { useAuth } from '../../features/auth/hooks/auth-provider.jsx';
 import { useDashboard } from '../../features/dashboard/hooks/use-dashboard.js';
+import { NextSession } from '../../features/schedule/components/next-session.jsx';
 import { ClassCards } from './class-cards.jsx';
+import { describeSession } from './describe-session.js';
 import styles from './teacher-pages.module.css';
 
 function CoursesWithoutClass({ courses }) {
@@ -59,6 +61,7 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader title={`Xin chào, ${user.fullName}`} documentTitle="Tổng quan" lead="Chọn lớp để mở bài và theo dõi học sinh." banner />
+      <NextSession describe={describeSession} to="/teacher/calendar" linkText="Xem lịch dạy" />
       <QueryView
         query={query}
         isEmpty={({ classes, coursesWithoutClass }) => classes.length + coursesWithoutClass.length === 0}

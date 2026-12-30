@@ -252,6 +252,7 @@ function toClass(item) {
     ...pick(item, ['id', 'name', 'status', 'startDate', 'endDate', 'note', 'createdAt']),
     course: pick(db.courses.find(({ id }) => id === item.courseId), ['id', 'code', 'name', 'status']),
     teachers: item.teacherIds.map(toPerson),
+    weeklySlots: item.slots,
     lessonCount: lessons.length,
     openedLessonCount: lessons.filter(({ id }) => item.openings.has(id)).length,
     studentCount: students.length,

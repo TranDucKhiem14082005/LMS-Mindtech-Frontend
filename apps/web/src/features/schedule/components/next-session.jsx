@@ -1,11 +1,12 @@
 import { CalendarDays } from 'lucide-react';
+import { ButtonLink } from '../../../components/button.jsx';
 import { addDays, formatRelativeDay, formatTimes, vietnamNow } from '../calendar-dates.js';
 import { useCalendar } from '../hooks/use-schedule.js';
 import styles from './next-session.module.css';
 
 const DAYS_AHEAD = 30;
 
-export function NextSession({ describe }) {
+export function NextSession({ describe, to, linkText }) {
   const now = vietnamNow();
   const { data } = useCalendar({ from: now.day, to: addDays(now.day, DAYS_AHEAD) });
   const next = data?.find(({ date, endTime, status }) => status !== 'cancelled' && (date > now.day || endTime > now.time));
@@ -24,6 +25,11 @@ export function NextSession({ describe }) {
         </p>
         <p>{[title, ...lines].filter(Boolean).join(' - ')}</p>
       </div>
+      {to && (
+        <ButtonLink to={to} className={styles.action}>
+          {linkText}
+        </ButtonLink>
+      )}
     </section>
   );
 }

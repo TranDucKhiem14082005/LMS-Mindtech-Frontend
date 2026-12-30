@@ -25,6 +25,11 @@
   overflow-wrap: anywhere;
 }
 
+.action {
+  flex: none;
+  margin-left: auto;
+}
+
 .label {
   color: var(--color-gold-text);
   font-size: 16px;
@@ -40,6 +45,7 @@
 
 @media (max-width: 640px) {
   .card {
+    flex-wrap: wrap;
     align-items: flex-start;
     padding: var(--space-2);
   }
@@ -47,6 +53,14 @@
   .icon {
     width: 44px;
     height: 44px;
+  }
+
+  .body {
+    flex: 1;
+  }
+
+  .action {
+    width: 100%;
   }
 
   .when {

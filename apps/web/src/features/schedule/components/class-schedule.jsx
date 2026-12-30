@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ban, CalendarPlus, CalendarClock, Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import { Ban, CalendarPlus, CalendarClock, Pencil, RotateCcw, Trash2, UserCheck } from 'lucide-react';
 import { ActionMenu } from '../../../components/action-menu.jsx';
 import { Alert } from '../../../components/alert.jsx';
 import { Button } from '../../../components/button.jsx';
@@ -7,27 +7,35 @@ import { Section } from '../../../components/section.jsx';
 import { QueryView } from '../../../components/states.jsx';
 import { formatPeriod } from '../../../utils/format.js';
 import { ClassFormDialog } from '../../classes/components/class-form-dialog.jsx';
-import { formatFullDay, formatTimes, WEEKDAYS } from '../calendar-dates.js';
+import { formatFullDay } from '../calendar-dates.js';
 import { useCalendarState } from '../hooks/use-calendar-state.js';
 import { useSchedule } from '../hooks/use-schedule.js';
 import { Calendar } from './calendar.jsx';
 import { CancelSessionDialog, RemoveChangeDialog, SessionFormDialog } from './session-dialogs.jsx';
+import { WeeklySlots } from './weekly-slots.jsx';
 import { WeeklyScheduleDialog } from './weekly-schedule-dialog.jsx';
 import styles from './class-schedule.module.css';
 
 const describe = ({ course, teachers }) => ({ title: course.name, lines: [teachers.length > 0 ? `Giáo viên: ${teachers.join(', ')}` : 'Chưa có giáo viên'] });
 
-function WeeklySlots({ slots }) {
-  if (slots.length === 0) return <p className={styles.empty}>Chưa đặt giờ học. Đặt xong, lịch tự hiện các buổi cho giáo viên và học sinh của lớp.</p>;
+function Viewers({ teachers, onEdit }) {
+  if (teachers.length > 0) {
+    return (
+      <p className={styles.viewers}>
+        <UserCheck size={20} aria-hidden="true" />
+        <span>
+          Lịch hiện cho giáo viên <strong>{teachers.map(({ fullName }) => fullName).join(', ')}</strong> và học sinh của lớp.
+        </span>
+      </p>
+    );
+  }
   return (
-    <ul className={styles.slots}>
-      {slots.map((slot) => (
-        <li key={`${slot.weekday} ${slot.startTime}`}>
-          <strong>{WEEKDAYS[slot.weekday - 1]}</strong>
-          <span>{formatTimes(slot)}</span>
-        </li>
-      ))}
-    </ul>
+    <Alert tone="warning">
+      <strong>Lớp chưa có giáo viên nên chưa ai thấy lịch dạy.</strong> Chọn giáo viên cho lớp, lịch sẽ hiện ngay ở tài khoản của họ.
+      <div className={styles.alertAction}>
+        <Button onClick={onEdit}>Chọn giáo viên</Button>
+      </div>
+    </Alert>
   );
 }
 
@@ -40,7 +48,7 @@ const DIALOGS = {
 };
 
 export function ClassSchedule({ courseClass }) {
-  const { id: classId, course, status, startDate } = courseClass;
+  const { id: classId, course, status, startDate, teachers } = courseClass;
   const state = useCalendarState();
   const query = useSchedule(classId);
   const [dialog, setDialog] = useState(null);
@@ -91,8 +99,9 @@ export function ClassSchedule({ courseClass }) {
                 </div>
               </Alert>
             ) : (
-              <WeeklySlots slots={slots} />
+              <WeeklySlots slots={slots} emptyText="Chưa đặt giờ học. Đặt xong, lịch tự hiện các buổi cho giáo viên và học sinh của lớp." />
             )}
+            {!isFinished && <Viewers teachers={teachers} onEdit={() => setIsEditingClass(true)} />}
           </Section>
           <Section
             title="Lịch các buổi"

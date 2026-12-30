@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, CalendarDays, Star, Users } from 'lucide-react';
+import { BookOpen, CalendarDays, Clock, Star, Users } from 'lucide-react';
 import { StatusBadge } from '../../components/badge.jsx';
 import { ProgressBar } from '../../components/progress-bar.jsx';
+import { formatSlots } from '../../features/schedule/calendar-dates.js';
 import { formatPercent, formatPeriod } from '../../utils/format.js';
 import { CLASS_STATUS } from '../../utils/labels.js';
 import styles from './teacher-pages.module.css';
@@ -16,7 +17,7 @@ function Line({ icon: Icon, children }) {
 }
 
 function ClassCard({ item, showCourse }) {
-  const { id, name, status, course, studentCount, openedLessonCount, lessonCount, averageCompletionPercent, averageBestPercent } = item;
+  const { id, name, status, course, studentCount, openedLessonCount, lessonCount, averageCompletionPercent, averageBestPercent, weeklySlots = [] } = item;
   return (
     <li className={styles.card}>
       <div className={styles.cardHead}>
@@ -31,6 +32,7 @@ function ClassCard({ item, showCourse }) {
       <ul className={styles.lines}>
         <Line icon={Users}>{studentCount} học sinh</Line>
         <Line icon={CalendarDays}>{formatPeriod(item)}</Line>
+        {status !== 'finished' && <Line icon={Clock}>{weeklySlots.length > 0 ? formatSlots(weeklySlots) : 'Admin chưa đặt giờ học'}</Line>}
         {status !== 'upcoming' && (
           <>
             <Line icon={BookOpen}>

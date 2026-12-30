@@ -47,6 +47,8 @@ export const formatFullDay = (day) => `${formatWeekday(day)}, ${formatDay(day)}`
 export const formatMonth = (day) => `Tháng ${Number(day.slice(5, 7))}, ${day.slice(0, 4)}`;
 export const formatTimes = ({ startTime, endTime }) => `${startTime} - ${endTime}`;
 
+export const formatSlots = (slots) => slots.map((slot) => `${WEEKDAYS_SHORT[slot.weekday - 1]} ${formatTimes(slot)}`).join(', ');
+
 export function formatRelativeDay(day, today) {
   if (day === today) return `Hôm nay, ${formatShortDay(day)}`;
   if (day === addDays(today, 1)) return `Ngày mai, ${formatShortDay(day)}`;

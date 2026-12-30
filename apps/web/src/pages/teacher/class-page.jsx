@@ -4,6 +4,7 @@ import { StatusBadge } from '../../components/badge.jsx';
 import { ButtonLink } from '../../components/button.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
+import { Section } from '../../components/section.jsx';
 import { TabNav } from '../../components/tabs.jsx';
 import { useClass } from '../../features/classes/hooks/use-classes.js';
 import { TeacherRoadmap } from '../../features/lessons/components/teacher-roadmap.jsx';
@@ -11,8 +12,12 @@ import { useLessons } from '../../features/lessons/hooks/use-lessons.js';
 import { LessonStatsTable } from '../../features/progress/components/lesson-stats-table.jsx';
 import { StudentProgressList } from '../../features/progress/components/student-progress-list.jsx';
 import { useLessonStats } from '../../features/progress/hooks/use-progress.js';
+import { Calendar } from '../../features/schedule/components/calendar.jsx';
+import { WeeklySlots } from '../../features/schedule/components/weekly-slots.jsx';
+import { useCalendarState } from '../../features/schedule/hooks/use-calendar-state.js';
 import { formatPercent, formatPeriod } from '../../utils/format.js';
 import { CLASS_STATUS } from '../../utils/labels.js';
+import { describeSession } from './describe-session.js';
 import styles from './teacher-pages.module.css';
 
 const NOT_ACTIVE = {
@@ -53,7 +58,21 @@ function ClassFacts({ courseClass }) {
   );
 }
 
-const TAB_IDS = ['lessons', 'students', 'stats'];
+function ScheduleTab({ courseClass }) {
+  const state = useCalendarState();
+  return (
+    <>
+      <Section title="Giờ học mỗi tuần" description="Admin đặt lịch. Cần đổi buổi thì báo Admin.">
+        <WeeklySlots slots={courseClass.weeklySlots ?? []} emptyText="Admin chưa đặt giờ học cho lớp này nên chưa có buổi nào trong lịch." />
+      </Section>
+      <Section title="Lịch các buổi">
+        <Calendar state={state} classId={courseClass.id} describe={describeSession} nameOf={({ endTime }) => `- ${endTime}`} />
+      </Section>
+    </>
+  );
+}
+
+const TAB_IDS = ['lessons', 'schedule', 'students', 'stats'];
 
 export function ClassPage() {
   const { classId } = useParams();
@@ -92,11 +111,13 @@ export function ClassPage() {
               current={tab}
               tabs={[
                 { id: 'lessons', text: 'Lộ trình' },
+                { id: 'schedule', text: 'Lịch dạy' },
                 { id: 'students', text: 'Học sinh', count: studentCount },
                 { id: 'stats', text: 'Thống kê bài' },
               ]}
             />
             {tab === 'lessons' && <RoadmapTab courseClass={courseClass} />}
+            {tab === 'schedule' && <ScheduleTab courseClass={courseClass} />}
             {tab === 'students' && <StudentProgressList courseId={course.id} classId={classId} basePath={`/teacher/courses/${course.id}/students`} />}
             {tab === 'stats' && <LessonStatsTable courseId={course.id} classId={classId} />}
           </>
