@@ -29,15 +29,22 @@
   text-decoration: none;
 }
 
+/* Chỉ menu cuộn khi thiếu chỗ (chữ lớn, màn hình thấp); logo và phần tài khoản luôn đứng yên. */
 .nav {
+  position: relative;
   display: flex;
-  flex: 1;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 4px;
+  min-height: 144px;
+  overflow-y: auto;
+  scrollbar-color: rgb(255 255 255 / 35%) transparent;
+  scrollbar-width: thin;
 }
 
 .link {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-1);
   min-height: 48px;
@@ -46,6 +53,10 @@
   color: var(--color-on-brand-muted);
   font-weight: 600;
   text-decoration: none;
+}
+
+.link:focus-visible {
+  outline-offset: -3px;
 }
 
 .link:hover {
@@ -66,7 +77,6 @@
 /* Chuông, cài đặt và đăng xuất nằm chung một hàng dưới tên người dùng. */
 @media (min-width: 1200px) {
   .account.account > div > button {
-    flex: 1;
     justify-content: center;
     padding-inline: 6px;
     font-size: 14px;
@@ -92,11 +102,15 @@
     height: auto;
   }
 
+  .nav {
+    width: 100%;
+  }
+
   .link {
     flex-direction: column;
     gap: 4px;
     justify-content: center;
-    width: 96px;
+    width: 100%;
     min-height: 64px;
     padding: 0 4px;
     text-align: center;
@@ -122,8 +136,14 @@
   }
 
   .home {
+    flex: 1 1 0;
+    min-width: 0;
     min-height: 60px;
     padding-left: var(--space-2);
+  }
+
+  .home img {
+    max-width: 100%;
   }
 
   .account {
@@ -132,14 +152,14 @@
   }
 
   .nav {
-    position: relative;
     flex: 1 0 100%;
     flex-direction: row;
     order: 3;
     gap: 4px;
+    min-height: 0;
     max-width: 100%;
     padding: 6px var(--space-1);
-    overflow-x: auto;
+    overflow: auto hidden;
     border-top: 1px solid rgb(255 255 255 / 18%);
     scrollbar-width: none;
   }
@@ -153,9 +173,5 @@
     padding: 0 14px;
     font-size: 16px;
     white-space: nowrap;
-  }
-
-  .link:focus-visible {
-    outline-offset: -3px;
   }
 }

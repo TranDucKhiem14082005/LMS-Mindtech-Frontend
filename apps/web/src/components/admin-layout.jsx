@@ -23,12 +23,14 @@ function AdminNav() {
   const ref = useRef(null);
   const { pathname } = useLocation();
 
-  // Trên điện thoại menu là một hàng cuộn ngang, nên đưa mục đang mở vào giữa.
+  // Menu cuộn ngang trên điện thoại, cuộn dọc khi thiếu chiều cao, nên đưa mục đang mở vào giữa.
   useEffect(() => {
     const center = () => {
       const nav = ref.current;
       const current = nav.querySelector('[aria-current="page"]');
-      if (current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+      if (!current) return;
+      nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+      nav.scrollTop = current.offsetTop - (nav.clientHeight - current.offsetHeight) / 2;
     };
     center();
     window.addEventListener('resize', center);

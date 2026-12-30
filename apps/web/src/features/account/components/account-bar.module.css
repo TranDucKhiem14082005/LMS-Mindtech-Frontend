@@ -47,17 +47,19 @@
   background: var(--color-surface-cool);
 }
 
+/* Hai hàng cố định: tên người dùng, rồi chuông, cài đặt và đăng xuất. Lưới nên nút không rớt dòng khi chữ lớn. */
 .sidebar {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 .sidebar .profile {
-  flex: 1 1 100%;
+  grid-column: 1 / -1;
 }
 
 .sidebar .logout {
-  flex: 1 1 100%;
   justify-content: flex-start;
+  min-width: 0;
   padding-inline: 8px;
   color: var(--color-on-brand);
   white-space: nowrap;
@@ -77,8 +79,8 @@
 
 @media (max-width: 1199px) {
   .sidebar {
+    display: flex;
     flex-direction: column;
-    flex-wrap: nowrap;
   }
 
   .sidebar .name {
