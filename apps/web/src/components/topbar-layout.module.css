@@ -66,19 +66,25 @@
   }
 }
 
+/* Không đủ chỗ cho một hàng thì menu xuống hàng riêng. */
+@media (max-width: 900px) {
+  .inner {
+    justify-content: space-between;
+  }
+
+  .navStrip {
+    flex-basis: 100%;
+    order: 3;
+  }
+}
+
 @media (max-width: 700px) {
   .header {
     position: static;
   }
 
   .inner {
-    justify-content: space-between;
     padding-inline: var(--space-2);
-  }
-
-  .navStrip {
-    flex-basis: 100%;
-    order: 3;
   }
 }
 

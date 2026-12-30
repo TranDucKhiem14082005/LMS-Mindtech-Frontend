@@ -1,0 +1,129 @@
+import { useParams } from 'react-router-dom';
+import { BookOpen, CircleCheck, CirclePlay, Lock, RotateCcw } from 'lucide-react';
+import { ButtonLink } from '../../components/button.jsx';
+import { PageHeader } from '../../components/page-header.jsx';
+import { Section } from '../../components/section.jsx';
+import { EmptyState, QueryView } from '../../components/states.jsx';
+import { StudentLessonBadge } from '../../features/lessons/components/lesson-status-badge.jsx';
+import { useCourseProgress } from '../../features/progress/hooks/use-progress.js';
+import { AnswerReview } from '../../features/quiz/components/attempt-review.jsx';
+import { useAttempt, useAttempts } from '../../features/quiz/hooks/use-quiz.js';
+import { formatScore } from '../../utils/format.js';
+import { AttemptList } from './attempt-list.jsx';
+import styles from './student-pages.module.css';
+
+function LatestAnswers({ attemptId }) {
+  const query = useAttempt(attemptId);
+  return <QueryView query={query}>{(attempt) => <AnswerReview attempt={attempt} who="Em" />}</QueryView>;
+}
+
+function LessonAttempts({ lesson }) {
+  const query = useAttempts(lesson.lessonId);
+  return (
+    <QueryView query={query}>
+      {(attempts) => (
+        <>
+          <dl className={styles.stats}>
+            <div>
+              <dt>Điểm cao nhất</dt>
+              <dd>{formatScore(lesson.best)}</dd>
+            </div>
+            <div>
+              <dt>Lượt gần nhất</dt>
+              <dd>{formatScore(attempts[0])}</dd>
+            </div>
+            <div>
+              <dt>Số lượt đã làm</dt>
+              <dd>{attempts.length}</dd>
+            </div>
+          </dl>
+          <Section title="Bài làm gần nhất của em">
+            <LatestAnswers attemptId={attempts[0].id} />
+          </Section>
+          <Section title="Các lượt đã làm">
+            <AttemptList attempts={attempts} />
+          </Section>
+        </>
+      )}
+    </QueryView>
+  );
+}
+
+function LessonResult({ lesson }) {
+  const lessonPath = `/student/lessons/${lesson.lessonId}`;
+  if (!lesson.isOpen) {
+    return (
+      <EmptyState icon={Lock} title={lesson.best ? 'Bài học này đang khóa' : 'Bài học này chưa mở'}>
+        {lesson.best ? `Điểm cao nhất của em là ${formatScore(lesson.best)}. Em làm lại được khi giáo viên mở bài.` : 'Giáo viên sẽ mở bài khi đến lượt học.'}
+      </EmptyState>
+    );
+  }
+  if (lesson.attemptCount > 0) return <LessonAttempts lesson={lesson} />;
+  const openLesson = (
+    <ButtonLink variant="primary" size="large" icon={CirclePlay} to={lessonPath}>
+      Vào bài học
+    </ButtonLink>
+  );
+  if (!lesson.hasQuiz) return <EmptyState icon={BookOpen} title="Bài này không có câu hỏi ôn tập" action={openLesson} />;
+  if (!lesson.firstViewedAt) {
+    return (
+      <EmptyState icon={BookOpen} title="Em chưa học bài này" action={openLesson}>
+        Em xem bài học trước rồi làm ôn tập nhé.
+      </EmptyState>
+    );
+  }
+  return (
+    <EmptyState
+      icon={CircleCheck}
+      title="Em chưa làm ôn tập bài này"
+      action={
+        <ButtonLink variant="primary" size="large" to={`${lessonPath}/quiz`}>
+          Làm ôn tập
+        </ButtonLink>
+      }
+    />
+  );
+}
+
+export function LessonResultPage() {
+  const { courseId, lessonId } = useParams();
+  const query = useCourseProgress(courseId);
+  const backTo = `/student/courses/${courseId}/progress`;
+  return (
+    <QueryView query={query} errorAction={<ButtonLink to="/student/progress">Về kết quả của em</ButtonLink>}>
+      {({ lessons }) => {
+        const lesson = lessons.find((item) => item.lessonId === lessonId);
+        if (!lesson) return <EmptyState title="Không tìm thấy bài học" action={<ButtonLink to={backTo}>Về kết quả của em</ButtonLink>} />;
+        const canRetry = lesson.isOpen && lesson.hasQuiz && lesson.attemptCount > 0;
+        return (
+          <>
+            <PageHeader
+              title={lesson.title}
+              documentTitle={`Kết quả: ${lesson.title}`}
+              backTo={backTo}
+              backLabel="Kết quả của em"
+              meta={
+                <>
+                  <span>Bài {lesson.position}</span>
+                  <StudentLessonBadge lesson={lesson} />
+                </>
+              }
+            >
+              {canRetry && (
+                <>
+                  <ButtonLink size="large" to={`/student/lessons/${lessonId}`}>
+                    Xem lại bài học
+                  </ButtonLink>
+                  <ButtonLink variant="primary" size="large" icon={RotateCcw} to={`/student/lessons/${lessonId}/quiz`}>
+                    Làm lại ôn tập
+                  </ButtonLink>
+                </>
+              )}
+            </PageHeader>
+            <LessonResult lesson={lesson} />
+          </>
+        );
+      }}
+    </QueryView>
+  );
+}

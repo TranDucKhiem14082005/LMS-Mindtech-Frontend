@@ -36,7 +36,7 @@ const TEACHER_NAV = [
 const STUDENT_NAV = [
   { to: '/student', label: 'Trang chủ', end: true },
   { to: '/student/courses', label: 'Khóa học' },
-  { to: '/student/progress', label: 'Kết quả của em' },
+  { to: '/student/progress', label: 'Kết quả của em', also: /^\/student\/courses\/[^/]+\/progress/ },
 ];
 
 export const routes = [
@@ -104,6 +104,7 @@ export const routes = [
           { path: 'courses/register', element: page(student, 'CourseRegisterPage') },
           { path: 'courses/:courseId', element: page(student, 'CoursePage') },
           { path: 'courses/:courseId/progress', element: page(student, 'CourseProgressPage') },
+          { path: 'courses/:courseId/progress/:lessonId', element: page(student, 'LessonResultPage') },
           { path: 'progress', element: page(student, 'ProgressPage') },
           { path: 'lessons/:lessonId', element: page(student, 'LessonPage') },
           { path: 'lessons/:lessonId/quiz', element: page(student, 'QuizPage') },
