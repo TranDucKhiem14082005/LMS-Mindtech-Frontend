@@ -11,8 +11,15 @@ test('gộp mạng xã hội một nhóm, thông tin khác giữ ở phần liê
   const tax = { icon: 'link', title: 'Mã số thuế', text: '123', link: '' };
   const { social, others } = splitSocial({
     facebook: 'https://www.facebook.com/a',
+    facebookName: 'Trang của trung tâm',
     extras: [tax, { icon: 'chat', title: 'zalo', text: '', link: 'https://zalo.me/1' }, { icon: 'play', title: 'Kênh học thử', text: '', link: 'https://youtu.be/x' }],
   });
-  expect(social.map(({ name, detail }) => [name, detail])).toEqual([['Facebook', 'MindTech Nha Trang'], ['Zalo', ''], ['YouTube', 'Kênh học thử']]);
+  expect(social.map(({ name, detail }) => [name, detail])).toEqual([['Facebook', 'Trang của trung tâm'], ['Zalo', ''], ['YouTube', 'Kênh học thử']]);
   expect(others).toEqual([tax]);
+});
+
+test('Facebook trống thì không có mục Facebook', () => {
+  const zalo = { icon: 'chat', title: 'Zalo', text: '', link: 'https://zalo.me/1' };
+  expect(splitSocial({ facebook: '', facebookName: 'A', extras: [] }).social).toEqual([]);
+  expect(splitSocial({ facebook: '', facebookName: 'A', extras: [zalo] }).social.map(({ id }) => id)).toEqual(['zalo']);
 });

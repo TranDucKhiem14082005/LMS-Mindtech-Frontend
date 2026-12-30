@@ -1,19 +1,20 @@
 import Link from 'next/link';
 import { CourseGrid } from '../../components/course-card.jsx';
-import { ApiDownNotice, Notice } from '../../components/notice.jsx';
 import { ExtraBlocks } from '../../components/extra-blocks.jsx';
+import { ApiDownNotice, Notice } from '../../components/notice.jsx';
+import { PageSections } from '../../components/page-sections.jsx';
 import styles from '../../components/page.module.css';
 import { PageHero, TrialCta } from '../../components/sections.jsx';
 import { Picture } from '../../components/picture.jsx';
-import { TRIAL_HREF } from '../../lib/content.js';
 import { groupCourses } from '../../lib/group-courses.js';
 import { listHref, readListParams } from '../../lib/list-params.js';
+import { pageMetadata } from '../../lib/page-metadata.js';
 import { getCourses, getSite } from '../../lib/public-api.js';
 
-export const metadata = {
-  title: 'Khóa học',
-  description: 'Danh sách khóa học công nghệ, lập trình và Robotics tại MindTech.',
-};
+export async function generateMetadata() {
+  const { courses, general } = await getSite();
+  return pageMetadata(courses, general);
+}
 
 function Pagination({ meta, q }) {
   const totalPages = Math.ceil(meta.total / meta.pageSize);
@@ -37,54 +38,59 @@ function Pagination({ meta, q }) {
   );
 }
 
+function CourseList({ result, params, labels }) {
+  if (result.status !== 'ok') return <ApiDownNotice />;
+  if (result.data.length === 0) {
+    return params.q ? <Notice title={labels.notFoundTitle}>{labels.notFoundText}</Notice> : <Notice title={labels.emptyTitle}>{labels.emptyText}</Notice>;
+  }
+  const groups = groupCourses(result.data);
+  const active = groups.find(({ name }) => name === params.group);
+  return (
+    <>
+      {groups.length > 1 && (
+        <nav aria-label="Nhóm khóa học" className={styles.filters}>
+          <Link href={listHref({ q: params.q })} className={styles.filter} aria-current={active ? undefined : 'true'}>{labels.allLabel}</Link>
+          {groups.map(({ name }) => (
+            <Link key={name} href={listHref({ q: params.q, group: name })} className={styles.filter} aria-current={active?.name === name ? 'true' : undefined}>{name}</Link>
+          ))}
+        </nav>
+      )}
+      {(active ? [active] : groups).map(({ name, items }) => (
+        <section key={name} aria-label={name}>
+          <h2 className={styles.groupTitle}>{name}</h2>
+          <CourseGrid courses={items} moreLabel={labels.moreLabel} />
+        </section>
+      ))}
+      <Pagination meta={result.meta} q={params.q} />
+    </>
+  );
+}
+
 export default async function CoursesPage({ searchParams }) {
   const params = readListParams(searchParams);
   const [result, { courses, general }] = await Promise.all([getCourses({ ...params, pageSize: 100 }), getSite()]);
-  const groups = result.status === 'ok' ? groupCourses(result.data) : [];
-  const active = groups.find(({ name }) => name === params.group);
-  const shown = active ? [active] : groups;
-  return (
-    <>
-      <PageHero title={courses.title} lead={courses.lead} image={<Picture name={courses.image} eager />}>
-        <Link href={TRIAL_HREF} className={`${styles.button} ${styles.gold}`}>Đăng ký học thử</Link>
-        <Link href="/lo-trinh" className={`${styles.button} ${styles.onDark}`}>Xem lộ trình học</Link>
-      </PageHero>
-      <section className={`${styles.band} ${styles.tinted}`} aria-label="Danh sách khóa học">
+  const views = {
+    list: ({ tone }) => (
+      <section className={`${styles.band} ${tone ? styles[tone] : ''}`} aria-label={courses.title}>
         <div className={`${styles.inner} ${styles.stack}`}>
           <form action="/khoa-hoc" role="search" className={styles.search}>
             <label className={styles.field}>
-              Tìm theo tên hoặc mã khóa học
+              {courses.searchLabel}
               <input type="search" name="q" defaultValue={params.q} maxLength={100} className={styles.input} />
             </label>
-            <button type="submit" className={`${styles.button} ${styles.primary}`}>Tìm</button>
+            <button type="submit" className={`${styles.button} ${styles.primary}`}>{courses.searchButton}</button>
           </form>
-          {groups.length > 1 && (
-            <nav aria-label="Nhóm khóa học" className={styles.filters}>
-              <Link href={listHref({ q: params.q })} className={styles.filter} aria-current={active ? undefined : 'true'}>Tất cả</Link>
-              {groups.map(({ name }) => (
-                <Link key={name} href={listHref({ q: params.q, group: name })} className={styles.filter} aria-current={active?.name === name ? 'true' : undefined}>{name}</Link>
-              ))}
-            </nav>
-          )}
-          {result.status !== 'ok' ? (
-            <ApiDownNotice />
-          ) : result.data.length === 0 ? (
-            <Notice title={params.q ? 'Không tìm thấy khóa học phù hợp' : 'Danh sách đang được cập nhật'}>{params.q ? 'Thử tìm bằng từ khóa khác.' : 'Các khóa học sẽ sớm có tại đây.'}</Notice>
-          ) : (
-            <>
-              {shown.map(({ name, items }) => (
-                <section key={name} aria-label={name}>
-                  <h2 className={styles.groupTitle}>{name}</h2>
-                  <CourseGrid courses={items} />
-                </section>
-              ))}
-              <Pagination meta={result.meta} q={params.q} />
-            </>
-          )}
+          <CourseList result={result} params={params} labels={courses} />
         </div>
       </section>
-      <ExtraBlocks blocks={courses.blocks} />
-      <TrialCta content={general} />
+    ),
+    blocks: courses.blocks.length > 0 && (({ tone }) => <ExtraBlocks blocks={courses.blocks} tone={tone} />),
+    cta: () => <TrialCta content={general} />,
+  };
+  return (
+    <>
+      <PageHero title={courses.title} lead={courses.lead} image={courses.image && <Picture name={courses.image} eager />} buttons={courses.buttons} />
+      <PageSections sections={courses.sections} views={views} startTone="tinted" />
     </>
   );
 }

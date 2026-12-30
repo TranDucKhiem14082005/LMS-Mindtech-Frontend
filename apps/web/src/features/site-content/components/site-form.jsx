@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EyeOff } from 'lucide-react';
 import { Alert } from '../../../components/alert.jsx';
 import { Button } from '../../../components/button.jsx';
 import { Form } from '../../../components/form.jsx';
@@ -6,11 +7,13 @@ import { UnsavedGuard } from '../../../components/unsaved-dialog.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { useForm } from '../../../hooks/use-form.js';
-import { FormPanel, SaveBar } from '../../courses/components/form-panel.jsx';
+import { FieldRow, FormPanel, SaveBar } from '../../courses/components/form-panel.jsx';
 import { saveSiteSection } from '../api/site-content-api.js';
 import { knownPaths, problemsOf, toContent, toValues } from '../site-form.js';
-import { fieldsOf } from '../site-sections.js';
+import { fieldsOf, partIdOf } from '../site-sections.js';
+import { Part } from './part-nav.jsx';
 import { SiteFields } from './site-fields.jsx';
+import styles from './site-form.module.css';
 
 export function SiteForm({ section, content }) {
   const fields = fieldsOf(section);
@@ -23,6 +26,8 @@ export function SiteForm({ section, content }) {
   });
   const errors = useFormErrors(mutation.error, knownPaths(fields, values));
 
+  const isHidden = (id) => values.sections?.some(({ key, isVisible }) => key === id && !isVisible);
+
   const submit = () => {
     if (!errors.check(problemsOf(fields, values))) return;
     mutation.mutate(toContent(fields, values), { onSuccess: (saved) => reset(toValues(fields, saved.content)) });
@@ -32,11 +37,22 @@ export function SiteForm({ section, content }) {
     <Form onSubmit={submit} errors={errors.fields}>
       <UnsavedGuard isDirty={isDirty} />
       <Alert tone="error">{errors.form}</Alert>
-      {section.groups.map((group) => (
-        <FormPanel key={group.title} title={group.title} description={group.description}>
-          <SiteFields fields={group.fields} values={values} errors={errors.fields} onChange={setValue} />
-        </FormPanel>
-      ))}
+      {section.groups.map(({ id, title, description, fields: groupFields, isGrid }) => {
+        const body = <SiteFields fields={groupFields} values={values} errors={errors.fields} onChange={setValue} />;
+        return (
+          <Part key={id} id={partIdOf(id)}>
+            <FormPanel title={title} description={description}>
+              {isHidden(id) && (
+                <p className={styles.hiddenNote}>
+                  <EyeOff size={20} aria-hidden="true" />
+                  Khối này đang ẩn trên trang. Bật lại ở Bố cục trang.
+                </p>
+              )}
+              {isGrid ? <FieldRow>{body}</FieldRow> : body}
+            </FormPanel>
+          </Part>
+        );
+      })}
       <SaveBar isSticky={isDirty} note={isDirty ? 'Có thay đổi chưa lưu' : ''}>
         <Button type="submit" variant="primary" loading={mutation.isPending} disabled={!isDirty}>
           Lưu thay đổi

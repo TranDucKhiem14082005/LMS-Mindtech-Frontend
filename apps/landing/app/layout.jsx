@@ -10,23 +10,23 @@ import { getSite } from '../lib/public-api.js';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
-  const { description } = (await getSite()).general;
+  const { siteName, description } = (await getSite()).general;
   return {
     metadataBase: process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined,
-    title: { default: 'MindTech Robotics LMS', template: '%s | MindTech' },
-    description,
-    openGraph: { type: 'website', locale: 'vi_VN', siteName: 'MindTech', title: 'MindTech Robotics LMS', description },
+    title: { default: siteName, template: `%s | ${siteName}` },
+    description: description || undefined,
+    openGraph: { type: 'website', locale: 'vi_VN', siteName },
   };
 }
 
 export default async function RootLayout({ children }) {
-  const { general } = await getSite();
+  const { general, layout } = await getSite();
   return (
     <html lang="vi">
       <body>
-        <SiteHeader logo={general.logo} />
+        <SiteHeader logo={general.logo} siteName={general.siteName} menu={layout.menu} buttons={layout.buttons} />
         <main id="main">{children}</main>
-        <SiteFooter content={general} />
+        <SiteFooter general={general} layout={layout} />
       </body>
     </html>
   );

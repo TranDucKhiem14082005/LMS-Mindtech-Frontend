@@ -1,6 +1,43 @@
+export const TRIAL_LINK = '/lien-he#dang-ky-hoc-thu';
+// Landing đổi đường dẫn này thành địa chỉ thật của hệ thống học tập.
+export const APP_LINK = '/app/';
+
+// Các khối nằm dưới phần đầu trang. Admin ẩn, hiện và đổi thứ tự được; giá trị ở đây là thứ tự gốc.
+export const PAGE_SECTIONS = {
+  home: ['strengths', 'concerns', 'programs', 'courses', 'learning', 'blocks', 'cta'],
+  about: ['story', 'values', 'blocks', 'cta'],
+  courses: ['list', 'blocks', 'cta'],
+  path: ['foundation', 'tracks', 'suggestions', 'reasons', 'blocks', 'cta'],
+  activities: ['events', 'blocks', 'cta'],
+  contact: ['contact', 'blocks'],
+};
+const sectionsOf = (page) => PAGE_SECTIONS[page].map((key) => ({ key, isVisible: true }));
+
 // Nội dung gốc của Landing. Phần nào Admin đã sửa thì API trả về và thay cả phần đó.
 export const SITE_DEFAULTS = {
+  layout: {
+    menu: [
+      { label: 'Trang chủ', link: '/' },
+      { label: 'Giới thiệu', link: '/gioi-thieu' },
+      { label: 'Khóa học', link: '/khoa-hoc' },
+      { label: 'Lộ trình', link: '/lo-trinh' },
+      { label: 'Hoạt động', link: '/hoat-dong' },
+      { label: 'Liên hệ', link: '/lien-he' },
+    ],
+    buttons: [{ label: 'Đăng ký học thử', link: TRIAL_LINK }, { label: 'Đăng nhập', link: APP_LINK }],
+    footerTitle: 'Khám phá',
+    footerLinks: [
+      { label: 'Khóa học', link: '/khoa-hoc' },
+      { label: 'Lộ trình học', link: '/lo-trinh' },
+      { label: 'Đăng ký học thử', link: TRIAL_LINK },
+      { label: 'Đăng nhập hệ thống học tập', link: APP_LINK },
+    ],
+    contactTitle: 'Liên hệ',
+    socialTitle: 'Mạng xã hội',
+    copyright: '',
+  },
   general: {
+    siteName: 'MindTech Robotics LMS',
     logo: 'logo',
     slogan: 'Trung tâm Giáo dục Công nghệ MindTech. Khơi nguồn tư duy - Kiến tạo tương lai.',
     description: 'Hệ thống học tập trực tuyến của Trung tâm Giáo dục Công nghệ MindTech cho các khóa công nghệ, lập trình và Robotics.',
@@ -9,13 +46,19 @@ export const SITE_DEFAULTS = {
     address: '16 Trịnh Hoài Đức, Phường Bắc Nha Trang, Tỉnh Khánh Hòa',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=16+Tr%E1%BB%8Bnh+Ho%C3%A0i+%C4%90%E1%BB%A9c+Nha+Trang',
     facebook: 'https://www.facebook.com/MindTechNhaTrang',
+    facebookName: 'MindTech Nha Trang',
     hours: ['Thứ 2 - Thứ 6: 14h - 21h', 'Thứ 7 và Chủ nhật: 8h - 21h'],
     branches: [],
     extras: [],
     ctaTitle: 'Chưa biết con nên bắt đầu từ khóa nào?',
     ctaText: 'MindTech sẽ tư vấn lộ trình phù hợp dựa trên độ tuổi, năng lực hiện tại và sở thích của học sinh.',
+    ctaButton: 'Đăng ký học thử',
+    ctaLink: TRIAL_LINK,
   },
   home: {
+    seoTitle: '',
+    seoText: '',
+    buttons: [{ label: 'Đăng ký học thử', link: TRIAL_LINK }, { label: 'Xem lộ trình học', link: '/lo-trinh' }],
     title: 'Công nghệ',
     highlight: 'dành cho tương lai',
     lead: 'MindTech đồng hành giúp học sinh phát triển kỹ năng số, lập trình, AI & Robotics qua trải nghiệm dự án thực tế.',
@@ -44,6 +87,7 @@ export const SITE_DEFAULTS = {
     ],
     coursesTitle: 'Khóa học tại MindTech',
     featured: [],
+    coursesButton: 'Xem tất cả khóa học',
     learningTitle: 'Cách học trên hệ thống',
     learningLead: 'Học sinh của MindTech xem bài, thực hành và ôn tập trực tuyến bằng tài khoản do trung tâm cấp.',
     learning: [
@@ -51,9 +95,14 @@ export const SITE_DEFAULTS = {
       { icon: 'play', title: 'Giáo viên mở từng bài', text: 'Bài học được mở khi đến lượt, có văn bản, hình ảnh, video và hướng dẫn thực hành.' },
       { icon: 'checklist', title: 'Ôn tập sau mỗi bài', text: 'Làm câu hỏi, xem kết quả ngay và làm lại bao nhiêu lần cũng được.' },
     ],
+    learningButtons: [{ label: 'Vào học', link: APP_LINK }],
     blocks: [],
+    sections: sectionsOf('home'),
   },
   about: {
+    seoTitle: 'Giới thiệu',
+    seoText: 'Câu chuyện thành lập và giá trị mà MindTech theo đuổi.',
+    buttons: [{ label: 'Xem lộ trình học', link: '/lo-trinh' }, { label: 'Liên hệ MindTech', link: '/lien-he' }],
     title: 'Về MindTech',
     lead: 'Khơi nguồn tư duy - Kiến tạo tương lai',
     image: 'about',
@@ -74,14 +123,45 @@ export const SITE_DEFAULTS = {
       { icon: 'heart', title: 'Đồng hành' },
     ],
     blocks: [],
+    sections: sectionsOf('about'),
   },
   courses: {
+    seoTitle: 'Khóa học',
+    seoText: 'Danh sách khóa học công nghệ, lập trình và Robotics tại MindTech.',
+    buttons: [{ label: 'Đăng ký học thử', link: TRIAL_LINK }, { label: 'Xem lộ trình học', link: '/lo-trinh' }],
     title: 'Khóa học tại MindTech',
     lead: 'Các khóa học công nghệ được thiết kế theo độ tuổi, giúp học sinh xây dựng nền tảng kỹ năng số, phát triển tư duy lập trình, Robotics, AI và năng lực sáng tạo.',
     image: 'coding',
+    searchLabel: 'Tìm theo tên hoặc mã khóa học',
+    searchButton: 'Tìm',
+    allLabel: 'Tất cả',
+    moreLabel: 'Xem chi tiết',
+    emptyTitle: 'Danh sách đang được cập nhật',
+    emptyText: 'Các khóa học sẽ sớm có tại đây.',
+    notFoundTitle: 'Không tìm thấy khóa học phù hợp',
+    notFoundText: 'Thử tìm bằng từ khóa khác.',
+    trialLabel: 'Đăng ký học thử',
+    loginLabel: 'Đăng nhập để học',
+    audienceLabel: 'Đối tượng',
+    durationLabel: 'Thời lượng',
+    objectivesLabel: 'Mục tiêu',
+    prerequisitesLabel: 'Yêu cầu đầu vào',
+    overviewLabel: 'Nội dung tổng quan',
+    outcomesTitle: 'Chuẩn đầu ra cuối khóa',
+    outcomesLead: 'Những điều học sinh làm được sau khi học xong.',
+    modulesTitle: 'Nội dung theo nhóm buổi',
+    modulesLead: 'Nội dung học và sản phẩm đầu ra của từng nhóm buổi.',
+    outputLabel: 'Đầu ra',
+    afterTitle: 'Sau khóa học',
+    foundationLabel: 'Nền tảng chính',
+    nextLabel: 'Gợi ý học tiếp',
     blocks: [],
+    sections: sectionsOf('courses'),
   },
   path: {
+    seoTitle: 'Lộ trình học',
+    seoText: 'Lộ trình học công nghệ cho học sinh từ 9 đến 16 tuổi tại MindTech.',
+    buttons: [{ label: 'Nhận tư vấn lộ trình học', link: TRIAL_LINK }],
     eyebrow: 'Dành cho học sinh từ 9-16 tuổi',
     title: 'Lộ trình học tại MindTech',
     lead: 'Giúp học sinh xây dựng nền tảng kỹ năng số vững chắc, đồng thời phát triển theo sở thích và thế mạnh riêng.',
@@ -89,6 +169,7 @@ export const SITE_DEFAULTS = {
     foundationTitle: '1. Nhánh nền tảng: Năng lực số - Digital Fluency',
     foundationLead: 'Trước khi học sâu hơn về lập trình, robotics hay AI, học sinh cần có kỹ năng số phù hợp với lứa tuổi.',
     foundationNote: 'Học sinh nên học **Digital Fluency theo đúng cấp lớp** để xây dựng nền tảng kỹ năng số vững chắc và bền vững.',
+    grades: [4, 5, 6, 7, 8, 9].map((grade) => ({ label: `Lớp ${grade}`, title: `DF${grade}`, link: `/khoa-hoc?q=Digital%20Fluency%20${grade}` })),
     skills: [
       { icon: 'shield', title: 'Sử dụng máy tính an toàn', text: 'Hiểu cách sử dụng máy tính cơ bản, tài khoản, dữ liệu và an toàn số.' },
       { icon: 'search', title: 'Tìm kiếm và chọn lọc thông tin', text: 'Học cách tìm kiếm, đánh giá nguồn thông tin và lựa chọn thông tin đáng tin cậy.' },
@@ -118,9 +199,17 @@ export const SITE_DEFAULTS = {
     ],
     ctaTitle: 'Bố mẹ không biết con mình nên bắt đầu từ đâu?',
     ctaText: 'MindTech sẽ tư vấn lộ trình học phù hợp dựa trên cấp lớp, năng lực hiện tại và sở thích cá nhân của từng học sinh.',
+    ctaButton: 'Đăng ký học thử',
+    ctaLink: TRIAL_LINK,
     blocks: [],
+    sections: sectionsOf('path'),
   },
   activities: {
+    seoTitle: 'Hoạt động',
+    seoText: 'Các buổi trải nghiệm, workshop và sự kiện công nghệ dành cho học sinh tại MindTech.',
+    buttons: [{ label: 'Xem thêm trên Facebook', link: 'https://www.facebook.com/MindTechNhaTrang' }, { label: 'Xem các khóa học', link: '/khoa-hoc' }],
+    emptyTitle: 'Chưa có sự kiện',
+    emptyText: 'Các hoạt động mới sẽ sớm có tại đây.',
     title: 'Hoạt động tại MindTech',
     lead: 'Những giờ học sáng tạo, các hoạt động trải nghiệm và những khoảnh khắc đáng nhớ của học sinh.',
     image: 'workshop',
@@ -134,16 +223,64 @@ export const SITE_DEFAULTS = {
     ],
     ctaTitle: 'Cùng con khám phá công nghệ tại MindTech',
     ctaText: 'Đăng ký lớp học trải nghiệm để con được trực tiếp lập trình, sáng tạo và làm quen với Robotics.',
+    ctaButton: 'Đăng ký học thử',
+    ctaLink: TRIAL_LINK,
     blocks: [],
+    sections: sectionsOf('activities'),
   },
   contact: {
+    seoTitle: 'Liên hệ và đăng ký học thử',
+    seoText: 'Đăng ký học thử, nhận tư vấn lộ trình học tại MindTech Nha Trang.',
     title: 'Liên hệ với MindTech',
     lead: 'Chúng tôi luôn sẵn sàng lắng nghe và hỗ trợ. Hãy để lại thông tin, đội ngũ MindTech sẽ liên hệ lại trong thời gian sớm nhất.',
+    infoTitle: 'Thông tin liên hệ',
+    phoneLabel: 'Điện thoại/Zalo',
+    emailLabel: 'Email',
+    hoursLabel: 'Giờ làm việc',
+    addressLabel: 'Địa chỉ',
+    mapLabel: 'Mở bản đồ',
+    formTitle: 'Đăng ký học thử',
+    formParent: 'Họ tên phụ huynh',
+    formPhone: 'Số điện thoại/Zalo',
+    formStudent: 'Họ tên học sinh',
+    formEmail: 'Email',
+    hasEmail: true,
+    formMessage: 'Lời nhắn',
+    formPlaceholder: 'Sở thích hoặc lớp học mong muốn học thử của học sinh',
+    hasMessage: true,
+    submitLabel: 'Gửi đăng ký học thử',
+    doneTitle: 'Đã nhận đăng ký học thử',
+    doneText: 'Cảm ơn phụ huynh. Đội ngũ MindTech sẽ liên hệ lại trong thời gian sớm nhất.',
+    againLabel: 'Gửi đăng ký khác',
     blocks: [],
+    sections: sectionsOf('contact'),
   },
 };
 
-export const mergeSiteContent = (saved = {}) =>
-  Object.fromEntries(Object.entries(SITE_DEFAULTS).map(([key, content]) => [key, { ...content, ...saved[key] }]));
+// Bản lưu cũ chưa có khối mới hoặc trường mới thì lấy theo nội dung gốc.
+function mergeSections(page, saved = []) {
+  const known = saved.filter(({ key }) => PAGE_SECTIONS[page].includes(key));
+  return [...known, ...sectionsOf(page).filter(({ key }) => !known.some((item) => item.key === key))];
+}
+const ITEM_DEFAULTS = { blocks: { linkLabel: 'Xem thêm' }, programs: { link: '' } };
+
+function mergePage(page, saved = {}) {
+  const content = { ...SITE_DEFAULTS[page], ...saved };
+  if (PAGE_SECTIONS[page]) content.sections = mergeSections(page, saved.sections);
+  for (const [name, extra] of Object.entries(ITEM_DEFAULTS)) {
+    if (content[name]) content[name] = content[name].map((item) => ({ ...extra, ...item }));
+  }
+  return content;
+}
+
+export function mergeSiteContent(saved = {}) {
+  const site = Object.fromEntries(Object.keys(SITE_DEFAULTS).map((page) => [page, mergePage(page, saved[page])]));
+  // Nút Facebook gốc của trang Hoạt động đi theo trang Facebook ở Thông tin chung.
+  if (!saved.activities?.buttons) {
+    const original = SITE_DEFAULTS.general.facebook;
+    site.activities.buttons = site.activities.buttons.map((item) => (item.link === original ? { ...item, link: site.general.facebook } : item)).filter(({ link }) => link);
+  }
+  return site;
+}
 
 export const siteImageUrl = (id) => `/api/v1/public/site-images/${id}`;

@@ -1,0 +1,63 @@
+.nav {
+  --strip-bg: var(--color-bg);
+
+  position: sticky;
+  z-index: 6;
+  top: 0;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.parts {
+  gap: 4px;
+}
+
+.jump {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jump:hover {
+  background: var(--color-surface-cool);
+}
+
+.jump:focus-visible {
+  outline-offset: -3px;
+}
+
+.part {
+  min-width: 0;
+  scroll-margin-top: 72px;
+}
+
+.part:focus {
+  outline: none;
+}
+
+/* Dưới 640px menu quản trị dính trên cùng và còn hiện 80px, xem admin-layout.module.css. */
+@media (max-width: 640px) {
+  .nav {
+    top: 80px;
+  }
+
+  .part {
+    scroll-margin-top: 148px;
+  }
+
+  .part :is(input, select, textarea, button) {
+    scroll-margin-top: 148px;
+  }
+}

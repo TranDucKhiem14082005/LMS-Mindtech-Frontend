@@ -14,8 +14,8 @@ export function networkOf(link) {
   return found ? { id: found[0], name: found[1] } : null;
 }
 
-export function splitSocial({ facebook, extras }) {
-  const social = [{ id: 'facebook', name: 'Facebook', detail: 'MindTech Nha Trang', link: facebook }];
+export function splitSocial({ facebook, facebookName, extras }) {
+  const social = facebook ? [{ id: 'facebook', name: 'Facebook', detail: facebookName, link: facebook }] : [];
   const others = [];
   for (const extra of extras) {
     const network = networkOf(extra.link);

@@ -56,3 +56,14 @@
 .part + .part {
   margin-top: var(--space-5);
 }
+
+/* Dưới 640px menu quản trị dính trên cùng và còn hiện 80px, xem admin-layout.module.css. */
+@media (max-width: 640px) {
+  .nav {
+    top: 80px;
+  }
+
+  .part {
+    scroll-margin-top: 148px;
+  }
+}

@@ -74,9 +74,9 @@ test('chọn ảnh minh họa theo tên rồi đến danh mục', () => {
 
 test('nội dung Landing: phần Admin đã sửa thay phần gốc, phần khác và trường mới giữ nguyên', () => {
   const merged = mergeSiteContent({ contact: { title: 'Mới' } });
-  expect(merged.contact).toEqual({ title: 'Mới', lead: SITE_DEFAULTS.contact.lead, blocks: [] });
-  expect(merged.home).toEqual(SITE_DEFAULTS.home);
-  expect(mergeSiteContent(undefined)).toEqual(SITE_DEFAULTS);
+  expect(merged.contact).toEqual({ ...SITE_DEFAULTS.contact, title: 'Mới' });
+  expect(merged.about).toEqual(SITE_DEFAULTS.about);
+  expect(mergeSiteContent(undefined)).toMatchObject(SITE_DEFAULTS);
 });
 
 test('số điện thoại, đoạn văn và chữ đậm', () => {

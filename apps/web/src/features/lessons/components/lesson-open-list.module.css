@@ -36,3 +36,10 @@
   opacity: 0.35;
   cursor: default;
 }
+
+/* Dưới 640px menu quản trị dính trên cùng và còn hiện 80px, xem admin-layout.module.css. */
+@media (max-width: 640px) {
+  .sticky {
+    top: 80px;
+  }
+}
