@@ -1,3 +1,7 @@
+.frame {
+  container: table / inline-size;
+}
+
 .scroll {
   position: relative;
   overflow-x: auto;
@@ -55,7 +59,7 @@
   text-align: right;
 }
 
-@media (min-width: 641px) and (max-width: 1000px) {
+@container table (max-width: 860px) {
   .table th,
   .table td {
     padding-inline: 10px;
@@ -70,20 +74,21 @@
   white-space: nowrap;
 }
 
-@media (min-width: 641px) {
+@container table (min-width: 561px) {
   .table .nowrap > * {
     flex-wrap: nowrap;
   }
 }
 
-@media (min-width: 641px) and (max-width: 1399px) {
+@container table (max-width: 1060px) {
   .table .wideOnly {
     display: none;
   }
 }
 
-/* Màn hình hẹp: mỗi dòng thành một thẻ, tên cột đứng trước giá trị để không phải cuộn ngang. */
-@media (max-width: 640px) {
+/* Khung hẹp: mỗi dòng thành một thẻ, tên cột đứng trước giá trị để không phải cuộn ngang.
+   Đo theo khung chứa bảng nên vẫn đúng khi mở thanh bên hoặc tăng cỡ chữ. */
+@container table (max-width: 560px) {
   .scroll {
     overflow: visible;
     border: 0;
@@ -106,6 +111,7 @@
   }
 
   .table tr {
+    position: relative;
     padding: var(--space-1) var(--space-2);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
@@ -132,6 +138,34 @@
     align-items: center;
   }
 
+  /* Nhãn trạng thái và nút giữ đúng bề rộng của chữ. */
+  .table td[data-label] > :is(span, button, a) {
+    justify-self: start;
+  }
+
+  /* Cột ẩn ở dạng bảng vẫn hiện trong thẻ. */
+  .table td.lowPriority,
+  .table td.wideOnly {
+    display: grid;
+  }
+
+  /* Dòng chỉ có menu thao tác: đưa nút lên góc phải của thẻ. */
+  .table td.menuOnly[data-label] {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: block;
+    padding: 0;
+  }
+
+  .table td.menuOnly[data-label]::before {
+    content: none;
+  }
+
+  .table tr:has(.menuOnly) > :first-child {
+    padding-right: 52px;
+  }
+
   .table td[data-label]::before {
     color: var(--color-text-secondary);
     font-size: 14px;
@@ -140,5 +174,111 @@
 
   .table tbody tr:hover td {
     background: transparent;
+  }
+}
+
+/* Bảng nhiều cột: như trên nhưng đổi sớm hơn. */
+@container table (max-width: 760px) {
+  .wide .scroll {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .wide .table,
+  .wide .table tbody,
+  .wide .table tr {
+    display: block;
+  }
+
+  .wide .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .wide .table tr {
+    position: relative;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .wide .table tr + tr {
+    margin-top: var(--space-1);
+  }
+
+  .wide .table td,
+  .wide .table .right {
+    display: block;
+    padding: 6px 0;
+    border-top: 0;
+    text-align: left;
+  }
+
+  .wide .table td[data-label] {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Nhãn trạng thái và nút giữ đúng bề rộng của chữ. */
+  .wide .table td[data-label] > :is(span, button, a) {
+    justify-self: start;
+  }
+
+  /* Cột ẩn ở dạng bảng vẫn hiện trong thẻ. */
+  .wide .table td.lowPriority,
+  .wide .table td.wideOnly {
+    display: grid;
+  }
+
+  /* Dòng chỉ có menu thao tác: đưa nút lên góc phải của thẻ. */
+  .wide .table td.menuOnly[data-label] {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: block;
+    padding: 0;
+  }
+
+  .wide .table td.menuOnly[data-label]::before {
+    content: none;
+  }
+
+  .wide .table tr:has(.menuOnly) > :first-child {
+    padding-right: 52px;
+  }
+
+  .wide .table td[data-label]::before {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    content: attr(data-label);
+  }
+
+  .wide .table tbody tr:hover td {
+    background: transparent;
+  }
+}
+
+@container table (min-width: 600px) and (max-width: 760px) {
+  .wide .table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-2);
+  }
+
+  .wide .table td[data-label] {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .wide .table td:not([data-label], .menuOnly) {
+    grid-column: 1 / -1;
   }
 }

@@ -168,16 +168,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .itemHead {
+  .thumb {
+    width: 48px;
+  }
+}
+
+@media (max-width: 440px) {
+  .thumb {
+    display: none;
+  }
+
+  .itemHead:has(.courseName) {
     flex-wrap: wrap;
   }
 
-  .toggle,
   .courseName {
-    flex: 1 0 calc(100% - 52px);
+    flex-basis: calc(100% - 52px);
   }
 
-  .itemHead > :last-child {
-    margin-left: auto;
+  .courseName + .rowActions {
+    margin-left: 48px;
   }
 }

@@ -1,5 +1,4 @@
 .programs {
-  display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -48,8 +47,5 @@
 @media (max-width: 640px) {
   .programs {
     flex-wrap: nowrap;
-    margin-inline: calc(-1 * var(--space-2));
-    padding: 4px var(--space-2);
-    overflow-x: auto;
   }
 }

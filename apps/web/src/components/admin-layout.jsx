@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
 import { BookOpen, ClipboardList, Globe, History, LayoutDashboard, PhoneCall, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { AccountBar } from '../features/account/components/account-bar.jsx';
 import { cx } from '../utils/class-names.js';
 import { AppMain, SkipLink } from './app-main.jsx';
 import { Brand } from './brand.jsx';
+import { ScrollStrip } from './scroll-strip.jsx';
 import styles from './admin-layout.module.css';
 
 const NAV = [
@@ -20,25 +20,9 @@ const NAV = [
 const isCurrent = (pathname, { to, end, also }) => pathname === to || (!end && pathname.startsWith(`${to}/`)) || Boolean(also && pathname.startsWith(also));
 
 function AdminNav() {
-  const ref = useRef(null);
   const { pathname } = useLocation();
-
-  // Menu cuộn ngang trên điện thoại, cuộn dọc khi thiếu chiều cao, nên đưa mục đang mở vào giữa.
-  useEffect(() => {
-    const center = () => {
-      const nav = ref.current;
-      const current = nav.querySelector('[aria-current="page"]');
-      if (!current) return;
-      nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
-      nav.scrollTop = current.offsetTop - (nav.clientHeight - current.offsetHeight) / 2;
-    };
-    center();
-    window.addEventListener('resize', center);
-    return () => window.removeEventListener('resize', center);
-  }, [pathname]);
-
   return (
-    <nav ref={ref} aria-label="Menu quản trị" className={styles.nav}>
+    <ScrollStrip current={pathname} aria-label="Menu quản trị" className={styles.navStrip} trackClassName={styles.nav}>
       {NAV.map((item) => {
         const isActive = isCurrent(pathname, item);
         return (
@@ -48,7 +32,7 @@ function AdminNav() {
           </Link>
         );
       })}
-    </nav>
+    </ScrollStrip>
   );
 }
 

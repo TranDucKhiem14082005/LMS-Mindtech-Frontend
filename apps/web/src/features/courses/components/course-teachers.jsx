@@ -108,7 +108,7 @@ export function CourseTeachers({ courseId }) {
               { key: 'questions', header: 'Soạn câu hỏi', nowrap: true, render: ({ teacher, canManageQuestions }) => <QuestionPermission courseId={courseId} teacher={teacher} isAllowed={canManageQuestions} /> },
               { key: 'identity', header: 'Email / tên tài khoản', render: ({ teacher }) => identityOf(teacher) },
               { key: 'grantedAt', lowPriority: true, header: 'Phân công lúc', nowrap: true, render: ({ grantedAt }) => formatDateTime(grantedAt) },
-              { key: 'actions', header: 'Thao tác', hideHeader: true, align: 'right', render: ({ teacher }) => <Button onClick={() => setRevoking(teacher)} aria-label={`Thu hồi quyền: ${teacher.fullName}`}>Thu hồi</Button> },
+              { key: 'actions', header: 'Thao tác', hideHeader: true, align: 'right', nowrap: true, render: ({ teacher }) => <Button onClick={() => setRevoking(teacher)} aria-label={`Thu hồi quyền: ${teacher.fullName}`}>Thu hồi</Button> },
             ]}
           />
         )}

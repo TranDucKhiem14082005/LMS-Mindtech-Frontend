@@ -68,6 +68,7 @@ export function EnrollmentList({ courseId, prefix = '' }) {
         {({ data, meta }) => (
           <>
             <DataTable
+              isWide
               caption="Danh sách đăng ký khóa học"
               busy={query.isPlaceholderData}
               rows={data}

@@ -33,3 +33,23 @@ body {
 #root {
   min-height: calc(100dvh / var(--text-zoom));
 }
+
+:root {
+  scrollbar-color: var(--color-border-input) transparent;
+}
+
+/* Ô chọn mặc định của trình duyệt ở nền tối có màu xám nâu, không khớp bảng màu. */
+:root[data-theme='dark'] input:is([type='checkbox'], [type='radio']):not(:checked) {
+  border: 2px solid var(--color-border-input);
+  border-radius: 6px;
+  background: var(--color-bg);
+  appearance: none;
+}
+
+:root[data-theme='dark'] input[type='radio']:not(:checked) {
+  border-radius: var(--radius-full);
+}
+
+:root[data-theme='dark'] input:is([type='checkbox'], [type='radio']):not(:checked, :disabled):hover {
+  border-color: var(--color-link);
+}

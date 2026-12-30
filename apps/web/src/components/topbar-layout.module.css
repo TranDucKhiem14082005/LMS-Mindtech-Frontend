@@ -24,9 +24,13 @@
   text-decoration: none;
 }
 
-.nav {
-  display: flex;
+.navStrip {
+  --strip-bg: var(--color-bg);
+
   flex: 1;
+}
+
+.nav {
   gap: 4px;
 }
 
@@ -72,9 +76,19 @@
     padding-inline: var(--space-2);
   }
 
-  .nav {
-    order: 3;
+  .navStrip {
     flex-basis: 100%;
-    overflow-x: auto;
+    order: 3;
+  }
+}
+
+/* Logo và nhóm tài khoản nằm chung một hàng trên điện thoại. */
+@media (max-width: 480px) {
+  .home img {
+    height: 40px;
+  }
+
+  .home img + span {
+    display: none;
   }
 }
