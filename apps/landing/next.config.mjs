@@ -12,5 +12,5 @@ export default function nextConfig(phase) {
   if (phase !== PHASE_DEVELOPMENT_SERVER) return config;
 
   const api = process.env.API_INTERNAL_URL || 'http://localhost:4000';
-  return { ...config, rewrites: async () => [{ source: '/api/:path*', destination: `${api}/api/:path*` }] };
+  return { ...config, distDir: '.next-dev', rewrites: async () => [{ source: '/api/:path*', destination: `${api}/api/:path*` }] };
 }
