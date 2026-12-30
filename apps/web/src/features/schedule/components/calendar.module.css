@@ -1,0 +1,164 @@
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-card);
+  container: calendar / inline-size;
+}
+
+.toolbar,
+.period,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar {
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.heading {
+  margin-left: 4px;
+  font-size: 22px;
+}
+
+.views {
+  display: inline-flex;
+  padding: 3px;
+  border: var(--border-control) solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.view {
+  min-height: 34px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view:hover {
+  background: var(--color-surface-cool);
+}
+
+.view.active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dayTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.none {
+  color: var(--color-text-secondary);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-2);
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-navy);
+}
+
+.moved {
+  background: var(--color-accent-gold);
+}
+
+.extra {
+  background: var(--color-success);
+}
+
+.cancelled {
+  background: var(--color-border-input);
+}
+
+.week {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weekDay {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 0 var(--space-2);
+  padding: var(--space-1);
+  border-top: 1px solid var(--color-border);
+}
+
+.weekDay .dayTitle {
+  align-content: flex-start;
+  margin: 0;
+  padding-top: 2px;
+}
+
+.isToday {
+  border-radius: var(--radius-control);
+  background: var(--color-surface-cool);
+}
+
+.todayMark {
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-gold);
+  color: var(--color-on-gold);
+  font-size: 14px;
+}
+
+@container calendar (max-width: 680px) {
+  .weekDay {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .calendar {
+    padding: var(--space-1);
+  }
+
+  .heading {
+    font-size: 19px;
+  }
+}

@@ -65,7 +65,7 @@ export function ClassFormDialog({ courseId, courseClass, onClose }) {
         {values.status === 'upcoming' && <Alert>Giáo viên chỉ mở bài được khi lớp chuyển sang Đang học.</Alert>}
         {values.status === 'finished' && <Alert tone="warning">Lớp đã kết thúc không nhận thêm học sinh và không mở thêm bài.</Alert>}
         <TeacherPicker value={teachers} onChange={setTeachers} error={errors.fields.teacherIds} />
-        <TextareaField label="Ghi chú" hint="Ví dụ: lịch học, phòng học" rows={3} maxLength={2000} error={errors.fields.note} {...bind('note')} />
+        <TextareaField label="Ghi chú" hint="Ví dụ: phòng học, dụng cụ cần mang" rows={3} maxLength={2000} error={errors.fields.note} {...bind('note')} />
         <DialogActions>
           <Button onClick={onClose} disabled={mutation.isPending}>
             Hủy

@@ -317,6 +317,38 @@ await feature('Quy tắc lớp học', async () => {
   check((await call(admin, 'DELETE', `/classes/${empty.id}`)).status === 204, 'Không xóa được lớp trống');
 });
 
+await feature('Lịch học theo lớp', async () => {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+  const shift = (days) => new Date(Date.parse(today) + days * 864e5).toISOString().slice(0, 10);
+  const label = (day) => new RegExp(`${day.split('-').reverse().join('/')}, 1 buổi$`);
+  const [origin, moved] = [shift(7), shift(8)];
+  await call(admin, 'PATCH', `/classes/${group.id}`, { startDate: today });
+  await admin.goto(at('admin', `/courses/${course.id}/classes/${group.id}?tab=schedule&date=${origin}`));
+  await button(admin, 'Đặt giờ học').click();
+  const weekly = admin.getByRole('dialog');
+  await weekly.getByLabel('Ngày').selectOption(String(new Date(origin).getUTCDay() || 7));
+  await button(weekly, 'Lưu giờ học').click();
+  await seen(admin, 'Đã lưu giờ học mỗi tuần.');
+  await button(admin, label(origin)).waitFor();
+
+  await button(admin, /^Thao tác: buổi/).click();
+  await admin.getByRole('menuitem', { name: 'Đổi buổi' }).click();
+  await admin.getByLabel(/^Ngày học mới/).fill(moved);
+  await admin.getByLabel('Ghi chú').fill('Đổi phòng máy');
+  await button(admin, 'Lưu buổi mới').click();
+  await seen(admin, 'Đã đổi buổi học.');
+  await button(admin, label(moved)).waitFor();
+
+  for (const [page, role] of [[teacherPage, 'teacher'], [student, 'student']]) {
+    await page.goto(at(role, `/calendar?date=${moved}`));
+    await button(page, label(moved)).waitFor();
+    await seen(page, 'Đã dời');
+    await seen(page, 'Đổi phòng máy');
+    await shot(page, `calendar-${role}`);
+    check((await call(page, 'PUT', `/classes/${group.id}/schedule`, { slots: [] })).status === 403, 'Không phải Admin mà sửa được lịch');
+  }
+});
+
 await feature('Chuyển khóa khi đang chờ duyệt', async () => {
   const from = await create(admin, '/courses', { code: `MR1-${RUN}`, name: `Khóa đang chờ ${RUN}`, status: 'active' });
   const to = await create(admin, '/courses', { code: `MR2-${RUN}`, name: `Khóa chuyển đến ${RUN}`, status: 'active' });

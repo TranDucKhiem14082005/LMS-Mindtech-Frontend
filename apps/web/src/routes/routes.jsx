@@ -31,10 +31,12 @@ const ACCOUNT_ROUTES = [
 
 const TEACHER_NAV = [
   { to: '/teacher', label: 'Tổng quan', end: true },
+  { to: '/teacher/calendar', label: 'Lịch dạy' },
   { to: '/teacher/courses', label: 'Khóa học' },
 ];
 const STUDENT_NAV = [
   { to: '/student', label: 'Trang chủ', end: true },
+  { to: '/student/calendar', label: 'Lịch học' },
   { to: '/student/courses', label: 'Khóa học' },
   { to: '/student/progress', label: 'Kết quả của em', also: /^\/student\/courses\/[^/]+\/progress/ },
 ];
@@ -82,6 +84,7 @@ export const routes = [
         ),
         children: [
           { index: true, element: page(teacher, 'DashboardPage') },
+          { path: 'calendar', element: page(teacher, 'CalendarPage') },
           { path: 'courses', element: page(teacher, 'CoursesPage') },
           { path: 'courses/:courseId', element: page(teacher, 'CoursePage') },
           { path: 'courses/:courseId/students/:studentId', element: page(teacher, 'StudentProgressPage') },
@@ -100,6 +103,7 @@ export const routes = [
         ),
         children: [
           { index: true, element: page(student, 'DashboardPage') },
+          { path: 'calendar', element: page(student, 'CalendarPage') },
           { path: 'courses', element: page(student, 'CoursesPage') },
           { path: 'courses/register', element: page(student, 'CourseRegisterPage') },
           { path: 'courses/:courseId', element: page(student, 'CoursePage') },
