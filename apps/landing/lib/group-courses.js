@@ -11,6 +11,12 @@ export function groupCourses(courses) {
   return [...groups].map(([name, items]) => ({ name, items }));
 }
 
+// Admin đã chọn khóa nổi bật thì theo đúng thứ tự đã chọn, chưa chọn thì lấy khóa đầu của mỗi chương trình.
+export function pickFeatured(courses, ids) {
+  const chosen = ids.map((id) => courses.find((course) => course.id === id)).filter(Boolean);
+  return chosen.length > 0 ? chosen : groupCourses(courses).slice(0, 6).map(({ items }) => items[0]);
+}
+
 export const levelOf = ({ level }) => LEVELS[level] ?? null;
 
 export function gradesOf({ gradeFrom, gradeTo }) {
@@ -19,5 +25,10 @@ export function gradesOf({ gradeFrom, gradeTo }) {
   return gradeTo ? `Đến lớp ${gradeTo}` : null;
 }
 
-export const lengthOf = ({ overview, lessonCount }) =>
-  /^Thời lượng: (\d+ buổi)$/m.exec(overview ?? '')?.[1] ?? (lessonCount > 0 ? `${lessonCount} bài học` : null);
+export const durationOf = ({ sessionCount, sessionMinutes }) =>
+  sessionCount ? [`${sessionCount} buổi`, sessionMinutes && `${sessionMinutes} phút`].filter(Boolean).join(' x ') : null;
+
+export const sessionsOf = ({ fromSession, toSession }) => (fromSession === toSession ? `Buổi ${fromSession}` : `Buổi ${fromSession}-${toSession}`);
+
+export const lengthOf = ({ sessionCount, overview, lessonCount }) =>
+  (sessionCount ? `${sessionCount} buổi` : null) ?? /^Thời lượng: (\d+ buổi)$/m.exec(overview ?? '')?.[1] ?? (lessonCount > 0 ? `${lessonCount} bài học` : null);

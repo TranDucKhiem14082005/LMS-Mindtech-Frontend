@@ -13,7 +13,8 @@ import { EmptyState, QueryView } from '../../components/states.jsx';
 import { TabNav } from '../../components/tabs.jsx';
 import { CourseClasses } from '../../features/classes/components/course-classes.jsx';
 import { StudentRowActions } from '../../features/classes/components/student-row-actions.jsx';
-import { COURSE_PARTS } from '../../features/courses/components/course-info.jsx';
+import { CourseCurriculum, hasCurriculum } from '../../features/courses/components/course-curriculum.jsx';
+import { partsOf } from '../../features/courses/components/course-info.jsx';
 import { CourseTeachers } from '../../features/courses/components/course-teachers.jsx';
 import { CourseViewDialog } from '../../features/courses/components/course-view-dialog.jsx';
 import { DeleteCourseDialog } from '../../features/courses/components/delete-course-dialog.jsx';
@@ -24,7 +25,7 @@ import { AdminRoadmap } from '../../features/lessons/components/admin-roadmap.js
 import { exportLessonStats } from '../../features/progress/api/progress-api.js';
 import { LessonStatsTable } from '../../features/progress/components/lesson-stats-table.jsx';
 import { StudentProgressList } from '../../features/progress/components/student-progress-list.jsx';
-import { formatGrades } from '../../utils/format.js';
+import { formatGrades, formatLength } from '../../utils/format.js';
 import { COURSE_LEVEL, COURSE_STATUS } from '../../utils/labels.js';
 import styles from './course-detail-page.module.css';
 
@@ -39,12 +40,14 @@ const tabsOf = ({ classCount, lessonCount, studentCount }) => [
 
 function CourseMeta({ course }) {
   const grades = formatGrades(course);
+  const length = formatLength(course);
   return (
     <>
       <span>{course.code}</span>
       <StatusBadge map={COURSE_STATUS} value={course.status} />
       {course.level && <StatusBadge map={COURSE_LEVEL} value={course.level} />}
       {grades && <span>{grades}</span>}
+      {length && <span>{length}</span>}
       {course.program && <span>{course.program.name}</span>}
       {course.previous && <span>Học sau: {course.previous.name}</span>}
     </>
@@ -74,10 +77,15 @@ function StudentsTab({ course }) {
 }
 
 function IntroTab({ course }) {
-  const parts = COURSE_PARTS.map(([key, label]) => [label, course[key]]).filter(([, text]) => text);
+  const parts = partsOf(course);
+  const isStructured = hasCurriculum(course);
   return (
     <Section title="Giới thiệu khóa học" description={course.isPublic ? 'Đang công khai trên trang giới thiệu khi khóa hoạt động.' : 'Chưa công khai trên trang giới thiệu.'}>
-      {parts.length > 0 ? <DetailList items={parts} /> : <EmptyState title="Chưa có phần giới thiệu">Bấm Sửa thông tin để viết mô tả, mục tiêu và đối tượng phù hợp.</EmptyState>}
+      {parts.length === 0 && !isStructured && <EmptyState title="Chưa có phần giới thiệu">Bấm Sửa thông tin để viết mô tả, mục tiêu và khung chương trình.</EmptyState>}
+      <div className={styles.intro}>
+        {parts.length > 0 && <DetailList items={parts} />}
+        {isStructured && <CourseCurriculum course={course} />}
+      </div>
     </Section>
   );
 }

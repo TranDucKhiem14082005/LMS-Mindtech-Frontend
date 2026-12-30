@@ -29,15 +29,24 @@
   text-decoration: none;
 }
 
-.nav {
-  display: flex;
-  flex: 1;
+.navStrip {
+  display: contents;
+}
+
+/* Chỉ menu cuộn khi thiếu chỗ (chữ lớn, màn hình thấp); logo và phần tài khoản luôn đứng yên. */
+.nav.nav {
+  flex: 1 1 0;
   flex-direction: column;
   gap: 4px;
+  min-height: 144px;
+  overflow: hidden auto;
+  scrollbar-color: rgb(255 255 255 / 35%) transparent;
+  scrollbar-width: thin;
 }
 
 .link {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-1);
   min-height: 48px;
@@ -46,6 +55,10 @@
   color: var(--color-on-brand-muted);
   font-weight: 600;
   text-decoration: none;
+}
+
+.link:focus-visible {
+  outline-offset: -3px;
 }
 
 .link:hover {
@@ -66,7 +79,6 @@
 /* Chuông, cài đặt và đăng xuất nằm chung một hàng dưới tên người dùng. */
 @media (min-width: 1200px) {
   .account.account > div > button {
-    flex: 1;
     justify-content: center;
     padding-inline: 6px;
     font-size: 14px;
@@ -92,11 +104,15 @@
     height: auto;
   }
 
+  .nav.nav {
+    width: 100%;
+  }
+
   .link {
     flex-direction: column;
     gap: 4px;
     justify-content: center;
-    width: 96px;
+    width: 100%;
     min-height: 64px;
     padding: 0 4px;
     text-align: center;
@@ -122,8 +138,14 @@
   }
 
   .home {
+    flex: 1 1 0;
+    min-width: 0;
     min-height: 60px;
     padding-left: var(--space-2);
+  }
+
+  .home img {
+    max-width: 100%;
   }
 
   .account {
@@ -131,16 +153,22 @@
     border: 0;
   }
 
-  .nav {
-    position: relative;
+  .navStrip {
+    --strip-bg: var(--color-brand-soft);
+
+    display: block;
     flex: 1 0 100%;
-    flex-direction: row;
     order: 3;
-    gap: 4px;
     max-width: 100%;
-    padding: 6px var(--space-1);
-    overflow-x: auto;
     border-top: 1px solid rgb(255 255 255 / 18%);
+  }
+
+  .nav.nav {
+    flex-direction: row;
+    gap: 4px;
+    min-height: 0;
+    padding: 6px var(--space-1);
+    overflow: auto hidden;
     scrollbar-width: none;
   }
 
@@ -153,9 +181,5 @@
     padding: 0 14px;
     font-size: 16px;
     white-space: nowrap;
-  }
-
-  .link:focus-visible {
-    outline-offset: -3px;
   }
 }

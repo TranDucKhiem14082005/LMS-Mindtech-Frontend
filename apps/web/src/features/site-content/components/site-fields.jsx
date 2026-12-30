@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import { ChevronDown, Plus, Trash2 } from 'lucide-react';
+import { Button } from '../../../components/button.jsx';
+import { SelectField, TextareaField, TextField } from '../../../components/fields.jsx';
+import { ReorderButtons } from '../../../components/reorder-buttons.jsx';
+import { SortableList } from '../../../components/sortable-list.jsx';
+import { newItem } from '../site-form.js';
+import { ICON_OPTIONS, iconOf } from '../site-icons.js';
+import { imageSrc } from '../site-images.js';
+import { FeaturedCourses } from './featured-courses.jsx';
+import { ImageField } from './image-field.jsx';
+import styles from './site-form.module.css';
+
+function IconField({ value, onChange, ...rest }) {
+  const Icon = iconOf(value);
+  return (
+    <div className={styles.iconField}>
+      <span className={styles.icon}>
+        <Icon size={24} aria-hidden="true" />
+      </span>
+      <SelectField options={ICON_OPTIONS} value={value} onChange={(event) => onChange(event.target.value)} {...rest} />
+    </div>
+  );
+}
+
+function SiteField({ field, value, error, errors, path, onChange }) {
+  const { name, label, hint, type, required, rows, maxLength, isOptional } = field;
+  if (type === 'list') return <ListField field={field} items={value} errors={errors} path={path} onChange={onChange} />;
+  if (type === 'image') return <ImageField name={name} label={label} hint={hint} isOptional={isOptional} value={value} error={error} onChange={onChange} />;
+  if (type === 'courses') return <FeaturedCourses field={field} ids={value} error={error} onChange={onChange} />;
+  if (type === 'icon') return <IconField label={label} value={value} error={error} onChange={onChange} />;
+  const shared = { label, hint, required, maxLength, error, value, onChange: (event) => onChange(event.target.value) };
+  if (type === 'lines') return <TextareaField rows={4} {...shared} />;
+  if (type === 'textarea') return <TextareaField rows={rows} {...shared} />;
+  return <TextField {...shared} />;
+}
+
+export function SiteFields({ fields, values, errors, prefix = '', onChange }) {
+  return fields.map((field) => {
+    const path = `${prefix}${field.name}`;
+    return <SiteField key={field.name} field={field} path={path} value={values[field.name]} error={errors[path]} errors={errors} onChange={(value) => onChange(field.name, value)} />;
+  });
+}
+
+function ItemPicture({ item }) {
+  if (item.image) return <img src={imageSrc(item.image)} alt="" className={styles.thumb} />;
+  if (!item.icon) return null;
+  const Icon = iconOf(item.icon);
+  return <Icon size={24} aria-hidden="true" className={styles.itemIcon} />;
+}
+
+function ListField({ field, items, errors, path, onChange }) {
+  const { label, itemLabel, fields, max } = field;
+  const [openIds, setOpenIds] = useState([]);
+  const nameOf = (item, index) => (item.title ?? item.name).trim() || `${itemLabel} ${index + 1}`;
+  const hasError = (index) => Object.keys(errors).some((key) => key.startsWith(`${path}.${index}.`));
+  const toggle = (id) => setOpenIds((ids) => (ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]));
+  const moveTo = (from, to) => {
+    const next = [...items];
+    next.splice(to, 0, ...next.splice(from, 1));
+    onChange(next);
+  };
+  const add = () => {
+    const item = newItem(fields);
+    onChange([...items, item]);
+    setOpenIds((ids) => [...ids, item.id]);
+  };
+
+  return (
+    <div role="group" aria-label={label} className={styles.listField}>
+      <p className={styles.label} aria-hidden="true">
+        {label} <span className={styles.count}>({items.length})</span>
+      </p>
+      {items.length === 0 && <p className={styles.empty}>Chưa có {itemLabel} nào, phần này sẽ được ẩn trên trang.</p>}
+      <SortableList items={items} nameOf={nameOf} onMove={moveTo} className={styles.items} rowClassName={styles.item}>
+        {(item, index, handle) => {
+          const name = nameOf(item, index);
+          const isOpen = openIds.includes(item.id) || hasError(index);
+          return (
+            <>
+              <div className={styles.itemHead}>
+                {handle}
+                <button type="button" className={styles.toggle} aria-expanded={isOpen} onClick={() => toggle(item.id)}>
+                  <ItemPicture item={item} />
+                  <strong className={styles.name}>{name}</strong>
+                  <ChevronDown size={22} aria-hidden="true" />
+                </button>
+                <ReorderButtons id={item.id} name={name} index={index} count={items.length} onMove={(from, step) => moveTo(from, from + step)} />
+              </div>
+              {isOpen && (
+                <div className={styles.itemBody}>
+                  <SiteFields
+                    fields={fields}
+                    values={item}
+                    errors={errors}
+                    prefix={`${path}.${index}.`}
+                    onChange={(key, value) => onChange((current) => current.map((other) => (other.id === item.id ? { ...other, [key]: value } : other)))}
+                  />
+                  <div>
+                    <Button icon={Trash2} aria-label={`Bỏ ${itemLabel}: ${name}`} onClick={() => onChange(items.filter(({ id }) => id !== item.id))}>
+                      Bỏ {itemLabel}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
+          );
+        }}
+      </SortableList>
+      <div>
+        <Button icon={Plus} disabled={items.length >= max} onClick={add}>
+          Thêm {itemLabel}
+        </Button>
+      </div>
+    </div>
+  );
+}

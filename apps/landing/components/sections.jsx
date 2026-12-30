@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { TRIAL_HREF } from '../lib/content.js';
+import { iconOf } from '../lib/icons.js';
 import styles from './page.module.css';
 
 export function Band({ tone, id, title, lead, children }) {
@@ -33,24 +34,26 @@ export function PageHero({ eyebrow, title, facts = [], lead, image, children }) 
   );
 }
 
-export function IconCard({ icon: Icon, title, children }) {
+export function IconCard({ icon, title, footer, children }) {
+  const Icon = iconOf(icon);
   return (
     <li className={styles.iconCard}>
       <span className={styles.circle}><Icon size={28} aria-hidden="true" /></span>
       <h3 className={styles.cardTitle}>{title}</h3>
       {children && <p>{children}</p>}
+      {footer}
     </li>
   );
 }
 
-export function TrialCta({ title = 'Chưa biết con nên bắt đầu từ khóa nào?', text = 'MindTech sẽ tư vấn lộ trình phù hợp dựa trên độ tuổi, năng lực hiện tại và sở thích của học sinh.' }) {
+export function TrialCta({ content: { ctaTitle, ctaText } }) {
   return (
     <section className={styles.band} aria-label="Đăng ký tư vấn">
       <div className={styles.inner}>
         <div className={styles.cta}>
           <div>
-            <h2 className={styles.title}>{title}</h2>
-            <p className={styles.lead}>{text}</p>
+            <h2 className={styles.title}>{ctaTitle}</h2>
+            <p className={styles.lead}>{ctaText}</p>
           </div>
           <Link href={TRIAL_HREF} className={`${styles.button} ${styles.gold}`}>Đăng ký học thử</Link>
         </div>

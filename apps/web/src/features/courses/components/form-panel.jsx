@@ -23,7 +23,7 @@ export function FieldRow({ children }) {
 
 export function SaveBar({ isSticky, note, children }) {
   return (
-    <div className={cx(styles.saveBar, isSticky && styles.sticky)}>
+    <div className={cx(styles.saveBar, isSticky && styles.sticky)} data-sticky-bar={isSticky || undefined}>
       <p className={styles.note} role="status">
         {note}
       </p>

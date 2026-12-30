@@ -69,6 +69,7 @@ test('học sinh chưa có khóa: gửi yêu cầu, phải chờ cấp quyền',
     'GET /auth/session': data(USERS.student),
     'GET /courses': list([]),
     'GET /public/courses': list([publicCourse('c1', 'Robotics'), publicCourse('c2', 'Lập trình'), publicCourse('c3', 'In 3D')]),
+    'GET /public/courses/c1': data(publicCourse('c1', 'Robotics')),
     'GET /me/enrollments': () => data(enrollments),
     'POST /me/enrollments': ({ body }) => {
       const created = { id: 'e1', status: 'pending', course: { id: body.courseId, code: 'c1', name: 'Robotics' }, createdAt: AT, updatedAt: AT };
@@ -89,7 +90,7 @@ test('học sinh chưa có khóa: gửi yêu cầu, phải chờ cấp quyền',
   expect(container.querySelector('img[src="/api/v1/public/courses/c1/thumbnail"]')).not.toBeNull();
 
   await user.click(screen.getByRole('button', { name: 'Xem giới thiệu khóa Robotics' }));
-  expect(within(screen.getByRole('dialog', { name: 'Robotics' })).getByText('Lắp robot')).toBeInTheDocument();
+  expect(await within(screen.getByRole('dialog', { name: 'Robotics' })).findByText('Lắp robot')).toBeInTheDocument();
 });
 
 test('đăng ký đã chuyển khóa thì ghi khóa mới, không ghi đã dừng hoặc đã hủy', async () => {

@@ -55,6 +55,7 @@ export function StudentProgressList({ courseId, basePath, isAdmin = false, class
         {({ data, meta }) => (
           <>
             <DataTable
+              isWide
               caption="Tiến trình học sinh"
               busy={query.isPlaceholderData}
               rows={data}
@@ -86,7 +87,7 @@ export function StudentProgressList({ courseId, basePath, isAdmin = false, class
                   ),
                 },
                 { key: 'score', header: 'Điểm ôn tập TB', align: 'right', render: ({ averageBestPercent }) => formatPercent(averageBestPercent) },
-                renderActions && { key: 'actions', sticky: true, header: 'Thao tác', nowrap: true, render: renderActions },
+                renderActions && { key: 'actions', sticky: true, menuOnly: true, header: 'Thao tác', nowrap: true, render: renderActions },
               ].filter(Boolean)}
             />
             <Pagination meta={meta} unit="học sinh" onChange={(page) => setParam('page', page)} />

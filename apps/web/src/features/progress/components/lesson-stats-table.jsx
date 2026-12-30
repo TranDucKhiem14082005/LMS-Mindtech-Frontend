@@ -12,6 +12,7 @@ export function LessonStatsTable({ courseId, classId }) {
     <QueryView query={query} isEmpty={({ lessons }) => lessons.length === 0} empty={<EmptyState title="Chưa có bài học để thống kê" />}>
       {({ studentCount, lessons }) => (
         <DataTable
+          isWide
           caption="Kết quả theo bài học"
           rows={lessons}
           rowKey={({ id }) => id}

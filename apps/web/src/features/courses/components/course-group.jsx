@@ -11,7 +11,7 @@ import { cx } from '../../../utils/class-names.js';
 import { formatGrades } from '../../../utils/format.js';
 import { COURSE_LEVEL, COURSE_STATUS } from '../../../utils/labels.js';
 import { orderProgramCourses } from '../../programs/api/programs-api.js';
-import { replaceInProgram } from '../course-groups.js';
+import { isOnLanding, replaceInProgram } from '../course-groups.js';
 import { ALL_COURSES_KEY } from '../hooks/use-course.js';
 import styles from './course-group.module.css';
 
@@ -25,7 +25,7 @@ function Stat({ value, unit }) {
   );
 }
 
-function CourseText({ course, isStretched }) {
+function CourseText({ course, isStretched, isHidden }) {
   const grades = formatGrades(course);
   return (
     <div className={styles.main}>
@@ -38,6 +38,7 @@ function CourseText({ course, isStretched }) {
         <span>{course.code}</span>
         {grades && <strong className={styles.grades}>{grades}</strong>}
         {course.previous && <span>Học sau: {course.previous.name}</span>}
+        {isHidden && <span>Đang ẩn trên trang giới thiệu</span>}
       </p>
     </div>
   );
@@ -103,8 +104,11 @@ function SortableCourses({ program, courses }) {
             <span className={styles.order} aria-hidden="true">
               {index + 1}
             </span>
-            <CourseText course={course} />
-            <div className={styles.actions}>
+            <CourseText course={course} isHidden={!isOnLanding(course)} />
+            <div className={cx(styles.actions, styles.sortActions)}>
+              <ButtonLink icon={Pencil} to={`/admin/courses/${course.id}/edit`} aria-label={`Sửa khóa học: ${course.name}`}>
+                Sửa
+              </ButtonLink>
               <ReorderButtons id={course.id} name={course.name} index={index} count={courses.length} onMove={move} />
             </div>
           </>

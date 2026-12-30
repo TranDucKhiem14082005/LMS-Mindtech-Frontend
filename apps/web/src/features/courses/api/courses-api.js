@@ -3,6 +3,7 @@ import { api, toQuery, unwrap } from '../../../services/api-client.js';
 export const listCourses = (params, signal) => api.get(`/courses${toQuery(params)}`, { signal });
 export const listPublicCourses = (params, signal) => api.get(`/public/courses${toQuery(params)}`, { signal });
 export const getCourse = (id, signal) => api.get(`/courses/${id}`, { signal }).then(unwrap);
+export const getPublicCourse = (id, signal) => api.get(`/public/courses/${id}`, { signal }).then(unwrap);
 export const createCourse = (body) => api.post('/courses', body).then(unwrap);
 export const updateCourse = (id, body) => api.patch(`/courses/${id}`, body).then(unwrap);
 export const uploadThumbnail = (id, file, options) => {

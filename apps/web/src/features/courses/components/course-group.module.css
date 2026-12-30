@@ -189,6 +189,11 @@
   z-index: 1;
 }
 
+.sortActions {
+  display: flex;
+  gap: 8px;
+}
+
 @container (max-width: 879px) {
   .row:not(.sorting) {
     grid-template-columns: 36px minmax(0, 1fr) auto;
@@ -221,8 +226,12 @@
   }
 
   .sorting {
-    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-columns: 44px minmax(0, 1fr);
     padding-inline: 4px;
+  }
+
+  .sortActions {
+    grid-column: 2;
   }
 
   .sorting .order {

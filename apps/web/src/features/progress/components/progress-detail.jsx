@@ -24,6 +24,7 @@ export function StudentProgressDetail({ progress }) {
     <>
       <ProgressSummaryCard summary={progress.summary} />
       <DataTable
+        isWide
         caption={`Kết quả từng bài của ${progress.student.fullName}`}
         rows={progress.lessons}
         rowKey={({ lessonId }) => lessonId}

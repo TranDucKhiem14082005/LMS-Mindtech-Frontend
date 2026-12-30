@@ -1,17 +1,16 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
+import { CourseCurriculum, CourseFacts } from '../../../components/course-curriculum.jsx';
 import { CourseImage } from '../../../components/course-image.jsx';
 import { ApiDownNotice } from '../../../components/notice.jsx';
 import styles from '../../../components/page.module.css';
 import { PageHero, TrialCta } from '../../../components/sections.jsx';
 import { APP_URL } from '../../../lib/config.js';
 import { gradesOf, lengthOf, levelOf } from '../../../lib/group-courses.js';
-import { getCourse } from '../../../lib/public-api.js';
+import { getCourse, getSite } from '../../../lib/public-api.js';
 
 const PARTS = [
-  ['objectives', 'Mục tiêu đào tạo'],
-  ['audience', 'Đối tượng phù hợp'],
   ['prerequisites', 'Yêu cầu đầu vào'],
   ['overview', 'Nội dung tổng quan'],
 ];
@@ -24,7 +23,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function CoursePage({ params }) {
-  const result = await getCourse(params.id);
+  const [result, { general }] = await Promise.all([getCourse(params.id), getSite()]);
   if (result.status === 'not-found') notFound();
   if (result.status === 'error') {
     return (
@@ -39,6 +38,7 @@ export default async function CoursePage({ params }) {
 
   const course = result.data;
   const parts = PARTS.filter(([key]) => course[key]);
+  const hasFacts = Boolean(course.audience || course.objectives || course.sessionCount);
   const facts = [levelOf(course), gradesOf(course), lengthOf(course)].filter(Boolean);
   return (
     <>
@@ -49,19 +49,25 @@ export default async function CoursePage({ params }) {
         <Link href={`/lien-he?khoa=${course.id}#dang-ky-hoc-thu`} className={`${styles.button} ${styles.gold}`}>Đăng ký học thử</Link>
         <a href={APP_URL} className={`${styles.button} ${styles.onDark}`}>Đăng nhập để học</a>
       </PageHero>
-      {parts.length > 0 && (
+      {(hasFacts || parts.length > 0) && (
         <section className={`${styles.band} ${styles.tinted}`} aria-label="Thông tin khóa học">
-          <div className={`${styles.inner} ${styles.parts}`}>
-            {parts.map(([key, label]) => (
-              <section key={key} className={styles.iconCard} aria-label={label}>
-                <h2 className={styles.cardTitle}>{label}</h2>
-                <p className={styles.text}>{course[key]}</p>
-              </section>
-            ))}
+          <div className={`${styles.inner} ${styles.stack}`}>
+            <CourseFacts course={course} />
+            {parts.length > 0 && (
+              <div className={styles.parts}>
+                {parts.map(([key, label]) => (
+                  <section key={key} className={styles.iconCard} aria-label={label}>
+                    <h2 className={styles.cardTitle}>{label}</h2>
+                    <p className={styles.text}>{course[key]}</p>
+                  </section>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}
-      <TrialCta />
+      {course.curriculum && <CourseCurriculum curriculum={course.curriculum} />}
+      <TrialCta content={general} />
     </>
   );
 }

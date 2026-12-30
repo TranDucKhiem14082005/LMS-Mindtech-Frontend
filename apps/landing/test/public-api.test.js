@@ -1,7 +1,9 @@
 import { courseImageName } from '@mindtech/design-tokens/course-image-name.js';
+import { mergeSiteContent, SITE_DEFAULTS } from '@mindtech/design-tokens/site-content.js';
 import { afterEach, expect, test, vi } from 'vitest';
+import { phoneHref, splitBold, splitParagraphs } from '../lib/content.js';
 import { createPublicApi } from '../lib/create-public-api.js';
-import { gradesOf, groupCourses, lengthOf, levelOf } from '../lib/group-courses.js';
+import { durationOf, gradesOf, groupCourses, lengthOf, levelOf, sessionsOf, pickFeatured } from '../lib/group-courses.js';
 import { listHref, readListParams } from '../lib/list-params.js';
 
 const api = createPublicApi('http://api.test');
@@ -47,6 +49,12 @@ test('nhóm khóa theo chương trình, giữ đúng thứ tự API trả về',
   expect(groups.map(({ name, items }) => [name, items.map(({ id }) => id)])).toEqual([['Robotics', [1]], ['Lập trình', [2, 3]], ['Khóa học khác', [4]]]);
 });
 
+test('khóa nổi bật: theo thứ tự Admin chọn, chưa chọn hoặc đã ẩn hết thì lấy khóa đầu mỗi chương trình', () => {
+  const courses = [{ id: 1, category: 'A' }, { id: 2, category: 'A' }, { id: 3, category: 'B' }];
+  const ids = (chosen) => pickFeatured(courses, chosen).map(({ id }) => id);
+  expect([ids([3, 9, 2]), ids([]), ids([9])]).toEqual([[3, 2], [1, 3], [1, 3]]);
+});
+
 test('trình độ, khối lớp và thời lượng của khóa', () => {
   expect(['basic', 'intermediate', 'advanced', null].map((level) => levelOf({ level }))).toEqual(['Cơ bản', 'Trung cấp', 'Nâng cao', null]);
   const grades = (gradeFrom, gradeTo) => gradesOf({ gradeFrom, gradeTo });
@@ -54,9 +62,25 @@ test('trình độ, khối lớp và thời lượng của khóa', () => {
   expect(lengthOf({ overview: 'Thời lượng: 28 buổi', lessonCount: 3 })).toBe('28 buổi');
   expect(lengthOf({ overview: null, lessonCount: 3 })).toBe('3 bài học');
   expect(lengthOf({ overview: '', lessonCount: 0 })).toBeNull();
+  expect(lengthOf({ sessionCount: 20, overview: 'Thời lượng: 32 buổi', lessonCount: 9 })).toBe('20 buổi');
+  expect([durationOf({ sessionCount: 20, sessionMinutes: 90 }), durationOf({ sessionCount: 20 }), durationOf({})]).toEqual(['20 buổi x 90 phút', '20 buổi', null]);
+  expect([sessionsOf({ fromSession: 5, toSession: 5 }), sessionsOf({ fromSession: 6, toSession: 9 })]).toEqual(['Buổi 5', 'Buổi 6-9']);
 });
 
 test('chọn ảnh minh họa theo tên rồi đến danh mục', () => {
   const image = (name, category) => courseImageName({ name, category });
   expect([image('Thiết kế 3D Cơ bản', 'Thiết kế số & 3D'), image('Scratch AI', 'Lập trình'), image('AI for School', ''), image('Khóa mới', 'Robotics & IoT'), image('Khóa mới', null)]).toEqual(['3d', 'coding', 'ai', 'robotics', 'digital']);
+});
+
+test('nội dung Landing: phần Admin đã sửa thay phần gốc, phần khác và trường mới giữ nguyên', () => {
+  const merged = mergeSiteContent({ contact: { title: 'Mới' } });
+  expect(merged.contact).toEqual({ title: 'Mới', lead: SITE_DEFAULTS.contact.lead, blocks: [] });
+  expect(merged.home).toEqual(SITE_DEFAULTS.home);
+  expect(mergeSiteContent(undefined)).toEqual(SITE_DEFAULTS);
+});
+
+test('số điện thoại, đoạn văn và chữ đậm', () => {
+  expect([phoneHref('0384 172 272'), phoneHref('+84 384.172.272')]).toEqual(['tel:+84384172272', 'tel:+84384172272']);
+  expect(splitParagraphs('Một\n\n\nHai\r\n\r\nBa\nbốn\n')).toEqual(['Một', 'Hai', 'Ba\nbốn']);
+  expect(splitBold('a **b** <c>')).toEqual([{ text: 'a ', isBold: false }, { text: 'b', isBold: true }, { text: ' <c>', isBold: false }]);
 });

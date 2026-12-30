@@ -6,6 +6,7 @@ import { ActionMenu } from '../../components/action-menu.jsx';
 import { Badge } from '../../components/badge.jsx';
 import { Button } from '../../components/button.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
+import { ScrollStrip } from '../../components/scroll-strip.jsx';
 import { QueryView } from '../../components/states.jsx';
 import { LessonClasses } from '../../features/classes/components/lesson-classes.jsx';
 import { AssetManager } from '../../features/lessons/components/asset-manager.jsx';
@@ -26,14 +27,14 @@ function goToPart(id) {
 
 function PartNav({ parts }) {
   return (
-    <nav aria-label="Các phần của bài học" className={styles.nav}>
+    <ScrollStrip aria-label="Các phần của bài học" className={styles.nav} trackClassName={styles.parts}>
       {parts.map(({ id, text, count }) => (
         <button key={id} type="button" className={styles.jump} onClick={() => goToPart(id)}>
           {text}
           {count !== undefined && <span className={styles.count}>{count}</span>}
         </button>
       ))}
-    </nav>
+    </ScrollStrip>
   );
 }
 

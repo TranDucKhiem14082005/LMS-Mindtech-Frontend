@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { BookOpen, ClipboardList, History, LayoutDashboard, PhoneCall, Users } from 'lucide-react';
+import { BookOpen, ClipboardList, Globe, History, LayoutDashboard, PhoneCall, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { AccountBar } from '../features/account/components/account-bar.jsx';
 import { cx } from '../utils/class-names.js';
 import { AppMain, SkipLink } from './app-main.jsx';
 import { Brand } from './brand.jsx';
+import { ScrollStrip } from './scroll-strip.jsx';
 import styles from './admin-layout.module.css';
 
 const NAV = [
@@ -13,29 +13,16 @@ const NAV = [
   { to: '/admin/courses', label: 'Khóa học', icon: BookOpen, also: '/admin/lessons/' },
   { to: '/admin/enrollments', label: 'Đăng ký', icon: ClipboardList },
   { to: '/admin/consultations', label: 'Học thử', icon: PhoneCall },
+  { to: '/admin/site', label: 'Trang giới thiệu', icon: Globe },
   { to: '/admin/audit-logs', label: 'Nhật ký', icon: History },
 ];
 
 const isCurrent = (pathname, { to, end, also }) => pathname === to || (!end && pathname.startsWith(`${to}/`)) || Boolean(also && pathname.startsWith(also));
 
 function AdminNav() {
-  const ref = useRef(null);
   const { pathname } = useLocation();
-
-  // Trên điện thoại menu là một hàng cuộn ngang, nên đưa mục đang mở vào giữa.
-  useEffect(() => {
-    const center = () => {
-      const nav = ref.current;
-      const current = nav.querySelector('[aria-current="page"]');
-      if (current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
-    };
-    center();
-    window.addEventListener('resize', center);
-    return () => window.removeEventListener('resize', center);
-  }, [pathname]);
-
   return (
-    <nav ref={ref} aria-label="Menu quản trị" className={styles.nav}>
+    <ScrollStrip current={pathname} aria-label="Menu quản trị" className={styles.navStrip} trackClassName={styles.nav}>
       {NAV.map((item) => {
         const isActive = isCurrent(pathname, item);
         return (
@@ -45,7 +32,7 @@ function AdminNav() {
           </Link>
         );
       })}
-    </nav>
+    </ScrollStrip>
   );
 }
 

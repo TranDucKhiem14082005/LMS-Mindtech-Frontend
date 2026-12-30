@@ -3,6 +3,7 @@ import { ArrowDownUp, Check, Layers, Plus } from 'lucide-react';
 import { Button, ButtonLink } from '../../components/button.jsx';
 import { FilterBar, FilterSelect, SearchField } from '../../components/filter-bar.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
+import { ScrollStrip } from '../../components/scroll-strip.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
 import { CourseGroup } from '../../features/courses/components/course-group.jsx';
 import { CourseViewDialog } from '../../features/courses/components/course-view-dialog.jsx';
@@ -23,13 +24,13 @@ const keyOf = ({ id }) => id ?? UNASSIGNED;
 function ProgramPicker({ groups, total, value, onChange }) {
   const options = [{ key: '', name: 'Tất cả', count: total }, ...groups.map(({ program, courses }) => ({ key: keyOf(program), name: program.name, count: courses.length }))];
   return (
-    <div className={styles.programs} role="group" aria-label="Chọn chương trình">
+    <ScrollStrip as="div" current={value} role="group" aria-label="Chọn chương trình" trackClassName={styles.programs}>
       {options.map(({ key, name, count }) => (
         <button key={key} type="button" className={cx(styles.program, value === key && styles.selected)} aria-pressed={value === key} onClick={() => onChange(key)}>
           {name} <span className={styles.programCount}>{count}</span>
         </button>
       ))}
-    </div>
+    </ScrollStrip>
   );
 }
 

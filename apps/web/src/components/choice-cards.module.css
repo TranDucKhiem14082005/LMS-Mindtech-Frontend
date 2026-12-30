@@ -5,9 +5,14 @@
 }
 
 .list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
+}
+
+/* Đủ chỗ thì nằm chung một hàng, không đủ thì xếp dọc hết, không để lẻ một ô. */
+.list > * {
+  flex: 1 1 calc((660px - 100%) * 999);
 }
 
 .card {

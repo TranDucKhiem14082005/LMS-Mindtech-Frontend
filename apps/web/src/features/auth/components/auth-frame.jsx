@@ -3,11 +3,10 @@ import { useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Brand } from '../../../components/brand.jsx';
 import { Loading } from '../../../components/states.jsx';
+import { LANDING_URL } from '../../../utils/landing-url.js';
 import { destinationAfterLogin } from '../../../utils/role-paths.js';
 import { useAuth } from '../hooks/auth-provider.jsx';
 import styles from './auth-frame.module.css';
-
-const LANDING_URL = import.meta.env.VITE_LANDING_URL || (import.meta.env.DEV ? 'http://localhost:3000/' : '/');
 
 export function AuthFrame({ title, lead, footer, children }) {
   const { status, user } = useAuth();

@@ -14,7 +14,7 @@ import { listMyEnrollments } from '../../features/enrollments/api/enrollments-ap
 import { MyEnrollmentStatus, RequestEnrollment } from '../../features/enrollments/components/request-enrollment.jsx';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
-import { formatDate } from '../../utils/format.js';
+import { formatDate, formatGrades, formatLength } from '../../utils/format.js';
 import { ClassLine } from './class-line.jsx';
 import styles from './student-pages.module.css';
 
@@ -68,7 +68,7 @@ export function CourseRegisterPage() {
               <CourseGrid>
                 {data.map((course) => (
                   <CourseCard key={course.id} course={course} isPublic>
-                    <p>{course.lessonCount} bài học</p>
+                    <p>{[formatGrades(course), formatLength(course) || `${course.lessonCount} bài học`].filter(Boolean).join(' - ')}</p>
                     <Button onClick={() => setIntroOf(course)} aria-label={`Xem giới thiệu khóa ${course.name}`}>
                       Xem giới thiệu
                     </Button>

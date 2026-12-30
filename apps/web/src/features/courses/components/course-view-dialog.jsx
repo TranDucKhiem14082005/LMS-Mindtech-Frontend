@@ -4,7 +4,7 @@ import { Button, ButtonLink } from '../../../components/button.jsx';
 import { DetailList } from '../../../components/detail-list.jsx';
 import { Dialog, DialogActions } from '../../../components/dialog.jsx';
 import formStyles from '../../../components/form.module.css';
-import { formatDateTime, formatGrades } from '../../../utils/format.js';
+import { formatDateTime, formatGrades, formatLength } from '../../../utils/format.js';
 import { COURSE_LEVEL, COURSE_STATUS } from '../../../utils/labels.js';
 import { COURSE_PARTS } from './course-info.jsx';
 import { CourseThumbnail } from './course-thumbnail.jsx';
@@ -26,6 +26,7 @@ export function CourseViewDialog({ course, onClose }) {
           ['Công khai', course.isPublic ? 'Có' : 'Không'],
           ['Lớp học', `${course.activeClassCount ?? 0} đang học / ${course.classCount ?? 0} lớp`],
           ['Học sinh', course.studentCount],
+          ['Thời lượng', formatLength(course)],
           ['Số bài học', course.lessonCount],
           ...COURSE_PARTS.map(([key, label]) => [label, course[key]]),
           ['Ngày tạo', formatDateTime(course.createdAt)],

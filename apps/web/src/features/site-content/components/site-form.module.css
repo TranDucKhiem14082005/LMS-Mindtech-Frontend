@@ -1,0 +1,192 @@
+.label {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.count,
+.empty {
+  color: var(--color-text-secondary);
+}
+
+.count {
+  font-weight: 400;
+}
+
+.imageField,
+.listField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.imageRow {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.imageActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-cool);
+  object-fit: cover;
+}
+
+/* Logo nằm trên nền trắng ở Landing nên xem trước cũng trên nền trắng. */
+.logo {
+  padding: var(--space-2);
+  background: var(--color-on-brand);
+  object-fit: contain;
+}
+
+.noImage {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+}
+
+.courseName {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px 8px;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.iconField {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.iconField > :last-child {
+  flex: 1;
+  max-width: 320px;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-warm);
+  color: var(--color-heading);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.item {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+
+.itemHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 6px 4px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-cool);
+}
+
+.toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle svg {
+  flex: none;
+}
+
+.toggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+
+.itemIcon {
+  color: var(--color-link);
+}
+
+.thumb {
+  flex: none;
+  width: 72px;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .imageRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .thumb {
+    width: 48px;
+  }
+}
+
+@media (max-width: 440px) {
+  .thumb {
+    display: none;
+  }
+
+  .itemHead:has(.courseName) {
+    flex-wrap: wrap;
+  }
+
+  .courseName {
+    flex-basis: calc(100% - 52px);
+  }
+
+  .courseName + .rowActions {
+    margin-left: 48px;
+  }
+}

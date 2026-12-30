@@ -4,7 +4,8 @@ export function useForm(initialValues) {
   const [baseline, setBaseline] = useState(initialValues);
   const [values, setValues] = useState(initialValues);
 
-  const setValue = useCallback((name, value) => setValues((current) => ({ ...current, [name]: value })), []);
+  // value có thể là hàm nhận giá trị hiện tại, giống useState.
+  const setValue = useCallback((name, value) => setValues((current) => ({ ...current, [name]: typeof value === 'function' ? value(current[name]) : value })), []);
   const reset = useCallback((next) => {
     setBaseline(next);
     setValues(next);
