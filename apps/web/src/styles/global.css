@@ -25,6 +25,12 @@
   }
 }
 
+/* Chừa sẵn chỗ thanh cuộn để nội dung không nhảy ngang khi qua lại giữa trang ngắn và trang dài. */
+html {
+  scrollbar-gutter: stable;
+  background: var(--color-page);
+}
+
 body {
   background: var(--color-page);
   zoom: var(--text-zoom);

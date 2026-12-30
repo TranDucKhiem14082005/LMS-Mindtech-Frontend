@@ -12,11 +12,17 @@ const page = (load, name) => {
   return <Page />;
 };
 
-const admin = () => import('../pages/admin/index.js');
-const teacher = () => import('../pages/teacher/index.js');
-const student = () => import('../pages/student/index.js');
-
 const account = () => import('../pages/account/index.js');
+
+// Tải sẵn nhóm trang tài khoản cùng lúc với trang của vai trò để lần đầu mở không phải chờ.
+const withAccount = (load) => () => {
+  account().catch(() => {});
+  return load();
+};
+const admin = withAccount(() => import('../pages/admin/index.js'));
+const teacher = withAccount(() => import('../pages/teacher/index.js'));
+const student = withAccount(() => import('../pages/student/index.js'));
+
 const ACCOUNT_ROUTES = [
   { path: 'profile', element: page(account, 'ProfilePage') },
   { path: 'settings', element: page(account, 'SettingsPage') },

@@ -7,14 +7,34 @@ import { Brand } from './brand.jsx';
 import { ScrollStrip } from './scroll-strip.jsx';
 import styles from './admin-layout.module.css';
 
-const NAV = [
-  { to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true },
-  { to: '/admin/users', label: 'Tài khoản', icon: Users },
-  { to: '/admin/courses', label: 'Khóa học', icon: BookOpen, also: '/admin/lessons/' },
-  { to: '/admin/enrollments', label: 'Đăng ký', icon: ClipboardList },
-  { to: '/admin/consultations', label: 'Học thử', icon: PhoneCall },
-  { to: '/admin/site', label: 'Trang giới thiệu', icon: Globe },
-  { to: '/admin/audit-logs', label: 'Nhật ký', icon: History },
+const NAV_GROUPS = [
+  {
+    id: 'monitor',
+    title: 'Theo dõi',
+    items: [
+      { to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true },
+      { to: '/admin/audit-logs', label: 'Nhật ký', icon: History },
+    ],
+  },
+  {
+    id: 'training',
+    title: 'Đào tạo',
+    items: [{ to: '/admin/courses', label: 'Khóa học', icon: BookOpen, also: '/admin/lessons/' }],
+  },
+  {
+    id: 'people',
+    title: 'Người dùng',
+    items: [
+      { to: '/admin/users', label: 'Tài khoản', icon: Users },
+      { to: '/admin/enrollments', label: 'Đăng ký', icon: ClipboardList },
+      { to: '/admin/consultations', label: 'Học thử', icon: PhoneCall },
+    ],
+  },
+  {
+    id: 'website',
+    title: 'Website',
+    items: [{ to: '/admin/site', label: 'Trang giới thiệu', icon: Globe }],
+  },
 ];
 
 const isCurrent = (pathname, { to, end, also }) => pathname === to || (!end && pathname.startsWith(`${to}/`)) || Boolean(also && pathname.startsWith(also));
@@ -23,15 +43,24 @@ function AdminNav() {
   const { pathname } = useLocation();
   return (
     <ScrollStrip current={pathname} aria-label="Menu quản trị" className={styles.navStrip} trackClassName={styles.nav}>
-      {NAV.map((item) => {
-        const isActive = isCurrent(pathname, item);
-        return (
-          <Link key={item.to} to={item.to} aria-current={isActive ? 'page' : undefined} className={cx(styles.link, isActive && styles.active)}>
-            <item.icon size={24} aria-hidden="true" />
-            {item.label}
-          </Link>
-        );
-      })}
+      {NAV_GROUPS.map(({ id, title, items }) => (
+        <div key={id} role="group" aria-labelledby={`nav-${id}`} className={styles.group}>
+          <p id={`nav-${id}`} className={styles.groupTitle}>
+            {title}
+          </p>
+          <div className={styles.groupItems}>
+            {items.map((item) => {
+              const isActive = isCurrent(pathname, item);
+              return (
+                <Link key={item.to} to={item.to} aria-current={isActive ? 'page' : undefined} className={cx(styles.link, isActive && styles.active)}>
+                  <item.icon size={24} aria-hidden="true" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </ScrollStrip>
   );
 }

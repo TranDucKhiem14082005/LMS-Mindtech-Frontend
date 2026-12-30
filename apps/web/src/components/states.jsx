@@ -1,10 +1,11 @@
 import { CloudOff, Inbox, LoaderCircle, Lock, SearchX } from 'lucide-react';
 import { Button } from './button.jsx';
+import { cx } from '../utils/class-names.js';
 import styles from './states.module.css';
 
 export function Loading({ label = 'Đang tải...' }) {
   return (
-    <div className={styles.state} role="status">
+    <div className={cx(styles.state, styles.loading)} role="status">
       <LoaderCircle className={styles.spin} size={32} aria-hidden="true" />
       <p>{label}</p>
     </div>
