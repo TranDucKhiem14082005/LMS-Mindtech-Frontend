@@ -57,7 +57,7 @@ export const SITE_SECTIONS = [
       },
       {
         title: 'Thông tin bổ sung',
-        description: 'Ví dụ số điện thoại thứ hai, Zalo, YouTube, mã số thuế. Hiện ở cuối mọi trang và trang Liên hệ.',
+        description: 'Ví dụ số điện thoại thứ hai, Zalo, YouTube, mã số thuế. Hiện ở cuối mọi trang và trang Liên hệ. Liên kết Facebook, Messenger, Zalo, YouTube, TikTok, Instagram tự vào nhóm Mạng xã hội ở cuối trang.',
         fields: [list('extras', 'Các thông tin', 'thông tin', 20, [icon, required('title', 'Tên thông tin'), area('text', 'Nội dung', { rows: 2 }), text('link', 'Liên kết', { maxLength: 1000, isLink: true })])],
       },
       {

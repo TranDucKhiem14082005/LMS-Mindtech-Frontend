@@ -128,8 +128,8 @@
 
 .footerInner {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 2.2fr);
-  gap: var(--space-4) var(--space-5);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 2.3fr) auto;
+  gap: var(--space-4) 32px;
   max-width: calc(1160px + 2 * var(--space-4));
   margin-inline: auto;
   padding: 28px var(--space-4);
@@ -165,10 +165,54 @@
   padding-block: 4px;
 }
 
-.footerContact {
+.footerHours {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+}
+
+.socialList {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--space-4);
+  gap: 4px;
+}
+
+.socialLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.socialLink strong,
+.socialLink small {
+  display: block;
+  line-height: 1.35;
+}
+
+.socialLink strong {
+  font-weight: 600;
+}
+
+.socialLink small {
+  color: var(--color-on-brand-muted);
+  font-size: 14px;
+}
+
+.socialIcon {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-brand-glow);
+  color: var(--color-on-brand);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.socialLink:hover .socialIcon {
+  background: var(--color-accent-gold);
+  color: var(--color-on-gold);
 }
 
 .footerList svg {
@@ -193,10 +237,6 @@
 
 .preLine {
   white-space: pre-line;
-}
-
-.line {
-  display: block;
 }
 
 @media (max-width: 1100px) {
@@ -269,17 +309,12 @@
 
 @media (max-width: 1180px) {
   .footerInner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .footerInner > :last-child {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
 
 @media (max-width: 640px) {
-  .footerInner,
-  .footerContact {
+  .footerInner {
     grid-template-columns: minmax(0, 1fr);
   }
 
