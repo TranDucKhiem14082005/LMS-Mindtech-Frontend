@@ -17,6 +17,7 @@ import { StudentRowActions } from '../../features/classes/components/student-row
 import { useClass } from '../../features/classes/hooks/use-classes.js';
 import { useCourse } from '../../features/courses/hooks/use-course.js';
 import { CreateEnrollmentDialog } from '../../features/enrollments/components/create-enrollment-dialog.jsx';
+import { ClassSchedule } from '../../features/schedule/components/class-schedule.jsx';
 import { exportLessonStats } from '../../features/progress/api/progress-api.js';
 import { LessonStatsTable } from '../../features/progress/components/lesson-stats-table.jsx';
 import { StudentProgressList } from '../../features/progress/components/student-progress-list.jsx';
@@ -102,6 +103,7 @@ export function ClassDetailPage() {
         const tabs = [
           { id: 'students', text: 'Học sinh', count: courseClass.studentCount },
           { id: 'lessons', text: 'Lộ trình', count: courseClass.lessonCount },
+          { id: 'schedule', text: 'Lịch học' },
           { id: 'stats', text: 'Thống kê' },
         ];
         const tab = tabs.find(({ id }) => id === searchParams.get('tab'))?.id ?? 'students';
@@ -118,6 +120,7 @@ export function ClassDetailPage() {
                 <ClassRoadmap courseClass={courseClass} />
               </Section>
             )}
+            {tab === 'schedule' && <ClassSchedule courseClass={courseClass} />}
             {tab === 'stats' && (
               <Section
                 title="Kết quả theo bài học"

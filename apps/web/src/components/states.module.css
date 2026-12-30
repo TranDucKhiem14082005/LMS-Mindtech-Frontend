@@ -8,6 +8,19 @@
   text-align: center;
 }
 
+/* Tải nhanh thì không nháy vòng xoay; giữ sẵn chỗ để trang không giật. */
+.loading {
+  min-height: 240px;
+  justify-content: center;
+  animation: appear 0.2s ease-out 0.25s backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 .circle svg {
   flex: none;
 }

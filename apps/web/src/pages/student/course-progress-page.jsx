@@ -1,11 +1,18 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 import { ButtonLink } from '../../components/button.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
 import { StudentLessonBadge } from '../../features/lessons/components/lesson-status-badge.jsx';
 import { ProgressSummaryCard } from '../../features/progress/components/progress-detail.jsx';
 import { useCourseProgress } from '../../features/progress/hooks/use-progress.js';
+import { cx } from '../../utils/class-names.js';
 import styles from './student-pages.module.css';
+
+function hintOf({ attemptCount, hasQuiz }) {
+  if (attemptCount > 0) return `Đã làm ${attemptCount} lượt. Bấm để xem kết quả và làm lại`;
+  return hasQuiz ? 'Chưa làm ôn tập' : 'Không có câu hỏi ôn tập';
+}
 
 export function CourseProgressPage() {
   const { courseId } = useParams();
@@ -21,24 +28,22 @@ export function CourseProgressPage() {
           ) : (
             <ol className={styles.results}>
               {lessons.map((lesson) => (
-                <li key={lesson.lessonId} className={styles.result}>
-                  <div className={styles.resultMain}>
-                    <strong>
-                      Bài {lesson.position}. {lesson.title}
-                    </strong>
-                    <p className={styles.muted}>{lesson.attemptCount > 0 ? `Đã làm ${lesson.attemptCount} lượt` : lesson.hasQuiz ? 'Chưa làm ôn tập' : 'Không có câu hỏi ôn tập'}</p>
-                  </div>
-                  <StudentLessonBadge lesson={lesson} />
-                  {lesson.best && (
-                    <span className={styles.score}>
-                      {lesson.best.score}/{lesson.best.maxScore} điểm
+                <li key={lesson.lessonId}>
+                  <Link to={lesson.lessonId} className={cx(styles.result, styles.resultLink)}>
+                    <span className={styles.resultMain}>
+                      <strong>
+                        Bài {lesson.position}. {lesson.title}
+                      </strong>
+                      <span className={styles.resultHint}>{hintOf(lesson)}</span>
                     </span>
-                  )}
-                  {lesson.attemptCount > 0 && lesson.isOpen && (
-                    <ButtonLink to={`/student/lessons/${lesson.lessonId}/attempts`} aria-label={`Xem các lượt làm bài ${lesson.title}`}>
-                      Xem các lượt
-                    </ButtonLink>
-                  )}
+                    <StudentLessonBadge lesson={lesson} />
+                    {lesson.best && (
+                      <span className={styles.score}>
+                        {lesson.best.score}/{lesson.best.maxScore} điểm
+                      </span>
+                    )}
+                    <ChevronRight size={24} aria-hidden="true" className={styles.resultArrow} />
+                  </Link>
                 </li>
               ))}
             </ol>

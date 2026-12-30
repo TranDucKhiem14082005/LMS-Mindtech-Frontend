@@ -43,7 +43,8 @@
 }
 
 .profile:hover,
-.icon:hover {
+.icon:hover,
+.sidebar .logout:hover {
   background: var(--color-surface-cool);
 }
 
@@ -61,17 +62,11 @@
   justify-content: flex-start;
   min-width: 0;
   padding-inline: 8px;
-  color: var(--color-on-brand);
+  color: inherit;
   white-space: nowrap;
 }
 
-.sidebar .profile:hover,
-.sidebar .icon:hover,
-.sidebar .logout:hover {
-  background: rgb(255 255 255 / 10%);
-}
-
-@media (max-width: 1000px) {
+@media (max-width: 1199px) {
   .bar:not(.sidebar) .name {
     display: none;
   }

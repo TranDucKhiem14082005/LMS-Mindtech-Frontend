@@ -40,7 +40,7 @@ function addCourse(code, name, extra = {}) {
   return course;
 }
 function addClass(course, name, extra = {}) {
-  const item = { id: randomUUID(), courseId: course.id, name, status: 'upcoming', startDate: null, endDate: null, note: '', teacherIds: [], openings: new Map(), createdAt: now(), ...extra };
+  const item = { id: randomUUID(), courseId: course.id, name, status: 'upcoming', startDate: null, endDate: null, note: '', teacherIds: [], slots: [], changes: [], openings: new Map(), createdAt: now(), ...extra };
   db.classes.push(item);
   return item;
 }
@@ -105,12 +105,13 @@ function seed() {
   addLesson(scratch, 'Làm quen với Scratch');
 
   const day = (days) => daysAgo(days).slice(0, 10);
+  const slotOf = (weekday, startTime, endTime) => ({ weekday, startTime, endTime });
   const openings = (user, ...pairs) => new Map(pairs.map(([lesson, days]) => [lesson.id, { openedAt: daysAgo(days), openedBy: pick(user, ['id', 'fullName']) }]));
   const ended = addClass(beta, 'RBS-K1', { status: 'finished', startDate: day(120), endDate: day(30), teacherIds: [teacher.id], openings: openings(teacher, [first, 118], [second, 111], [third, 104], [fourth, 97], [fifth, 90]), createdAt: daysAgo(125) });
-  const main = addClass(beta, 'RBS-K2', { status: 'active', startDate: day(12), endDate: day(-60), note: 'Chiều thứ 7', teacherIds: [teacher.id], openings: openings(teacher, [first, 9], [second, 3], [third, 1]), createdAt: daysAgo(20) });
-  const evening = addClass(beta, 'RBS-K3', { status: 'active', startDate: day(5), teacherIds: [helper.id], openings: openings(helper, [first, 4]), createdAt: daysAgo(15) });
+  const main = addClass(beta, 'RBS-K2', { status: 'active', startDate: day(12), endDate: day(-60), note: 'Phòng 2', slots: [slotOf(3, '18:00', '19:30'), slotOf(6, '14:30', '16:00')], teacherIds: [teacher.id], openings: openings(teacher, [first, 9], [second, 3], [third, 1]), createdAt: daysAgo(20) });
+  const evening = addClass(beta, 'RBS-K3', { status: 'active', startDate: day(5), slots: [slotOf(7, '08:30', '10:00')], teacherIds: [helper.id], openings: openings(helper, [first, 4]), createdAt: daysAgo(15) });
   addClass(beta, 'RBS-K4', { startDate: day(-14), createdAt: daysAgo(2) });
-  const alphaClass = addClass(alpha, 'RAA-K1', { status: 'active', startDate: day(10), teacherIds: [teacher.id, helper.id], openings: openings(teacher, [hello, 2]), createdAt: daysAgo(14) });
+  const alphaClass = addClass(alpha, 'RAA-K1', { status: 'active', startDate: day(10), slots: [slotOf(6, '08:30', '10:00')], teacherIds: [teacher.id, helper.id], openings: openings(teacher, [hello, 2]), createdAt: daysAgo(14) });
 
   const questions = [
     addQuestion(first, 'single_choice', 'Bộ phận nào giúp robot di chuyển?', 5, ['Cảm biến', 'Động cơ', 'Vỏ hộp', 'Sách hướng dẫn'], 1),
@@ -646,6 +647,68 @@ route('DELETE', '/classes/:id', ({ user, id }) => {
   const { openings } = find(db.classes, id);
   if (openings.size || db.enrollments.some(({ classId }) => classId === id)) throw inUse('Lớp đã có học sinh hoặc đã mở bài nên không xóa được. Hãy chuyển lớp sang đã kết thúc.');
   dropWhere('classes', (item) => item.id === id);
+});
+// Lịch giả lập đơn giản: đổi giờ hằng tuần áp dụng cho cả buổi đã qua.
+const shiftDay = (day, count) => new Date(Date.parse(day) + count * 864e5).toISOString().slice(0, 10);
+const weekdayOf = (day) => new Date(day).getUTCDay() || 7;
+function sessionsOf(item, from, to) {
+  const rows = item.changes.map((change) => ({ changeId: change.id, ...change, status: !change.originalDate ? 'extra' : change.isCancelled ? 'cancelled' : 'moved' })).filter(({ date }) => date >= from && date <= to);
+  for (let day = from; item.startDate && day <= to; day = shiftDay(day, 1)) {
+    if (day < item.startDate || (item.endDate && day > item.endDate)) continue;
+    for (const { weekday, startTime, endTime } of item.slots) {
+      if (weekday !== weekdayOf(day) || item.changes.some((change) => change.originalDate === day && change.originalStartTime === startTime)) continue;
+      rows.push({ id: `${item.id}:${day}:${startTime}`, changeId: null, date: day, startTime, endTime, status: 'scheduled', originalDate: day, originalStartTime: startTime, note: '' });
+    }
+  }
+  const refs = { class: pick(item, ['id', 'name']), course: pick(find(db.courses, item.courseId), ['id', 'name']), teachers: item.teacherIds.map((id) => find(db.users, id).fullName) };
+  return rows.map((row) => ({ ...row, ...refs }));
+}
+function openClass(user, id) {
+  need(user, 'admin');
+  const item = find(db.classes, id);
+  if (item.status === 'finished') throw new HttpError(409, 'CLASS_FINISHED', 'Lớp đã kết thúc nên không đổi được lịch.');
+  return item;
+}
+function assertFree(item, { date, startTime, endTime }, ignored) {
+  const busy = sessionsOf(item, date, date).some((row) => row.status !== 'cancelled' && row !== ignored && row.changeId !== ignored?.id && startTime < row.endTime && row.startTime < endTime);
+  if (busy) throw invalid('startTime', 'Lớp đã có buổi khác trùng giờ trong ngày này.');
+}
+const SESSION_KEYS = ['date', 'startTime', 'endTime', 'note'];
+route('GET', '/calendar', ({ user, query }) => {
+  const classId = query.get('classId');
+  const own = user.role === 'student' ? db.classes.filter((item) => find(db.courses, item.courseId).status === 'active' && grantedStudents(item.courseId, [item.id]).includes(user.id)) : visibleClasses(user);
+  const rows = own.filter(({ id }) => !classId || id === classId).flatMap((item) => sessionsOf(item, query.get('from'), query.get('to')));
+  return { data: rows.sort((a, b) => `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`)) };
+});
+route('GET', '/classes/:id/schedule', ({ user, id }) => (need(user, 'admin'), { data: { slots: find(db.classes, id).slots } }));
+route('PUT', '/classes/:id/schedule', ({ user, id, body }) => {
+  const item = openClass(user, id);
+  if (body.slots.length && !item.startDate) throw invalid('slots', 'Lớp chưa có ngày khai giảng. Hãy sửa lớp và nhập ngày khai giảng trước.');
+  item.slots = body.slots.toSorted((a, b) => a.weekday - b.weekday || a.startTime.localeCompare(b.startTime));
+  item.changes = item.changes.filter(({ originalDate, originalStartTime }) => !originalDate || item.slots.some((slot) => slot.weekday === weekdayOf(originalDate) && slot.startTime === originalStartTime));
+  return { data: { slots: item.slots } };
+});
+route('POST', '/classes/:id/session-changes', ({ user, id, body }) => {
+  const item = openClass(user, id);
+  const { originalDate = null, originalStartTime = null, isCancelled = false } = body;
+  const existing = item.changes.find((change) => originalDate && change.originalDate === originalDate && change.originalStartTime === originalStartTime);
+  const times = isCancelled ? { date: originalDate, ...pick(item.slots.find((slot) => slot.weekday === weekdayOf(originalDate) && slot.startTime === originalStartTime), ['startTime', 'endTime']), note: body.note ?? '' } : { note: '', ...givenKeys(body, SESSION_KEYS) };
+  const change = { id: existing?.id ?? randomUUID(), originalDate, originalStartTime, isCancelled, ...times };
+  const others = item.changes.filter((row) => row !== existing);
+  if (!isCancelled) assertFree({ ...item, changes: [...others, change] }, change, change);
+  item.changes = [...others, change];
+  return { status: 201, data: { id: change.id } };
+});
+route('PUT', '/classes/:id/session-changes/:changeId', ({ user, id, changeId, body }) => {
+  const item = openClass(user, id);
+  const change = find(item.changes, changeId);
+  assertFree(item, body, change);
+  Object.assign(change, givenKeys(body, SESSION_KEYS));
+});
+route('DELETE', '/classes/:id/session-changes/:changeId', ({ user, id, changeId }) => {
+  const item = openClass(user, id);
+  find(item.changes, changeId);
+  item.changes = item.changes.filter((change) => change.id !== changeId);
 });
 function classAndLesson(user, classId, lessonId) {
   const item = classFor(user, classId);

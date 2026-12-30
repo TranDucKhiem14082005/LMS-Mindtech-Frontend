@@ -8,3 +8,5 @@ export { LessonPage } from './lesson-page.jsx';
 export { QuizPage } from './quiz-page.jsx';
 export { AttemptsPage } from './attempts-page.jsx';
 export { AttemptPage } from './attempt-page.jsx';
+export { LessonResultPage } from './lesson-result-page.jsx';
+export { CalendarPage } from './calendar-page.jsx';

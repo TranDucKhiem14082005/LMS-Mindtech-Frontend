@@ -123,3 +123,28 @@ test('rời trang khi đang làm bài thì hỏi lại', async () => {
   await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   expect(router.state.location.pathname).toBe('/student/lessons/l1/quiz');
 });
+
+const progressOf = (lessons) => data({ course: { id: 'c1', code: 'RBS', name: 'Robotics Beta Set' }, student: { id: 's1', fullName: 'An' }, class: null, summary: course.progress, lessons });
+const doneLesson = { lessonId: 'l1', title: 'Động cơ', position: 1, isOpen: true, hasQuiz: true, status: 'completed', firstViewedAt: '2026-12-01T02:00:00.000Z', completedAt: '2026-12-01T03:00:00.000Z', attemptCount: 1, best: attempt };
+
+test('kết quả của em: bấm vào bài để xem bài làm và làm lại ôn tập', async () => {
+  mockApi({ ...base, 'GET /courses/c1/progress': progressOf([doneLesson]), 'GET /lessons/l1/attempts': data([attempt]), 'GET /attempts/t1': data(attempt) });
+  const { user } = renderApp('/student/courses/c1/progress');
+  await user.click(await screen.findByRole('link', { name: /Động cơ/ }));
+  expect(await screen.findByText(/Câu 1\. Bộ phận nào quay/)).toBeInTheDocument();
+  expect(screen.getByText('Điểm cao nhất').nextSibling).toHaveTextContent('2/3');
+  expect(screen.getByRole('link', { name: 'Làm lại ôn tập' })).toHaveAttribute('href', '/student/lessons/l1/quiz');
+});
+
+test('kết quả của em: bài chưa mở, chưa học, chưa làm đều có lời hướng dẫn đúng', async () => {
+  const fresh = { ...doneLesson, status: 'open', firstViewedAt: null, completedAt: null, attemptCount: 0, best: null };
+  const lessons = [{ ...fresh, lessonId: 'a', isOpen: false, status: 'locked' }, { ...fresh, lessonId: 'b' }, { ...fresh, lessonId: 'c', firstViewedAt: doneLesson.firstViewedAt }];
+  mockApi({ ...base, 'GET /courses/c1/progress': progressOf(lessons) });
+  const { router } = renderApp('/student/courses/c1/progress/a');
+  expect(await screen.findByText('Bài học này chưa mở')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /ôn tập/ })).not.toBeInTheDocument();
+  await router.navigate('/student/courses/c1/progress/b');
+  expect(await screen.findByRole('link', { name: 'Vào bài học' })).toHaveAttribute('href', '/student/lessons/b');
+  await router.navigate('/student/courses/c1/progress/c');
+  expect(await screen.findByRole('link', { name: 'Làm ôn tập' })).toHaveAttribute('href', '/student/lessons/c/quiz');
+});

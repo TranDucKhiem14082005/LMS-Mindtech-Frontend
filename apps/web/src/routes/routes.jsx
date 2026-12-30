@@ -12,11 +12,17 @@ const page = (load, name) => {
   return <Page />;
 };
 
-const admin = () => import('../pages/admin/index.js');
-const teacher = () => import('../pages/teacher/index.js');
-const student = () => import('../pages/student/index.js');
-
 const account = () => import('../pages/account/index.js');
+
+// Tải sẵn nhóm trang tài khoản cùng lúc với trang của vai trò để lần đầu mở không phải chờ.
+const withAccount = (load) => () => {
+  account().catch(() => {});
+  return load();
+};
+const admin = withAccount(() => import('../pages/admin/index.js'));
+const teacher = withAccount(() => import('../pages/teacher/index.js'));
+const student = withAccount(() => import('../pages/student/index.js'));
+
 const ACCOUNT_ROUTES = [
   { path: 'profile', element: page(account, 'ProfilePage') },
   { path: 'settings', element: page(account, 'SettingsPage') },
@@ -25,12 +31,14 @@ const ACCOUNT_ROUTES = [
 
 const TEACHER_NAV = [
   { to: '/teacher', label: 'Tổng quan', end: true },
+  { to: '/teacher/calendar', label: 'Lịch dạy' },
   { to: '/teacher/courses', label: 'Khóa học' },
 ];
 const STUDENT_NAV = [
   { to: '/student', label: 'Trang chủ', end: true },
+  { to: '/student/calendar', label: 'Lịch học' },
   { to: '/student/courses', label: 'Khóa học' },
-  { to: '/student/progress', label: 'Kết quả của em' },
+  { to: '/student/progress', label: 'Kết quả của em', also: /^\/student\/courses\/[^/]+\/progress/ },
 ];
 
 export const routes = [
@@ -76,6 +84,7 @@ export const routes = [
         ),
         children: [
           { index: true, element: page(teacher, 'DashboardPage') },
+          { path: 'calendar', element: page(teacher, 'CalendarPage') },
           { path: 'courses', element: page(teacher, 'CoursesPage') },
           { path: 'courses/:courseId', element: page(teacher, 'CoursePage') },
           { path: 'courses/:courseId/students/:studentId', element: page(teacher, 'StudentProgressPage') },
@@ -94,10 +103,12 @@ export const routes = [
         ),
         children: [
           { index: true, element: page(student, 'DashboardPage') },
+          { path: 'calendar', element: page(student, 'CalendarPage') },
           { path: 'courses', element: page(student, 'CoursesPage') },
           { path: 'courses/register', element: page(student, 'CourseRegisterPage') },
           { path: 'courses/:courseId', element: page(student, 'CoursePage') },
           { path: 'courses/:courseId/progress', element: page(student, 'CourseProgressPage') },
+          { path: 'courses/:courseId/progress/:lessonId', element: page(student, 'LessonResultPage') },
           { path: 'progress', element: page(student, 'ProgressPage') },
           { path: 'lessons/:lessonId', element: page(student, 'LessonPage') },
           { path: 'lessons/:lessonId/quiz', element: page(student, 'QuizPage') },

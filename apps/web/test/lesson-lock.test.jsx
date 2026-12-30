@@ -93,10 +93,13 @@ test('học sinh: kết quả từng bài và lượt làm gần đây không li
     'GET /courses/c1/progress': data({ course, student: USERS.student, summary: progress, lessons: [{ lessonId: 'l1', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: true, status: 'completed', attemptCount: 2, best }] }),
     'GET /dashboard': data({ role: 'student', courses: [], recentAttempts: [{ attemptId: 't1', lessonId: 'l1', lessonTitle: 'Cảm biến', courseName: 'Robotics', score: 2, maxScore: 3, submittedAt: AT, isOpen: false }] }),
   });
-  const { router } = renderApp('/student/courses/c1/progress');
+  const { router, user } = renderApp('/student/courses/c1/progress');
   const row = (await screen.findByText('Bài 1. Cảm biến')).closest('li');
   expect(row).toHaveTextContent(/Đã xong.*Đang khóa/);
-  expect(within(row).queryByRole('link')).not.toBeInTheDocument();
+  await user.click(within(row).getByRole('link'));
+  expect(await screen.findByText('Bài học này đang khóa')).toBeInTheDocument();
+  expect(screen.getByText(/Điểm cao nhất của em là 2\/3/)).toBeInTheDocument();
+  expect(screen.getAllByRole('link').filter((link) => link.getAttribute('href').includes('/student/lessons/'))).toEqual([]);
 
   await router.navigate('/student');
   expect(await screen.findByText('Bài đang khóa')).toBeInTheDocument();

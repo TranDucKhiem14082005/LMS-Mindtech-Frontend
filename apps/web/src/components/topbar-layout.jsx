@@ -1,4 +1,4 @@
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AccountBar } from '../features/account/components/account-bar.jsx';
 import { cx } from '../utils/class-names.js';
 import { AppMain, SkipLink } from './app-main.jsx';
@@ -6,8 +6,16 @@ import { Brand } from './brand.jsx';
 import { ScrollStrip } from './scroll-strip.jsx';
 import styles from './topbar-layout.module.css';
 
+const isUnder = (pathname, to) => pathname === to || pathname.startsWith(`${to}/`);
+
+// also: trang thuộc mục này dù đường dẫn nằm dưới mục khác.
+function currentItem(nav, pathname) {
+  return nav.find(({ also }) => also?.test(pathname)) ?? nav.find(({ to, end }) => (end ? pathname === to : isUnder(pathname, to)));
+}
+
 export function TopbarLayout({ nav, wide = false }) {
   const { pathname } = useLocation();
+  const current = currentItem(nav, pathname);
   return (
     <>
       <SkipLink />
@@ -17,10 +25,10 @@ export function TopbarLayout({ nav, wide = false }) {
             <Brand />
           </Link>
           <ScrollStrip current={pathname} aria-label="Menu chính" className={styles.navStrip} trackClassName={styles.nav}>
-            {nav.map(({ to, label, end }) => (
-              <NavLink key={to} to={to} end={end} className={({ isActive }) => cx(styles.link, isActive && styles.active)}>
-                {label}
-              </NavLink>
+            {nav.map((item) => (
+              <Link key={item.to} to={item.to} aria-current={item === current ? 'page' : undefined} className={cx(styles.link, item === current && styles.active)}>
+                {item.label}
+              </Link>
             ))}
           </ScrollStrip>
           <AccountBar />

@@ -18,6 +18,7 @@ export function ScrollStrip({ as: Tag = 'nav', current, className, trackClassNam
   const [hidden, setHidden] = useState({ before: false, after: false });
 
   const measure = () => {
+    if (!ref.current) return;
     const { scrollLeft, clientWidth, scrollWidth } = ref.current;
     const before = scrollLeft > 2;
     const after = scrollLeft + clientWidth < scrollWidth - 2;
