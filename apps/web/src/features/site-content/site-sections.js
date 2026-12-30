@@ -2,7 +2,7 @@
 const text = (name, label, extra) => ({ name, label, maxLength: 200, ...extra });
 const required = (name, label, extra) => text(name, label, { required: true, ...extra });
 const area = (name, label, extra) => ({ name, label, type: 'textarea', rows: 3, maxLength: 2000, ...extra });
-const image = (name, label, hint) => ({ name, label, type: 'image', hint });
+const image = (name, label, hint, isOptional = false) => ({ name, label, type: 'image', hint, isOptional });
 const lines = (name, label, max, hint) => ({ name, label, type: 'lines', max, hint });
 const list = (name, label, itemLabel, max, fields) => ({ name, label, type: 'list', itemLabel, max, fields });
 const icon = { name: 'icon', label: 'Biểu tượng', type: 'icon' };
@@ -11,6 +11,18 @@ const iconCard = [icon, required('title', 'Tiêu đề'), area('text', 'Nội du
 const WIDE = 'Nên dùng ảnh ngang 16:9';
 const BOLD = 'Đặt chữ giữa hai cặp dấu ** để in đậm, ví dụ **MindTech**';
 const intro = (extra = []) => ({ title: 'Đầu trang', fields: [...extra, required('title', 'Tiêu đề'), area('lead', 'Lời giới thiệu'), image('image', 'Ảnh', WIDE)] });
+const extraBlocks = {
+  title: 'Nội dung bổ sung',
+  description: 'Thêm khối mới khi trang cần thông tin khác. Các khối hiện theo đúng thứ tự ở đây, gần cuối trang.',
+  fields: [
+    list('blocks', 'Các khối nội dung', 'khối nội dung', 20, [
+      required('title', 'Tiêu đề'),
+      area('text', 'Nội dung', { rows: 5, maxLength: 5000, hint: `Cách một dòng trống để sang đoạn mới. ${BOLD}` }),
+      image('image', 'Ảnh', WIDE, true),
+      text('link', 'Liên kết của nút Xem thêm', { maxLength: 1000, isLink: true, hint: 'Để trống nếu không cần nút' }),
+    ]),
+  ],
+};
 const cta = (description) => ({ title: 'Khung mời đăng ký học thử', description, fields: [required('ctaTitle', 'Tiêu đề'), area('ctaText', 'Nội dung')] });
 
 export const SITE_SECTIONS = [
@@ -25,11 +37,28 @@ export const SITE_SECTIONS = [
         fields: [
           required('phone', 'Điện thoại/Zalo', { maxLength: 20 }),
           required('email', 'Email', { maxLength: 254 }),
-          required('address', 'Địa chỉ'),
+          required('address', 'Địa chỉ chính'),
           lines('hours', 'Giờ làm việc', 7, 'Mỗi dòng là một khung giờ'),
           required('mapUrl', 'Liên kết bản đồ', { maxLength: 1000, isLink: true }),
           required('facebook', 'Trang Facebook', { maxLength: 1000, isLink: true }),
         ],
+      },
+      {
+        title: 'Cơ sở khác',
+        description: 'Thêm khi trung tâm có nhiều địa chỉ. Hiện dưới địa chỉ chính.',
+        fields: [
+          list('branches', 'Các cơ sở', 'cơ sở', 20, [
+            required('name', 'Tên cơ sở'),
+            required('address', 'Địa chỉ'),
+            text('phone', 'Điện thoại', { maxLength: 20 }),
+            text('mapUrl', 'Liên kết bản đồ', { maxLength: 1000, isLink: true }),
+          ]),
+        ],
+      },
+      {
+        title: 'Thông tin bổ sung',
+        description: 'Ví dụ số điện thoại thứ hai, Zalo, YouTube, mã số thuế. Hiện ở cuối mọi trang và trang Liên hệ.',
+        fields: [list('extras', 'Các thông tin', 'thông tin', 20, [icon, required('title', 'Tên thông tin'), area('text', 'Nội dung', { rows: 2 }), text('link', 'Liên kết', { maxLength: 1000, isLink: true })])],
       },
       {
         title: 'Thương hiệu',
@@ -69,8 +98,9 @@ export const SITE_SECTIONS = [
           list('programs', 'Các chương trình', 'chương trình', 12, [required('name', 'Tên chương trình'), text('tagline', 'Dòng phụ'), area('text', 'Mô tả'), image('image', 'Ảnh', WIDE)]),
         ],
       },
-      { title: 'Khóa học nổi bật', description: 'Tự lấy khóa đầu tiên của mỗi chương trình.', fields: [required('coursesTitle', 'Tiêu đề')] },
+      { title: 'Khóa học nổi bật', description: 'Chọn khóa muốn giới thiệu và xếp thứ tự hiện trên trang.', fields: [required('coursesTitle', 'Tiêu đề'), { name: 'featured', label: 'Các khóa nổi bật', type: 'courses', max: 12 }] },
       { title: 'Cách học trên hệ thống', fields: [required('learningTitle', 'Tiêu đề'), area('learningLead', 'Lời dẫn', { rows: 2 }), list('learning', 'Các bước', 'bước', 12, iconCard)] },
+      extraBlocks,
     ],
   },
   {
@@ -89,9 +119,10 @@ export const SITE_SECTIONS = [
         ],
       },
       { title: 'Giá trị', fields: [required('valuesTitle', 'Tiêu đề'), list('values', 'Các giá trị', 'giá trị', 12, [icon, required('title', 'Tên')])] },
+      extraBlocks,
     ],
   },
-  { key: 'courses', label: 'Khóa học', path: 'khoa-hoc', groups: [intro()] },
+  { key: 'courses', label: 'Khóa học', path: 'khoa-hoc', groups: [intro(), extraBlocks] },
   {
     key: 'path',
     label: 'Lộ trình',
@@ -119,6 +150,7 @@ export const SITE_SECTIONS = [
         ],
       },
       { title: 'Vì sao lộ trình quan trọng', fields: [required('reasonsTitle', 'Tiêu đề'), list('reasons', 'Các lý do', 'lý do', 12, iconCard)] },
+      extraBlocks,
       cta('Hiện ở cuối trang Lộ trình.'),
     ],
   },
@@ -136,10 +168,11 @@ export const SITE_SECTIONS = [
           list('events', 'Danh sách sự kiện', 'sự kiện', 50, [required('title', 'Tên sự kiện'), required('date', 'Thời gian', { hint: 'Ví dụ 18/07/2026 hoặc 03/08/2026 (dự kiến)' }), area('text', 'Mô tả'), image('image', 'Ảnh', WIDE)]),
         ],
       },
+      extraBlocks,
       cta('Hiện ở cuối trang Hoạt động.'),
     ],
   },
-  { key: 'contact', label: 'Liên hệ', path: 'lien-he', groups: [{ title: 'Đầu trang', description: 'Số điện thoại, email, địa chỉ nằm ở tab Thông tin chung.', fields: [required('title', 'Tiêu đề'), area('lead', 'Lời giới thiệu')] }] },
+  { key: 'contact', label: 'Liên hệ', path: 'lien-he', groups: [{ title: 'Đầu trang', description: 'Số điện thoại, email, địa chỉ nằm ở tab Thông tin chung.', fields: [required('title', 'Tiêu đề'), area('lead', 'Lời giới thiệu')] }, extraBlocks] },
 ];
 
 export const fieldsOf = ({ groups }) => groups.flatMap(({ fields }) => fields);

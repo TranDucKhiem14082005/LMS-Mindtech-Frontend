@@ -1,6 +1,6 @@
 import {
   BookOpen, Bot, Brain, CirclePlay, ClipboardCheck, Code, Compass, Gamepad2, GraduationCap, Hammer, HeartHandshake, Lightbulb, MessagesSquare,
-  Monitor, Palette, Presentation, Rocket, Route, Search, ShieldCheck, Sparkles, Star, Target, Trophy, Users,
+  Clock, Globe, Link2, Mail, MapPin, Monitor, Palette, Phone, Presentation, Rocket, Route, Search, ShieldCheck, Sparkles, Star, Target, Trophy, Users,
 } from 'lucide-react';
 
 const ICONS = {
@@ -29,6 +29,12 @@ const ICONS = {
   trophy: ['Giải thưởng', Trophy],
   computer: ['Máy tính', Monitor],
   palette: ['Mỹ thuật', Palette],
+  phone: ['Điện thoại', Phone],
+  mail: ['Thư', Mail],
+  map: ['Địa điểm', MapPin],
+  clock: ['Đồng hồ', Clock],
+  globe: ['Website', Globe],
+  link: ['Liên kết', Link2],
 };
 
 export const iconOf = (name) => ICONS[name]?.[1] ?? Star;

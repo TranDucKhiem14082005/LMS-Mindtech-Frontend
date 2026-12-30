@@ -30,6 +30,9 @@ export function gradeOptions(courses) {
 
 export const NO_PROGRAM = { id: null, name: 'Chưa xếp chương trình', description: 'Chọn chương trình ở trang sửa khóa học để xếp thứ tự học.' };
 
+// Landing chỉ hiện khóa đang hoạt động và công khai.
+export const isOnLanding = ({ status, isPublic }) => status === 'active' && isPublic;
+
 export function groupCourses(programs, courses) {
   const known = new Set(programs.map(({ id }) => id));
   const groups = programs.map((program) => ({ program, courses: courses.filter(({ programId }) => programId === program.id) }));

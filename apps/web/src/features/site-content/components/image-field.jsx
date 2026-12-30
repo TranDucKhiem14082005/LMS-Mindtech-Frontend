@@ -6,16 +6,16 @@ import { uploadSiteImage } from '../api/site-content-api.js';
 import { BUILT_IN_OPTIONS, imageSrc, isBuiltIn } from '../site-images.js';
 import styles from './site-form.module.css';
 
-export function ImageField({ name, label, hint, value, error, onChange }) {
+export function ImageField({ name, label, hint, isOptional, value, error, onChange }) {
   const id = useId();
-  const options = isBuiltIn(value) ? BUILT_IN_OPTIONS : [[value, 'Ảnh đã tải lên'], ...BUILT_IN_OPTIONS];
+  const options = [...(isOptional ? [['', 'Không dùng ảnh']] : []), ...(value && !isBuiltIn(value) ? [[value, 'Ảnh đã tải lên']] : []), ...BUILT_IN_OPTIONS];
   return (
     <div role="group" aria-labelledby={id} className={styles.imageField}>
       <p id={id} className={styles.label}>
         {label}
       </p>
       <div className={styles.imageRow}>
-        <img src={imageSrc(value)} alt={`${label} đang dùng`} className={cx(styles.preview, name === 'logo' && styles.logo)} />
+        {value ? <img src={imageSrc(value)} alt={`${label} đang dùng`} className={cx(styles.preview, name === 'logo' && styles.logo)} /> : <p className={cx(styles.preview, styles.noImage)}>Chưa có ảnh</p>}
         <div className={styles.imageActions}>
           <FileUpload
             label="Tải ảnh lên"

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ExtraBlocks } from '../../components/extra-blocks.jsx';
 import styles from '../../components/page.module.css';
 import { Picture } from '../../components/picture.jsx';
 import { RichText } from '../../components/rich-text.jsx';
@@ -38,6 +39,7 @@ export default async function AboutPage() {
           </ul>
         </Band>
       )}
+      <ExtraBlocks blocks={about.blocks} tone="tinted" />
       <TrialCta content={general} />
     </>
   );

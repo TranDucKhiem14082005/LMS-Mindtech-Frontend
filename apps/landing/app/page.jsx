@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { Lightbulb } from 'lucide-react';
 import { CourseGrid } from '../components/course-card.jsx';
 import { ApiDownNotice, Notice } from '../components/notice.jsx';
+import { ExtraBlocks } from '../components/extra-blocks.jsx';
 import styles from '../components/page.module.css';
 import { Picture } from '../components/picture.jsx';
 import { Band, IconCard, TrialCta } from '../components/sections.jsx';
 import { APP_URL } from '../lib/config.js';
 import { TRIAL_HREF } from '../lib/content.js';
-import { groupCourses } from '../lib/group-courses.js';
+import { pickFeatured } from '../lib/group-courses.js';
 import { iconOf } from '../lib/icons.js';
 import { getCourses, getSite } from '../lib/public-api.js';
 
@@ -18,7 +19,7 @@ function Strength({ icon, title }) {
 
 export default async function HomePage() {
   const [result, { home, general }] = await Promise.all([getCourses({ pageSize: 100 }), getSite()]);
-  const featured = result.status === 'ok' ? groupCourses(result.data).slice(0, 6).map(({ items }) => items[0]) : [];
+  const featured = result.status === 'ok' ? pickFeatured(result.data, home.featured) : [];
   return (
     <>
       <section className={`${styles.hero} ${home.image === 'hero' ? '' : styles.heroPhoto}`}>
@@ -82,6 +83,7 @@ export default async function HomePage() {
         </ul>
         <p className={styles.center}><a href={APP_URL} className={`${styles.button} ${styles.primary}`}>Vào học</a></p>
       </Band>
+      <ExtraBlocks blocks={home.blocks} />
       <TrialCta content={general} />
     </>
   );

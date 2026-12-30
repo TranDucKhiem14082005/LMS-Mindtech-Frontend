@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ExtraBlocks } from '../../components/extra-blocks.jsx';
 import styles from '../../components/page.module.css';
 import { Picture } from '../../components/picture.jsx';
 import { RichText } from '../../components/rich-text.jsx';
@@ -67,6 +68,7 @@ export default async function PathPage() {
           </ul>
         </Band>
       )}
+      <ExtraBlocks blocks={path.blocks} />
       <TrialCta content={path} />
     </>
   );

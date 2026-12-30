@@ -178,6 +178,10 @@
   outline-color: var(--color-accent-gold);
 }
 
+.preLine {
+  white-space: pre-line;
+}
+
 .line {
   display: block;
 }

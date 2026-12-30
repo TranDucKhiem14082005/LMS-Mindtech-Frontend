@@ -3,7 +3,7 @@ import { mergeSiteContent, SITE_DEFAULTS } from '@mindtech/design-tokens/site-co
 import { afterEach, expect, test, vi } from 'vitest';
 import { phoneHref, splitBold, splitParagraphs } from '../lib/content.js';
 import { createPublicApi } from '../lib/create-public-api.js';
-import { durationOf, gradesOf, groupCourses, lengthOf, levelOf, sessionsOf } from '../lib/group-courses.js';
+import { durationOf, gradesOf, groupCourses, lengthOf, levelOf, sessionsOf, pickFeatured } from '../lib/group-courses.js';
 import { listHref, readListParams } from '../lib/list-params.js';
 
 const api = createPublicApi('http://api.test');
@@ -49,6 +49,12 @@ test('nhóm khóa theo chương trình, giữ đúng thứ tự API trả về',
   expect(groups.map(({ name, items }) => [name, items.map(({ id }) => id)])).toEqual([['Robotics', [1]], ['Lập trình', [2, 3]], ['Khóa học khác', [4]]]);
 });
 
+test('khóa nổi bật: theo thứ tự Admin chọn, chưa chọn hoặc đã ẩn hết thì lấy khóa đầu mỗi chương trình', () => {
+  const courses = [{ id: 1, category: 'A' }, { id: 2, category: 'A' }, { id: 3, category: 'B' }];
+  const ids = (chosen) => pickFeatured(courses, chosen).map(({ id }) => id);
+  expect([ids([3, 9, 2]), ids([]), ids([9])]).toEqual([[3, 2], [1, 3], [1, 3]]);
+});
+
 test('trình độ, khối lớp và thời lượng của khóa', () => {
   expect(['basic', 'intermediate', 'advanced', null].map((level) => levelOf({ level }))).toEqual(['Cơ bản', 'Trung cấp', 'Nâng cao', null]);
   const grades = (gradeFrom, gradeTo) => gradesOf({ gradeFrom, gradeTo });
@@ -68,7 +74,7 @@ test('chọn ảnh minh họa theo tên rồi đến danh mục', () => {
 
 test('nội dung Landing: phần Admin đã sửa thay phần gốc, phần khác và trường mới giữ nguyên', () => {
   const merged = mergeSiteContent({ contact: { title: 'Mới' } });
-  expect(merged.contact).toEqual({ title: 'Mới', lead: SITE_DEFAULTS.contact.lead });
+  expect(merged.contact).toEqual({ title: 'Mới', lead: SITE_DEFAULTS.contact.lead, blocks: [] });
   expect(merged.home).toEqual(SITE_DEFAULTS.home);
   expect(mergeSiteContent(undefined)).toEqual(SITE_DEFAULTS);
 });

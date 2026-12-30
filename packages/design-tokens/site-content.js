@@ -10,6 +10,8 @@ export const SITE_DEFAULTS = {
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=16+Tr%E1%BB%8Bnh+Ho%C3%A0i+%C4%90%E1%BB%A9c+Nha+Trang',
     facebook: 'https://www.facebook.com/MindTechNhaTrang',
     hours: ['Thứ 2 - Thứ 6: 14h - 21h', 'Thứ 7 và Chủ nhật: 8h - 21h'],
+    branches: [],
+    extras: [],
     ctaTitle: 'Chưa biết con nên bắt đầu từ khóa nào?',
     ctaText: 'MindTech sẽ tư vấn lộ trình phù hợp dựa trên độ tuổi, năng lực hiện tại và sở thích của học sinh.',
   },
@@ -41,6 +43,7 @@ export const SITE_DEFAULTS = {
       { name: 'Ứng dụng số', tagline: 'Web App', image: 'app', text: 'Làm quen với tư duy xây dựng ứng dụng web và các dự án công nghệ tích hợp.' },
     ],
     coursesTitle: 'Khóa học tại MindTech',
+    featured: [],
     learningTitle: 'Cách học trên hệ thống',
     learningLead: 'Học sinh của MindTech xem bài, thực hành và ôn tập trực tuyến bằng tài khoản do trung tâm cấp.',
     learning: [
@@ -48,6 +51,7 @@ export const SITE_DEFAULTS = {
       { icon: 'play', title: 'Giáo viên mở từng bài', text: 'Bài học được mở khi đến lượt, có văn bản, hình ảnh, video và hướng dẫn thực hành.' },
       { icon: 'checklist', title: 'Ôn tập sau mỗi bài', text: 'Làm câu hỏi, xem kết quả ngay và làm lại bao nhiêu lần cũng được.' },
     ],
+    blocks: [],
   },
   about: {
     title: 'Về MindTech',
@@ -69,11 +73,13 @@ export const SITE_DEFAULTS = {
       { icon: 'idea', title: 'Sáng tạo' },
       { icon: 'heart', title: 'Đồng hành' },
     ],
+    blocks: [],
   },
   courses: {
     title: 'Khóa học tại MindTech',
     lead: 'Các khóa học công nghệ được thiết kế theo độ tuổi, giúp học sinh xây dựng nền tảng kỹ năng số, phát triển tư duy lập trình, Robotics, AI và năng lực sáng tạo.',
     image: 'coding',
+    blocks: [],
   },
   path: {
     eyebrow: 'Dành cho học sinh từ 9-16 tuổi',
@@ -112,6 +118,7 @@ export const SITE_DEFAULTS = {
     ],
     ctaTitle: 'Bố mẹ không biết con mình nên bắt đầu từ đâu?',
     ctaText: 'MindTech sẽ tư vấn lộ trình học phù hợp dựa trên cấp lớp, năng lực hiện tại và sở thích cá nhân của từng học sinh.',
+    blocks: [],
   },
   activities: {
     title: 'Hoạt động tại MindTech',
@@ -127,10 +134,12 @@ export const SITE_DEFAULTS = {
     ],
     ctaTitle: 'Cùng con khám phá công nghệ tại MindTech',
     ctaText: 'Đăng ký lớp học trải nghiệm để con được trực tiếp lập trình, sáng tạo và làm quen với Robotics.',
+    blocks: [],
   },
   contact: {
     title: 'Liên hệ với MindTech',
     lead: 'Chúng tôi luôn sẵn sàng lắng nghe và hỗ trợ. Hãy để lại thông tin, đội ngũ MindTech sẽ liên hệ lại trong thời gian sớm nhất.',
+    blocks: [],
   },
 };
 

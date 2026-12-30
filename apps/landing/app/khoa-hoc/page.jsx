@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CourseGrid } from '../../components/course-card.jsx';
 import { ApiDownNotice, Notice } from '../../components/notice.jsx';
+import { ExtraBlocks } from '../../components/extra-blocks.jsx';
 import styles from '../../components/page.module.css';
 import { PageHero, TrialCta } from '../../components/sections.jsx';
 import { Picture } from '../../components/picture.jsx';
@@ -82,6 +83,7 @@ export default async function CoursesPage({ searchParams }) {
           )}
         </div>
       </section>
+      <ExtraBlocks blocks={courses.blocks} />
       <TrialCta content={general} />
     </>
   );

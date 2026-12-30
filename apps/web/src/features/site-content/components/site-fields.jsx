@@ -7,6 +7,7 @@ import { SortableList } from '../../../components/sortable-list.jsx';
 import { newItem } from '../site-form.js';
 import { ICON_OPTIONS, iconOf } from '../site-icons.js';
 import { imageSrc } from '../site-images.js';
+import { FeaturedCourses } from './featured-courses.jsx';
 import { ImageField } from './image-field.jsx';
 import styles from './site-form.module.css';
 
@@ -23,9 +24,10 @@ function IconField({ value, onChange, ...rest }) {
 }
 
 function SiteField({ field, value, error, errors, path, onChange }) {
-  const { name, label, hint, type, required, rows, maxLength } = field;
+  const { name, label, hint, type, required, rows, maxLength, isOptional } = field;
   if (type === 'list') return <ListField field={field} items={value} errors={errors} path={path} onChange={onChange} />;
-  if (type === 'image') return <ImageField name={name} label={label} hint={hint} value={value} error={error} onChange={onChange} />;
+  if (type === 'image') return <ImageField name={name} label={label} hint={hint} isOptional={isOptional} value={value} error={error} onChange={onChange} />;
+  if (type === 'courses') return <FeaturedCourses field={field} ids={value} error={error} onChange={onChange} />;
   if (type === 'icon') return <IconField label={label} value={value} error={error} onChange={onChange} />;
   const shared = { label, hint, required, maxLength, error, value, onChange: (event) => onChange(event.target.value) };
   if (type === 'lines') return <TextareaField rows={4} {...shared} />;

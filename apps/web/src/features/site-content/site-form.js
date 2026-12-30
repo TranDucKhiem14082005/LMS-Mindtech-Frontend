@@ -13,12 +13,13 @@ const toValue = ({ type, fields }, value) => {
 const toContentValue = ({ type, fields }, value) => {
   if (type === 'lines') return splitLines(value);
   if (type === 'list') return value.map((item) => toContent(fields, item));
+  if (type === 'courses') return value;
   return value.trim();
 };
 
 export const toValues = (fields, content) => Object.fromEntries(fields.map((field) => [field.name, toValue(field, content[field.name])]));
 export const toContent = (fields, values) => Object.fromEntries(fields.map((field) => [field.name, toContentValue(field, values[field.name])]));
-export const newItem = (fields) => ({ id: nextId(), ...Object.fromEntries(fields.map(({ name, type }) => [name, DEFAULTS[type] ?? ''])) });
+export const newItem = (fields) => ({ id: nextId(), ...Object.fromEntries(fields.map(({ name, type, isOptional }) => [name, (!isOptional && DEFAULTS[type]) || ''])) });
 
 const lower = (label) => label.charAt(0).toLowerCase() + label.slice(1);
 
@@ -28,9 +29,9 @@ function problemOf({ label, type, required, isLink, max, maxLength }, value) {
     if (items.length > max) return `Tối đa ${max} dòng.`;
     return items.some((line) => line.length > 200) && 'Mỗi dòng tối đa 200 ký tự.';
   }
-  if (type === 'image' || type === 'icon') return null;
+  if (['image', 'icon', 'courses'].includes(type)) return null;
   if (required && !value.trim()) return `Nhập ${lower(label)}.`;
-  if (isLink && !LINK.test(value.trim())) return 'Liên kết phải bắt đầu bằng https://';
+  if (isLink && value.trim() && !LINK.test(value.trim())) return 'Liên kết phải bắt đầu bằng https://';
   return maxLength && value.trim().length > maxLength && `Tối đa ${maxLength} ký tự.`;
 }
 

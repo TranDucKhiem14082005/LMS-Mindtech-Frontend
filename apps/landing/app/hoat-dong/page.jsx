@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CalendarDays } from 'lucide-react';
 import { Notice } from '../../components/notice.jsx';
+import { ExtraBlocks } from '../../components/extra-blocks.jsx';
 import styles from '../../components/page.module.css';
 import { Picture } from '../../components/picture.jsx';
 import { Band, PageHero, TrialCta } from '../../components/sections.jsx';
@@ -31,6 +32,7 @@ export default async function ActivitiesPage() {
           ))}
         </ul>
       </Band>
+      <ExtraBlocks blocks={activities.blocks} tone="tinted" />
       <TrialCta content={activities} />
     </>
   );

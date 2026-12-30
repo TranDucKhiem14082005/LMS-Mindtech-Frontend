@@ -1,18 +1,17 @@
 import { mergeSiteContent } from '@mindtech/design-tokens/site-content.js';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, ExternalLink, RotateCcw } from 'lucide-react';
+import { ExternalLink, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ActionMenu } from '../../components/action-menu.jsx';
 import { Alert } from '../../components/alert.jsx';
-import { ButtonLink } from '../../components/button.jsx';
 import buttonStyles from '../../components/button.module.css';
 import { DeleteDialog } from '../../components/delete-dialog.jsx';
 import { PageHeader } from '../../components/page-header.jsx';
 import { QueryView } from '../../components/states.jsx';
 import { TabNav } from '../../components/tabs.jsx';
-import { FormPanel } from '../../features/courses/components/form-panel.jsx';
 import { listSiteSections, resetSiteSection } from '../../features/site-content/api/site-content-api.js';
+import { CourseArranger } from '../../features/site-content/components/course-arranger.jsx';
 import { SiteForm } from '../../features/site-content/components/site-form.jsx';
 import { SITE_SECTIONS } from '../../features/site-content/site-sections.js';
 import { cx } from '../../utils/class-names.js';
@@ -49,15 +48,7 @@ export function SiteContentPage() {
                 {saved.updatedBy && ` bởi ${saved.updatedBy.fullName}`}.
               </Alert>
             )}
-            {section.key === 'courses' && (
-              <FormPanel title="Thông tin và ảnh từng khóa" description="Tên, ảnh, mô tả, khung chương trình và việc công khai được sửa trong từng khóa học.">
-                <div>
-                  <ButtonLink to="/admin/courses" icon={BookOpen}>
-                    Mở danh sách khóa học
-                  </ButtonLink>
-                </div>
-              </FormPanel>
-            )}
+            {section.key === 'courses' && <CourseArranger />}
             <SiteForm key={`${section.key}-${version}`} section={section} content={mergeSiteContent(Object.fromEntries(sections.map(({ key, content }) => [key, content])))[section.key]} />
           </div>
         )}
