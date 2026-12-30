@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Clock, Facebook, Mail, MapPin, Phone } from 'lucide-react';
 import { APP_URL } from '../lib/config.js';
 import { phoneHref, TRIAL_HREF } from '../lib/content.js';
 import { iconOf } from '../lib/icons.js';
@@ -38,13 +38,13 @@ export function SiteFooter({ content }) {
         </nav>
         <div>
           <h2 className={styles.footerTitle}>Liên hệ</h2>
-          <ul className={styles.footerList}>
+          <ul className={`${styles.footerList} ${styles.footerContact}`}>
             <li><Phone size={18} aria-hidden="true" /><a href={phoneHref(content.phone)}>{content.phone}</a></li>
             <li><Mail size={18} aria-hidden="true" /><a href={`mailto:${content.email}`}>{content.email}</a></li>
             <li><MapPin size={18} aria-hidden="true" /><span>{content.address}</span></li>
             {content.branches.map(({ name, address }, index) => <li key={index}><MapPin size={18} aria-hidden="true" /><span>{name}: {address}</span></li>)}
             <li><Clock size={18} aria-hidden="true" /><span>{content.hours.map((line) => <span key={line} className={styles.line}>{line}</span>)}</span></li>
-            <li><a href={content.facebook} target="_blank" rel="noreferrer">Facebook MindTech Nha Trang</a></li>
+            <li><Facebook size={18} aria-hidden="true" /><a href={content.facebook} target="_blank" rel="noreferrer">Facebook MindTech Nha Trang</a></li>
             {content.extras.map((extra, index) => <Extra key={index} {...extra} />)}
           </ul>
         </div>
