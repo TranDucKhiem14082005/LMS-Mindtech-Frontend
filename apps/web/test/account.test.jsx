@@ -102,7 +102,7 @@ test('lưu cài đặt lỗi thì trở về giao diện cũ', async () => {
 test('tắt một loại thông báo', async () => {
   const calls = mockApi({ ...session, 'PATCH /me/settings': ({ body }) => data({ ...SETTINGS, ...body }) });
   const { user } = renderApp('/student/settings');
-  await user.click(await screen.findByRole('checkbox', { name: 'Khi giáo viên mở bài học' }));
+  await user.click(await screen.findByRole('checkbox', { name: 'Khi có bài học được mở' }));
   await waitFor(() => expect(calls.at(-1).body).toEqual({ mutedNotifications: ['lesson_opened'] }));
 });
 

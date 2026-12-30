@@ -9,7 +9,7 @@ export const NOTIFICATION_TYPES = {
   ],
   student: [
     ['course_granted', 'Khi được vào khóa học mới'],
-    ['lesson_opened', 'Khi giáo viên mở bài học'],
+    ['lesson_opened', 'Khi có bài học được mở'],
     ['content_added', 'Khi bài đã mở có nội dung mới'],
   ],
 };

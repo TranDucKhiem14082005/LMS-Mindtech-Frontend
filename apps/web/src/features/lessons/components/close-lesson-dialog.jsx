@@ -17,7 +17,7 @@ export function CloseLessonDialog({ lesson, courseClass, onClose }) {
       <p>
         {courseClass.studentCount === undefined ? 'Học sinh' : `${courseClass.studentCount} học sinh`} của <strong>{classTitle(courseClass.name)}</strong> sẽ bị chặn khỏi bài <strong>{lesson.title}</strong> ngay, kể cả em đang học hoặc đang làm ôn tập.
       </p>
-      <p>Các lớp khác không bị ảnh hưởng. Tiến trình và các lượt làm bài được giữ nguyên, giáo viên của lớp mở lại được bài khi cần.</p>
+      <p>Các lớp khác không bị ảnh hưởng. Tiến trình và các lượt làm bài được giữ nguyên, Admin hoặc giáo viên của lớp mở lại được bài khi cần.</p>
     </ConfirmDialog>
   );
 }

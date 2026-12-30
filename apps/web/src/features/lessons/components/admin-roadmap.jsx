@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CirclePlay, Eye, EyeOff, History, Lock, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { Eye, EyeOff, History, LockOpen, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { ActionMenu } from '../../../components/action-menu.jsx';
 import { Alert } from '../../../components/alert.jsx';
 import { Badge } from '../../../components/badge.jsx';
@@ -23,9 +23,11 @@ import { needsCompletionWarning } from '../lesson-status.js';
 import { DeleteLessonDialog } from './delete-lesson-dialog.jsx';
 import { LessonHistoryDialog } from './lesson-history-dialog.jsx';
 import { LessonPreviewDialog } from './lesson-preview-dialog.jsx';
+import { OpenCountBadge } from './lesson-status-badge.jsx';
+import { OpenLessonsDialog } from './open-lessons-dialog.jsx';
 import styles from './lesson-rows.module.css';
 
-function CreateLessonDialog({ courseId, onClose }) {
+export function CreateLessonDialog({ courseId, onClose }) {
   const navigate = useNavigate();
   const { values, bind } = useForm({ title: '' });
   const mutation = useApiMutation((title) => createLesson(courseId, { title }), {
@@ -54,17 +56,6 @@ function CreateLessonDialog({ courseId, onClose }) {
 }
 
 const titleOf = ({ title }) => title;
-
-function OpenCount({ openCount, classCount }) {
-  if (!classCount) return null;
-  return openCount > 0 ? (
-    <Badge tone="cool" icon={CirclePlay}>
-      Đã mở cho {openCount}/{classCount} lớp
-    </Badge>
-  ) : (
-    <Badge icon={Lock}>Chưa mở cho lớp nào</Badge>
-  );
-}
 
 function LessonList({ courseId, classCount, lessons }) {
   const [{ dialog, target }, setOpen] = useState({});
@@ -103,7 +94,7 @@ function LessonList({ courseId, classCount, lessons }) {
                     Đang ẩn
                   </Badge>
                 )}
-                <OpenCount openCount={lesson.openClassCount ?? 0} classCount={classCount} />
+                <OpenCountBadge openCount={lesson.openClassCount} classCount={classCount} />
               </div>
             </div>
             <div className={cx(styles.side, styles.flush)}>
@@ -112,6 +103,7 @@ function LessonList({ courseId, classCount, lessons }) {
                 label={`Thao tác: ${lesson.title}`}
                 items={[
                   { label: 'Soạn bài', icon: Pencil, to: `/admin/lessons/${lesson.id}` },
+                  lesson.isActive && classCount > 0 && { label: 'Mở cho các lớp', icon: LockOpen, onSelect: () => setOpen({ dialog: 'open', target: lesson }) },
                   { label: 'Xem trước', icon: Eye, onSelect: () => setOpen({ dialog: 'view', target: lesson }) },
                   { label: 'Lịch sử mở, khóa', icon: History, onSelect: () => setOpen({ dialog: 'history', target: lesson }) },
                   { label: 'Xóa bài học', icon: Trash2, danger: true, onSelect: () => setOpen({ dialog: 'delete', target: lesson }) },
@@ -121,6 +113,7 @@ function LessonList({ courseId, classCount, lessons }) {
           </>
         )}
       </SortableList>
+      {dialog === 'open' && <OpenLessonsDialog courseId={courseId} lessons={[target]} onClose={close} />}
       {dialog === 'history' && <LessonHistoryDialog lesson={target} onClose={close} />}
       {dialog === 'view' && <LessonPreviewDialog lesson={target} onClose={close} />}
       {dialog === 'delete' && <DeleteLessonDialog lesson={target} onClose={close} />}
@@ -138,7 +131,7 @@ export function AdminRoadmap({ courseId, classCount = 0 }) {
   );
   const isEmpty = query.data?.length === 0;
   return (
-    <Section title="Lộ trình bài học" description="Dùng chung cho mọi lớp của khóa. Giáo viên mở từng bài cho lớp của mình." actions={!isEmpty && addButton}>
+    <Section title="Lộ trình bài học" description="Dùng chung cho mọi lớp của khóa. Admin và giáo viên của lớp mở từng bài cho học sinh." actions={!isEmpty && addButton}>
       <QueryView query={query} isEmpty={(lessons) => lessons.length === 0} empty={
           <EmptyState title="Lộ trình chưa có bài học" action={addButton}>
             Thêm lần lượt từng bài theo thứ tự học. Có thể kéo thả để đổi thứ tự sau.

@@ -68,7 +68,7 @@ test('khóa học mở ra danh sách lớp theo trạng thái, có giáo viên v
   const waiting = within(region('Chưa xếp lớp (1)'));
   expect(waiting.getByRole('link', { name: 'Bé Chi' })).toBeInTheDocument();
   expect(waiting.getByRole('button', { name: 'Xếp lớp: Bé Chi' })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /^Lớp học/ })).toHaveAttribute('aria-current', 'page');
+  expect(within(screen.getByRole('navigation', { name: 'Nội dung khóa học' })).getByRole('link', { name: /^Lớp học/ })).toHaveAttribute('aria-current', 'page');
 });
 
 test('khóa chưa có lớp và chưa có bài: trạng thái rỗng nói rõ việc tiếp theo', async () => {

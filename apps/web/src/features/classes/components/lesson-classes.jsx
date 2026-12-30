@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Lock } from 'lucide-react';
+import { Lock, LockOpen } from 'lucide-react';
 import { StatusBadge } from '../../../components/badge.jsx';
 import { Button, ButtonLink } from '../../../components/button.jsx';
 import { Section } from '../../../components/section.jsx';
@@ -11,12 +11,20 @@ import { CLASS_STATUS, classTitle } from '../../../utils/labels.js';
 import { CloseLessonDialog } from '../../lessons/components/close-lesson-dialog.jsx';
 import rowStyles from '../../lessons/components/lesson-rows.module.css';
 import { OpenBadge } from '../../lessons/components/lesson-status-badge.jsx';
+import { OpenLessonsDialog } from '../../lessons/components/open-lessons-dialog.jsx';
 
 export function LessonClasses({ lesson }) {
   const [closing, setClosing] = useState(null);
+  const [opening, setOpening] = useState(null);
   const classes = lesson.classes ?? [];
+  const canOpen = ({ status, isOpen }) => lesson.isActive && status === 'active' && !isOpen;
+  const openButton = classes.filter(canOpen).length > 1 && (
+    <Button variant="primary" icon={LockOpen} onClick={() => setOpening({})}>
+      Mở cho nhiều lớp
+    </Button>
+  );
   return (
-    <Section title="Mở bài theo lớp" description="Giáo viên của lớp mở bài. Admin khóa lại được cho từng lớp.">
+    <Section title="Mở bài theo lớp" description={lesson.isActive ? 'Mở được cho lớp đang học. Mỗi lớp mở và khóa riêng.' : 'Bài đang ẩn. Hiện bài ở phần Nội dung rồi mới mở được cho lớp.'} actions={openButton}>
       {classes.length === 0 ? (
         <EmptyState title="Khóa này chưa có lớp" action={<ButtonLink to={`/admin/courses/${lesson.courseId}`}>Tới danh sách lớp</ButtonLink>}>
           Tạo lớp và chọn giáo viên thì bài mới mở được cho học sinh.
@@ -42,6 +50,13 @@ export function LessonClasses({ lesson }) {
                   <OpenBadge isOpen={courseClass.isOpen} />
                 </div>
               </div>
+              {canOpen(courseClass) && (
+                <div className={cx(rowStyles.side, rowStyles.flush)}>
+                  <Button icon={LockOpen} onClick={() => setOpening({ courseClass })} aria-label={`Mở bài cho ${classTitle(courseClass.name)}`}>
+                    Mở bài
+                  </Button>
+                </div>
+              )}
               {courseClass.isOpen && (
                 <div className={cx(rowStyles.side, rowStyles.flush)}>
                   <Button icon={Lock} onClick={() => setClosing(courseClass)} aria-label={`Khóa bài cho ${classTitle(courseClass.name)}`}>
@@ -53,6 +68,7 @@ export function LessonClasses({ lesson }) {
           ))}
         </ul>
       )}
+      {opening && <OpenLessonsDialog courseId={lesson.courseId} lessons={[lesson]} courseClass={opening.courseClass} onClose={() => setOpening(null)} />}
       {closing && <CloseLessonDialog lesson={lesson} courseClass={closing} onClose={() => setClosing(null)} />}
     </Section>
   );

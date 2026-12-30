@@ -7,7 +7,7 @@ const ITEMS = [
   { key: 'confirmedEnrollments', text: 'đăng ký chờ cấp quyền', action: 'Cấp quyền và xếp lớp', to: '/admin/enrollments?status=confirmed' },
   { key: 'unassignedStudents', text: 'lượt học chưa xếp lớp', action: 'Xếp lớp để học sinh thấy bài', to: '/admin/enrollments?unassigned=true' },
   { key: 'newConsultations', text: 'yêu cầu học thử mới', action: 'Gọi lại cho phụ huynh', to: '/admin/consultations?status=new' },
-  { key: 'classesWithoutTeacher', text: 'lớp chưa có giáo viên', action: 'Mở khóa học để giao giáo viên', to: '/admin/courses?needs=teacher' },
+  { key: 'classesWithoutTeacher', text: 'lớp chưa có giáo viên', action: 'Sửa lớp để giao giáo viên', to: '/admin/classes?needs=teacher' },
 ];
 
 export function TodoList({ todo }) {

@@ -66,6 +66,8 @@ export const routes = [
           { path: 'courses/:courseId/edit', element: page(admin, 'CourseEditPage') },
           { path: 'courses/:courseId/classes/:classId', element: page(admin, 'ClassDetailPage') },
           { path: 'courses/:courseId/students/:studentId', element: page(admin, 'StudentProgressPage') },
+          { path: 'classes', element: page(admin, 'ClassesPage') },
+          { path: 'lessons', element: page(admin, 'LessonsPage') },
           { path: 'lessons/:lessonId', element: page(admin, 'LessonEditorPage') },
           { path: 'enrollments', element: page(admin, 'EnrollmentsPage') },
           { path: 'consultations', element: page(admin, 'ConsultationsPage') },

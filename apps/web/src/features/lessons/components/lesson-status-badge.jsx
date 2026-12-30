@@ -22,6 +22,17 @@ export function OpenClassesBadge({ count }) {
   );
 }
 
+export function OpenCountBadge({ openCount = 0, classCount }) {
+  if (!classCount) return null;
+  return openCount > 0 ? (
+    <Badge tone="cool" icon={CirclePlay}>
+      Đã mở cho {openCount}/{classCount} lớp
+    </Badge>
+  ) : (
+    <Badge icon={Lock}>Chưa mở cho lớp nào</Badge>
+  );
+}
+
 function StateBadge({ state }) {
   const { label, icon, tone } = LESSON_STATUS[state];
   return (

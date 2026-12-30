@@ -7,6 +7,7 @@ export const getLesson = (id, signal) => api.get(`/lessons/${id}`, { signal }).t
 export const updateLesson = (id, body) => api.patch(`/lessons/${id}`, body).then(unwrap);
 export const deleteLesson = (id) => api.delete(`/lessons/${id}`);
 export const openLesson = (classId, lessonId) => api.post(`/classes/${classId}/lessons/${lessonId}/open`).then(unwrap);
+export const openLessons = (courseId, body) => api.post(`/courses/${courseId}/lessons/open`, body).then(unwrap);
 export const closeLesson = (classId, lessonId) => api.post(`/classes/${classId}/lessons/${lessonId}/close`).then(unwrap);
 export const getLessonHistory = (id, signal) => api.get(`/lessons/${id}/history`, { signal }).then(unwrap);
 export const addVideoLink = (lessonId, { name, externalUrl }) =>
