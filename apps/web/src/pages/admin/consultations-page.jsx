@@ -17,19 +17,20 @@ import { QuickViews } from '../../components/quick-views.jsx';
 import { useApiMutation } from '../../hooks/use-api-mutation.js';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
+import { rich, t } from '../../i18n/i18n.js';
 import { formatDateTime } from '../../utils/format.js';
 import { CONSULTATION_STATUS } from '../../utils/labels.js';
 import styles from './consultations-page.module.css';
 
 const SORTS = [
-  ['-createdAt', 'Mới gửi trước'],
-  ['createdAt', 'Cũ trước'],
+  ['-createdAt', t('Mới gửi trước')],
+  ['createdAt', t('Cũ trước')],
 ];
 const VIEWS = [
-  { id: '', text: 'Tất cả', params: { status: '' } },
-  { id: 'new', text: 'Chờ gọi', params: { status: 'new' } },
-  { id: 'contacted', text: 'Đã liên hệ', params: { status: 'contacted' } },
-  { id: 'closed', text: 'Đã xong', params: { status: 'closed' } },
+  { id: '', text: t('Tất cả'), params: { status: '' } },
+  { id: 'new', text: t('Chờ gọi'), params: { status: 'new' } },
+  { id: 'contacted', text: t('Đã liên hệ'), params: { status: 'contacted' } },
+  { id: 'closed', text: t('Đã xong'), params: { status: 'closed' } },
 ];
 const NEW_ONLY = { status: 'new', pageSize: 1 };
 
@@ -41,16 +42,16 @@ function ConsultationActions({ request, onOpen }) {
   });
   return (
     <div className={formStyles.inline}>
-      <Button loading={mark.isPending} onClick={() => onOpen('process', request)} aria-label={`Xử lý: ${parentName}`}>
-        Xử lý
+      <Button loading={mark.isPending} onClick={() => onOpen('process', request)} aria-label={t('Xử lý: {parentName}', { parentName })}>
+        {t('Xử lý')}
       </Button>
       <ActionMenu
-        label={`Thao tác khác: ${parentName}`}
+        label={t('Thao tác khác: {parentName}', { parentName })}
         items={[
-          status === 'new' && { label: 'Đánh dấu đã liên hệ', icon: PhoneCall, onSelect: () => mark.mutate('contacted') },
-          status !== 'closed' && { label: 'Đánh dấu đã xong', icon: CircleCheck, onSelect: () => mark.mutate('closed') },
-          { label: 'Sửa thông tin', icon: Pencil, onSelect: () => onOpen('form', request) },
-          { label: 'Xóa đăng ký', icon: Trash2, danger: true, onSelect: () => onOpen('delete', request) },
+          status === 'new' && { label: t('Đánh dấu đã liên hệ'), icon: PhoneCall, onSelect: () => mark.mutate('contacted') },
+          status !== 'closed' && { label: t('Đánh dấu đã xong'), icon: CircleCheck, onSelect: () => mark.mutate('closed') },
+          { label: t('Sửa thông tin'), icon: Pencil, onSelect: () => onOpen('form', request) },
+          { label: t('Xóa đăng ký', { context: 'trial' }), icon: Trash2, danger: true, onSelect: () => onOpen('delete', request) },
         ]}
       />
     </div>
@@ -67,22 +68,22 @@ export function ConsultationsPage() {
   const hasFilter = Boolean(params.q || params.status);
   const empty =
     params.page > 1 ? (
-      <EmptyState title="Trang này không còn đăng ký" action={<Button onClick={() => setParam('page', 1)}>Về trang đầu</Button>} />
+      <EmptyState title={t('Trang này không còn đăng ký', { context: 'trial' })} action={<Button onClick={() => setParam('page', 1)}>{t('Về trang đầu')}</Button>} />
     ) : (
-      <EmptyState title={hasFilter ? 'Không có đăng ký phù hợp' : 'Chưa có đăng ký học thử'}>{hasFilter ? 'Thử đổi từ khóa hoặc trạng thái.' : 'Đăng ký gửi từ trang liên hệ sẽ hiện ở đây.'}</EmptyState>
+      <EmptyState title={hasFilter ? t('Không có đăng ký phù hợp', { context: 'trial' }) : t('Chưa có đăng ký học thử')}>{hasFilter ? t('Thử đổi từ khóa hoặc trạng thái.') : t('Đăng ký gửi từ trang liên hệ sẽ hiện ở đây.')}</EmptyState>
     );
 
   return (
     <>
-      <PageHeader title="Đăng ký học thử">
+      <PageHeader title={t('Đăng ký học thử')}>
         <Button variant="primary" icon={Plus} onClick={() => setOpen({ dialog: 'form' })}>
-          Thêm đăng ký
+          {t('Thêm đăng ký')}
         </Button>
       </PageHeader>
-      <QuickViews label="Xem theo trạng thái" current={params.status} views={VIEWS.map((view) => (view.id === 'new' ? { ...view, count: newCount } : view))} />
-      <FilterBar label="Lọc đăng ký học thử">
-        <SearchField label="Tìm kiếm" placeholder="Tên phụ huynh, học sinh, điện thoại" value={params.q} onChange={(value) => setParam('q', value)} />
-        <FilterSelect label="Sắp xếp" options={SORTS} value={params.sort} onChange={(value) => setParam('sort', value)} />
+      <QuickViews label={t('Xem theo trạng thái')} current={params.status} views={VIEWS.map((view) => (view.id === 'new' ? { ...view, count: newCount } : view))} />
+      <FilterBar label={t('Lọc đăng ký học thử')}>
+        <SearchField label={t('Tìm kiếm')} placeholder={t('Tên phụ huynh, học sinh, điện thoại')} value={params.q} onChange={(value) => setParam('q', value)} />
+        <FilterSelect label={t('Sắp xếp')} options={SORTS} value={params.sort} onChange={(value) => setParam('sort', value)} />
       </FilterBar>
       <QueryView
         query={query}
@@ -92,19 +93,19 @@ export function ConsultationsPage() {
         {({ data, meta }) => (
           <>
             <DataTable
-              caption="Danh sách đăng ký học thử"
+              caption={t('Danh sách đăng ký học thử')}
               busy={query.isPlaceholderData}
               rows={data}
               rowKey={({ id }) => id}
               columns={[
                 {
                   key: 'parent',
-                  header: 'Phụ huynh',
+                  header: t('Phụ huynh'),
                   render: ({ parentName, phone, note }) => (
                     <>
                       <strong>{parentName}</strong>
                       <div>
-                        <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} aria-label={`Gọi ${parentName}, ${phone}`}>
+                        <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} aria-label={t('Gọi {parentName}, {phone}', { parentName, phone })}>
                           {phone}
                         </a>
                       </div>
@@ -112,21 +113,21 @@ export function ConsultationsPage() {
                     </>
                   ),
                 },
-                { key: 'student', header: 'Học sinh', render: ({ studentName }) => studentName },
-                { key: 'course', lowPriority: true, header: 'Khóa quan tâm', render: ({ course }) => course?.name ?? 'Cần tư vấn' },
-                { key: 'status', header: 'Trạng thái', render: ({ status }) => <div><StatusBadge map={CONSULTATION_STATUS} value={status} /></div> },
-                { key: 'createdAt', lowPriority: true, header: 'Gửi lúc', render: ({ createdAt }) => formatDateTime(createdAt) },
+                { key: 'student', header: t('Học sinh'), render: ({ studentName }) => studentName },
+                { key: 'course', lowPriority: true, header: t('Khóa quan tâm'), render: ({ course }) => course?.name ?? t('Cần tư vấn') },
+                { key: 'status', header: t('Trạng thái'), render: ({ status }) => <div><StatusBadge map={CONSULTATION_STATUS} value={status} /></div> },
+                { key: 'createdAt', lowPriority: true, header: t('Gửi lúc'), render: ({ createdAt }) => formatDateTime(createdAt) },
                 {
                   key: 'actions',
                   sticky: true,
-                  header: 'Thao tác',
+                  header: t('Thao tác'),
                   hideHeader: true,
                   nowrap: true,
                   render: (row) => <ConsultationActions request={row} onOpen={(name, target) => setOpen({ dialog: name, target })} />,
                 },
               ]}
             />
-            <Pagination meta={meta} unit="đăng ký" onChange={(page) => setParam('page', page)} />
+            <Pagination meta={meta} unit={t('đăng ký', { context: 'trial' })} onChange={(page) => setParam('page', page)} />
           </>
         )}
       </QueryView>
@@ -134,16 +135,16 @@ export function ConsultationsPage() {
       {dialog === 'form' && <ConsultationFormDialog request={target} onClose={close} />}
       {dialog === 'delete' && (
         <DeleteDialog
-          title="Xóa đăng ký học thử?"
-          confirmLabel="Xóa đăng ký"
+          title={t('Xóa đăng ký học thử?')}
+          confirmLabel={t('Xóa đăng ký', { context: 'trial' })}
           remove={() => deleteConsultation(target.id)}
           invalidate={['consultations', 'dashboard']}
-          successMessage={`Đã xóa đăng ký học thử của ${target.parentName}.`}
+          successMessage={t('Đã xóa đăng ký học thử của {parentName}.', { parentName: target.parentName })}
           onDeleted={stepBackIfEmpty}
           onClose={close}
         >
           <p>
-            Đăng ký của phụ huynh <strong>{target.parentName}</strong> cho học sinh <strong>{target.studentName}</strong> sẽ bị xóa hẳn, không khôi phục được.
+            {rich('Đăng ký của phụ huynh {parent} cho học sinh {student} sẽ bị xóa hẳn, không khôi phục được.', { parent: <strong>{target.parentName}</strong>, student: <strong>{target.studentName}</strong> })}
           </p>
         </DeleteDialog>
       )}

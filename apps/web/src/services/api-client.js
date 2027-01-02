@@ -1,6 +1,8 @@
+import { t } from '../i18n/i18n.js';
+
 const BASE = '/api/v1';
-const GENERIC_MESSAGE = 'Có lỗi xảy ra. Vui lòng thử lại.';
-const NETWORK_MESSAGE = 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.';
+const GENERIC_MESSAGE = t('Có lỗi xảy ra. Vui lòng thử lại.');
+const NETWORK_MESSAGE = t('Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.');
 
 export class ApiError extends Error {
   constructor({ status = 0, code = 'UNKNOWN', message = GENERIC_MESSAGE, details = [], retryAfter = null }) {
@@ -46,7 +48,7 @@ function toResult(status, text, retryAfter) {
   const error = new ApiError({
     status,
     code: payload.code ?? (status === 413 ? 'FILE_TOO_LARGE' : 'UNKNOWN'),
-    message: payload.message ?? (status === 413 ? 'Tệp quá lớn.' : GENERIC_MESSAGE),
+    message: payload.message ?? (status === 413 ? t('Tệp quá lớn.') : GENERIC_MESSAGE),
     details: Array.isArray(payload.details) ? payload.details : [],
     retryAfter: retryAfter ? Number(retryAfter) || null : null,
   });

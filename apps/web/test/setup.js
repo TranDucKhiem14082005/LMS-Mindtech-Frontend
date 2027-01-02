@@ -12,4 +12,7 @@ HTMLDialogElement.prototype.close = function close() {
 window.scrollTo = () => {};
 
 configure({ asyncUtilTimeout: 5000, getElementError: (message) => new Error(message?.split('\n\n')[0]) });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  for (const name of ['lms_theme', 'lms_language', 'lms_display_pending']) document.cookie = `${name}=; max-age=0; path=/`;
+});

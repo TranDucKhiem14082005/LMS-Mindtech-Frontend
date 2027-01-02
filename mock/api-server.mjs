@@ -1039,9 +1039,16 @@ route('PUT', '/site-content/:id', ({ user, id, body }) => {
   db.site.set(id, section);
   return { data: section };
 });
+route('PUT', '/site-content/:id/translations/en', ({ user, id, body }) => {
+  need(user, 'admin');
+  const section = { key: `${id}:en`, content: body, updatedAt: now(), updatedBy: pick(user, ['id', 'fullName']) };
+  db.site.set(section.key, section);
+  return { data: section };
+});
 route('DELETE', '/site-content/:id', ({ user, id }) => {
   need(user, 'admin');
   db.site.delete(id);
+  db.site.delete(`${id}:en`);
 });
 route('POST', '/site-images', ({ user, upload }) => {
   need(user, 'admin');

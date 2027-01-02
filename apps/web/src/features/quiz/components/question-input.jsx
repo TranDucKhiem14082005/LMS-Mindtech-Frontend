@@ -1,5 +1,6 @@
 import { Fragment, useId } from 'react';
 import fieldStyles from '../../../components/fields.module.css';
+import { t } from '../../../i18n/i18n.js';
 import { splitBlanks } from '../../../utils/blanks.js';
 import { cx } from '../../../utils/class-names.js';
 import { MAX_ANSWER_LENGTH, MAX_ESSAY_LENGTH } from '../quiz-answers.js';
@@ -39,7 +40,7 @@ function ShortInput({ value = '', onChange }) {
   const id = useId();
   return (
     <div className={styles.field}>
-      <label htmlFor={id}>Câu trả lời của em</label>
+      <label htmlFor={id}>{t('Câu trả lời của em')}</label>
       <input
         id={id}
         className={fieldStyles.control}
@@ -63,7 +64,7 @@ function MatchingInput({ question, value = {}, onChange }) {
         <li key={id} className={cx(styles.match, value[id] && styles.matched)}>
           <label htmlFor={baseId + id}>{content}</label>
           <select id={baseId + id} className={cx(fieldStyles.control, fieldStyles.select)} value={value[id] ?? ''} onChange={(event) => onChange({ ...value, [id]: event.target.value })}>
-            <option value="">Chọn phần phù hợp</option>
+            <option value="">{t('Chọn phần phù hợp')}</option>
             {question.matches.map((match) => (
               <option key={match.id} value={match.id} disabled={isUsedElsewhere(match.id, id)}>
                 {match.content}
@@ -88,7 +89,7 @@ function BlankInput({ question, value = {}, onChange }) {
               <input
                 className={cx(fieldStyles.control, styles.blank, text.trim() && styles.matched)}
                 style={{ width: `calc(${Math.max(text.length, 7)}ch + 40px)` }}
-                aria-label={`Ô trống ${index}`}
+                aria-label={t('Ô trống {index}', { index })}
                 value={text}
                 maxLength={MAX_ANSWER_LENGTH}
                 autoComplete="off"
@@ -119,7 +120,7 @@ function StatementsInput({ question, value = {}, onChange }) {
             {[true, false].map((isTrue) => (
               <label key={String(isTrue)} className={styles.option}>
                 <input type="radio" name={baseId + id} checked={value[id] === isTrue} onChange={() => onChange({ ...value, [id]: isTrue })} />
-                <span>{isTrue ? 'Đúng' : 'Sai'}</span>
+                <span>{isTrue ? t('Đúng') : t('Sai')}</span>
               </label>
             ))}
           </div>
@@ -133,7 +134,7 @@ function EssayInput({ value = '', onChange }) {
   const id = useId();
   return (
     <div className={styles.field}>
-      <label htmlFor={id}>Bài viết của em</label>
+      <label htmlFor={id}>{t('Bài viết của em')}</label>
       <textarea
         id={id}
         className={cx(fieldStyles.control, fieldStyles.textarea, styles.essay)}
@@ -145,7 +146,7 @@ function EssayInput({ value = '', onChange }) {
         onChange={(event) => onChange(event.target.value)}
       />
       <p id={`${id}-count`} className={styles.count}>
-        {value.length}/{MAX_ESSAY_LENGTH} ký tự
+        {t('{count}/{MAX_ESSAY_LENGTH} ký tự', { count: value.length, MAX_ESSAY_LENGTH })}
       </p>
     </div>
   );
@@ -163,13 +164,13 @@ const INPUTS = {
   essay: EssayInput,
 };
 export const ANSWER_HINTS = {
-  multiple_choice: 'Chọn tất cả đáp án đúng.',
-  short_answer: 'Viết câu trả lời ngắn, có dấu tiếng Việt.',
-  matching: 'Chọn phần phù hợp cho từng dòng. Mỗi phần chỉ dùng một lần. Muốn đổi thì bỏ chọn ở dòng cũ trước.',
-  fill_blank: 'Viết có dấu tiếng Việt.',
-  ordering: 'Kéo hoặc bấm mũi tên để xếp lại. Thứ tự lúc đầu chưa đúng nên em cần đổi chỗ.',
-  true_false_group: 'Chọn Đúng hoặc Sai cho từng ý.',
-  essay: 'Viết theo ý của em. Giáo viên sẽ đọc và chấm sau.',
+  multiple_choice: t('Chọn tất cả đáp án đúng.'),
+  short_answer: t('Viết câu trả lời ngắn, có dấu tiếng Việt.'),
+  matching: t('Chọn phần phù hợp cho từng dòng. Mỗi phần chỉ dùng một lần. Muốn đổi thì bỏ chọn ở dòng cũ trước.'),
+  fill_blank: t('Viết có dấu tiếng Việt.'),
+  ordering: t('Kéo hoặc bấm mũi tên để xếp lại. Thứ tự lúc đầu chưa đúng nên em cần đổi chỗ.'),
+  true_false_group: t('Chọn Đúng hoặc Sai cho từng ý.'),
+  essay: t('Viết theo ý của em. Giáo viên sẽ đọc và chấm sau.'),
 };
 
 export function QuestionInput({ question, value, onChange }) {

@@ -1,4 +1,5 @@
 import { externalLinkProblem, linkProblem } from './site-links.js';
+import { t } from '../../i18n/i18n.js';
 
 const DEFAULTS = { icon: 'star', image: 'digital' };
 const PHONE = /^\+?[\d .-]{8,20}$/;
@@ -35,20 +36,20 @@ const lower = (label) => label.charAt(0).toLowerCase() + label.slice(1);
 
 const FORMATS = {
   external: externalLinkProblem,
-  phone: (value) => !PHONE.test(value) && 'Số điện thoại gồm 8 đến 20 chữ số, dấu cách, dấu chấm hoặc gạch ngang.',
-  email: (value) => !EMAIL.test(value) && 'Email không hợp lệ.',
+  phone: (value) => !PHONE.test(value) && t('Số điện thoại gồm 8 đến 20 chữ số, dấu cách, dấu chấm hoặc gạch ngang.'),
+  email: (value) => !EMAIL.test(value) && t('Email không hợp lệ.'),
 };
 
 function problemOf({ label, type, required, format, max, maxLength }, value) {
   if (type === 'lines') {
     const items = splitLines(value);
-    if (items.length > max) return `Tối đa ${max} dòng.`;
-    return items.some((line) => line.length > 200) && 'Mỗi dòng tối đa 200 ký tự.';
+    if (items.length > max) return t('Tối đa {max} dòng.', { max });
+    return items.some((line) => line.length > 200) && t('Mỗi dòng tối đa 200 ký tự.');
   }
   if (['image', 'icon', ...RAW_TYPES].includes(type)) return null;
   const text = value.trim();
-  if (!text) return required && (type === 'link' ? 'Chọn trang hoặc nhập liên kết.' : `Nhập ${lower(label)}.`);
-  if (maxLength && text.length > maxLength) return `Tối đa ${maxLength} ký tự.`;
+  if (!text) return required && (type === 'link' ? t('Chọn trang hoặc nhập liên kết.') : t('Nhập {label}.', { label: lower(label) }));
+  if (maxLength && text.length > maxLength) return t('Tối đa {maxLength} ký tự.', { maxLength });
   return type === 'link' ? linkProblem(text) : FORMATS[format]?.(text);
 }
 

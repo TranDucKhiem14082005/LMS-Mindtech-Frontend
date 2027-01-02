@@ -4,6 +4,7 @@ import { StatusBadge } from '../../../components/badge.jsx';
 import { Button, ButtonLink } from '../../../components/button.jsx';
 import { DetailList } from '../../../components/detail-list.jsx';
 import { Dialog, DialogActions } from '../../../components/dialog.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { ROLE_LABELS, USER_STATUS } from '../../../utils/labels.js';
 
@@ -13,19 +14,19 @@ export function UserViewDialog({ user, onClose }) {
       <Avatar user={user} large />
       <DetailList
         items={[
-          ['Vai trò', ROLE_LABELS[user.role]],
-          ['Trạng thái', <StatusBadge key="status" map={USER_STATUS} value={user.status} />],
+          [t('Vai trò'), ROLE_LABELS[user.role]],
+          [t('Trạng thái'), <StatusBadge key="status" map={USER_STATUS} value={user.status} />],
           ['Email', user.email],
-          ['Tên tài khoản', user.username],
-          ['Điện thoại', user.phone],
-          ['Ngày tạo', formatDateTime(user.createdAt)],
-          ['Cập nhật', formatDateTime(user.updatedAt)],
+          [t('Tên tài khoản'), user.username],
+          [t('Điện thoại'), user.phone],
+          [t('Ngày tạo'), formatDateTime(user.createdAt)],
+          [t('Cập nhật'), formatDateTime(user.updatedAt)],
         ]}
       />
       <DialogActions>
-        <Button onClick={onClose}>Đóng</Button>
+        <Button onClick={onClose}>{t('Đóng')}</Button>
         <ButtonLink to={`/admin/users/${user.id}`} variant="primary" icon={Pencil}>
-          Sửa
+          {t('Sửa')}
         </ButtonLink>
       </DialogActions>
     </Dialog>

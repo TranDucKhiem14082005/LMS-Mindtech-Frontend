@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { t } from '../i18n/i18n.js';
 import { cx } from '../utils/class-names.js';
 import { Alert } from './alert.jsx';
 import { Button, IconButton } from './button.jsx';
@@ -41,7 +42,7 @@ export function Dialog({ title, onClose, busy = false, wide = false, role, descr
         <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
-        <IconButton icon={X} label="Đóng" onClick={onClose} disabled={busy} />
+        <IconButton icon={X} label={t('Đóng')} onClick={onClose} disabled={busy} />
       </div>
       {children}
     </dialog>
@@ -52,7 +53,7 @@ export function DialogActions({ children }) {
   return <div className={styles.actions}>{children}</div>;
 }
 
-export function ConfirmDialog({ title, children, confirmLabel, cancelLabel = 'Hủy', danger = false, busy = false, error, onConfirm, onClose }) {
+export function ConfirmDialog({ title, children, confirmLabel, cancelLabel = t('Hủy'), danger = false, busy = false, error, onConfirm, onClose }) {
   const bodyId = useId();
   return (
     <Dialog title={title} onClose={onClose} busy={busy} role="alertdialog" describedBy={bodyId}>

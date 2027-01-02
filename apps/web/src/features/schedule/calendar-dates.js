@@ -1,9 +1,11 @@
+import { t } from '../../i18n/i18n.js';
+
 // Ngày của lịch luôn ở dạng "YYYY-MM-DD" và tính theo UTC, nên không lệch theo múi giờ của máy.
 const DAY_MS = 86_400_000;
 const TIME_ZONE = 'Asia/Ho_Chi_Minh';
 
-export const WEEKDAYS = ['Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy', 'Chủ nhật'];
-export const WEEKDAYS_SHORT = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+export const WEEKDAYS = [t('Thứ hai'), t('Thứ ba'), t('Thứ tư'), t('Thứ năm'), t('Thứ sáu'), t('Thứ bảy'), t('Chủ nhật')];
+export const WEEKDAYS_SHORT = [t('T2'), t('T3'), t('T4'), t('T5'), t('T6'), t('T7'), t('CN')];
 
 const toTime = (day) => Date.parse(`${day}T00:00:00Z`);
 const toDay = (time) => new Date(time).toISOString().slice(0, 10);
@@ -44,13 +46,13 @@ export const formatDay = (day) => day.split('-').reverse().join('/');
 export const formatShortDay = (day) => `${day.slice(8)}/${day.slice(5, 7)}`;
 export const formatWeekday = (day) => WEEKDAYS[weekdayOf(day) - 1];
 export const formatFullDay = (day) => `${formatWeekday(day)}, ${formatDay(day)}`;
-export const formatMonth = (day) => `Tháng ${Number(day.slice(5, 7))}, ${day.slice(0, 4)}`;
+export const formatMonth = (day) => t('Tháng {month}, {year}', { month: Number(day.slice(5, 7)), year: day.slice(0, 4) });
 export const formatTimes = ({ startTime, endTime }) => `${startTime} - ${endTime}`;
 
 export const formatSlots = (slots) => slots.map((slot) => `${WEEKDAYS_SHORT[slot.weekday - 1]} ${formatTimes(slot)}`).join(', ');
 
 export function formatRelativeDay(day, today) {
-  if (day === today) return `Hôm nay, ${formatShortDay(day)}`;
-  if (day === addDays(today, 1)) return `Ngày mai, ${formatShortDay(day)}`;
+  if (day === today) return t('Hôm nay, {day}', { day: formatShortDay(day) });
+  if (day === addDays(today, 1)) return t('Ngày mai, {day}', { day: formatShortDay(day) });
   return formatFullDay(day);
 }

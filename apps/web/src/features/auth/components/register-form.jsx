@@ -7,6 +7,7 @@ import { Form } from '../../../components/form.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
+import { t } from '../../../i18n/i18n.js';
 import { passwordProblem, userProblems } from '../../users/user-rules.js';
 import { register } from '../api/auth-api.js';
 import { messageOf } from '../error-message.js';
@@ -23,7 +24,7 @@ export function RegisterForm() {
   // Tài khoản đã tạo xong: đăng nhập hộ bị lỗi thì sang trang đăng nhập, không báo đăng ký lỗi.
   const enter = (_, { username, email, password }) =>
     login({ identifier: username ?? email, password }).catch(() => navigate('/login', { state }));
-  const mutation = useApiMutation(register, { toastError: false, successMessage: 'Đăng ký tài khoản thành công.', onSuccess: enter });
+  const mutation = useApiMutation(register, { toastError: false, successMessage: t('Đăng ký tài khoản thành công.'), onSuccess: enter });
   const errors = useFormErrors(mutation.error, Object.keys(EMPTY));
 
   const submit = () => {
@@ -35,10 +36,10 @@ export function RegisterForm() {
   return (
     <Form onSubmit={submit} errors={errors.fields}>
       <Alert tone="error">{messageOf(mutation.error, errors.form)}</Alert>
-      <TextField label="Họ và tên học sinh" required maxLength={200} autoComplete="name" error={errors.fields.fullName} {...bind('fullName')} />
+      <TextField label={t('Họ và tên học sinh')} required maxLength={200} autoComplete="name" error={errors.fields.fullName} {...bind('fullName')} />
       <TextField
-        label="Tên tài khoản"
-        hint="Dùng để đăng nhập. Chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang"
+        label={t('Tên tài khoản')}
+        hint={t('Dùng để đăng nhập. Chữ không dấu, số, dấu chấm, gạch dưới, gạch ngang')}
         maxLength={50}
         autoComplete="username"
         autoCapitalize="none"
@@ -46,14 +47,14 @@ export function RegisterForm() {
         error={errors.fields.username}
         {...bind('username')}
       />
-      <TextField label="Email" type="email" hint="Cần có tên tài khoản hoặc email" autoComplete="email" error={errors.fields.email} {...bind('email')} />
-      <TextField label="Số điện thoại phụ huynh" type="tel" hint="Không bắt buộc, để trung tâm liên hệ" autoComplete="tel" error={errors.fields.phone} {...bind('phone')} />
-      <TextField label="Mật khẩu" type={showPassword ? 'text' : 'password'} hint="Ít nhất 8 ký tự" required autoComplete="new-password" error={errors.fields.password} {...bind('password')} />
+      <TextField label={t('Email')} type="email" hint={t('Cần có tên tài khoản hoặc email')} autoComplete="email" error={errors.fields.email} {...bind('email')} />
+      <TextField label={t('Số điện thoại phụ huynh')} type="tel" hint={t('Không bắt buộc, để trung tâm liên hệ')} autoComplete="tel" error={errors.fields.phone} {...bind('phone')} />
+      <TextField label={t('Mật khẩu')} type={showPassword ? 'text' : 'password'} hint={t('Ít nhất 8 ký tự')} required autoComplete="new-password" error={errors.fields.password} {...bind('password')} />
       <Button variant="ghost" aria-pressed={showPassword} onClick={() => setShowPassword((shown) => !shown)}>
-        {showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+        {showPassword ? t('Ẩn mật khẩu') : t('Hiện mật khẩu')}
       </Button>
       <Button type="submit" variant="primary" size="large" block loading={mutation.isPending}>
-        Đăng ký
+        {t('Đăng ký', { context: 'signUp' })}
       </Button>
     </Form>
   );

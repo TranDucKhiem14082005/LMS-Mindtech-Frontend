@@ -9,12 +9,14 @@ import { SiteHeader } from '../components/site-header.jsx';
 import { SiteLink } from '../components/site-link.jsx';
 import { TrialForm } from '../components/trial-form.jsx';
 import { APP_URL } from '../lib/config.js';
+import { t } from '../lib/language.js';
 import { isCurrentPage, resolveLink } from '../lib/links.js';
 import { pageMetadata } from '../lib/page-metadata.js';
 import { arrangeSections } from '../lib/sections.js';
 import { failedMessage, trialFields, validate } from '../lib/trial-fields.js';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/khoa-hoc/1' }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/khoa-hoc/1', useRouter: () => ({ refresh: () => {} }) }));
+vi.mock('next/headers', () => ({ cookies: () => ({ get: () => undefined }) }));
 
 const html = (element) => renderToStaticMarkup(element);
 const show = (...keys) => keys.map((key) => ({ key, isVisible: true }));
@@ -96,8 +98,8 @@ test('form học thử: nhãn, ô ẩn và thông báo lỗi theo nội dung', (
   expect(form).toContain('Tên ba mẹ');
   expect(form).not.toMatch(/name="(email|message)"/);
   expect(html(<TrialForm labels={SITE_DEFAULTS.contact} phone="" />)).toMatch(/name="email".*name="message"/);
-  expect(validate({ parentName: ' ', phone: '', studentName: 'B' }, trialFields(labels))).toEqual({ parentName: 'Nhập tên ba mẹ.', phone: 'Nhập SĐT.' });
-  expect([failedMessage('0384'), failedMessage('')]).toEqual(['Chưa gửi được đăng ký. Vui lòng thử lại hoặc gọi 0384.', 'Chưa gửi được đăng ký. Vui lòng thử lại sau ít phút.']);
+  expect(validate({ parentName: ' ', phone: '', studentName: 'B' }, trialFields(labels), t)).toEqual({ parentName: 'Nhập tên ba mẹ.', phone: 'Nhập SĐT.' });
+  expect([failedMessage('0384', t), failedMessage('', t)]).toEqual(['Chưa gửi được đăng ký. Vui lòng thử lại hoặc gọi 0384.', 'Chưa gửi được đăng ký. Vui lòng thử lại sau ít phút.']);
 });
 
 test('tiêu đề trang: trống thì lấy tiêu đề và mô tả chung', () => {

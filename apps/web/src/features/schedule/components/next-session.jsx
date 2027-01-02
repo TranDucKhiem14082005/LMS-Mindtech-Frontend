@@ -1,5 +1,6 @@
 import { CalendarDays } from 'lucide-react';
 import { ButtonLink } from '../../../components/button.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { addDays, formatRelativeDay, formatTimes, vietnamNow } from '../calendar-dates.js';
 import { useCalendar } from '../hooks/use-schedule.js';
 import styles from './next-session.module.css';
@@ -14,12 +15,12 @@ export function NextSession({ describe, to, linkText }) {
   const { title, lines } = describe(next);
   const isNow = next.date === now.day && next.startTime <= now.time;
   return (
-    <section className={styles.card} aria-label="Buổi sắp tới">
+    <section className={styles.card} aria-label={t('Buổi sắp tới')}>
       <span className={styles.icon}>
         <CalendarDays size={28} aria-hidden="true" />
       </span>
       <div className={styles.body}>
-        <p className={styles.label}>{isNow ? 'Đang diễn ra' : 'Buổi sắp tới'}</p>
+        <p className={styles.label}>{isNow ? t('Đang diễn ra') : t('Buổi sắp tới')}</p>
         <p className={styles.when}>
           {formatRelativeDay(next.date, now.day)}, {formatTimes(next)}
         </p>

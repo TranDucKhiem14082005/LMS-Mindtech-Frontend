@@ -10,6 +10,7 @@ import { ReorderButtons } from '../../../components/reorder-buttons.jsx';
 import { SortableList } from '../../../components/sortable-list.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { formatSize } from '../../../utils/format.js';
 import { useThumbnails } from '../hooks/use-thumbnails.js';
@@ -17,12 +18,12 @@ import { ACCEPT, addFiles, IMAGE_ACCEPT, MAX_IMAGES, titleOf } from '../slide-so
 import styles from './slide-upload-form.module.css';
 
 const TYPES = [
-  { icon: Presentation, name: 'PowerPoint', detail: 'Tệp .pptx, tối đa 50 MB' },
-  { icon: FileText, name: 'PDF', detail: 'Mỗi trang một slide, tối đa 50 MB' },
-  { icon: Images, name: 'Ảnh', detail: `Ảnh jpg, png, webp, tối đa ${MAX_IMAGES} ảnh` },
+  { icon: Presentation, name: 'PowerPoint', detail: t('Tệp .pptx, tối đa 50 MB') },
+  { icon: FileText, name: 'PDF', detail: t('Mỗi trang một slide, tối đa 50 MB') },
+  { icon: Images, name: t('Ảnh'), detail: t('Ảnh jpg, png, webp, tối đa {MAX_IMAGES} ảnh', { MAX_IMAGES }) },
 ];
 const nameOf = ({ file }) => file.name;
-const describeCount = (count) => (count === 1 ? '1 ảnh, thành 1 slide' : `${count} ảnh, mỗi ảnh một slide`);
+const describeCount = (count) => (count === 1 ? t('1 ảnh, thành 1 slide') : t('{count} ảnh, mỗi ảnh một slide', { count }));
 
 function FileButton({ label, icon: Icon, variant, accept, disabled, onPick, inputRef }) {
   return (
@@ -58,7 +59,7 @@ function DocumentCard({ item, disabled, onRemove }) {
         <span className={styles.name}>{item.file.name}</span>
         <span className={styles.detail}>{formatSize(item.file.size)}</span>
       </span>
-      <IconButton icon={X} label={`Bỏ tệp ${item.file.name}`} disabled={disabled} onClick={onRemove} />
+      <IconButton icon={X} label={t('Bỏ tệp {name}', { name: item.file.name })} disabled={disabled} onClick={onRemove} />
     </div>
   );
 }
@@ -70,7 +71,7 @@ function ImageList({ items, thumbnails, disabled, onChange }) {
     const next = [...items];
     next.splice(to, 0, ...next.splice(from, 1));
     onChange(next);
-    setAnnouncement(`Đã chuyển "${nameOf(items[from])}" tới vị trí ${to + 1}`);
+    setAnnouncement(t('Đã chuyển "{from}" tới vị trí {to}', { from: nameOf(items[from]), to: to + 1 }));
   };
   return (
     <>
@@ -88,12 +89,12 @@ function ImageList({ items, thumbnails, disabled, onChange }) {
             <span className={styles.main}>
               <span className={styles.name}>{item.file.name}</span>
               <span className={cx(styles.detail, thumbnails[item.id] === null && styles.broken)}>
-                {thumbnails[item.id] === null ? 'Không đọc được ảnh này' : formatSize(item.file.size)}
+                {thumbnails[item.id] === null ? t('Không đọc được ảnh này') : formatSize(item.file.size)}
               </span>
             </span>
             <span className={styles.side}>
               <ReorderButtons id={item.id} name={item.file.name} index={index} count={items.length} onMove={(from, delta) => !disabled && moveTo(from, from + delta)} />
-              <IconButton icon={X} label={`Bỏ ảnh ${item.file.name}`} disabled={disabled} onClick={() => onChange(items.filter(({ id }) => id !== item.id))} />
+              <IconButton icon={X} label={t('Bỏ ảnh {name}', { name: item.file.name })} disabled={disabled} onClick={() => onChange(items.filter(({ id }) => id !== item.id))} />
             </span>
           </>
         )}
@@ -149,7 +150,7 @@ export function SlideUploadForm({ upload, invalidate, successMessage, submitLabe
     if (!isNameEdited) setName(next[0].kind === 'images' ? '' : titleOf(next[0].file));
   };
   const submit = () => {
-    const isValid = errors.check({ name: nameField && !name.trim() && `Nhập ${nameField.label.toLowerCase()}.` });
+    const isValid = errors.check({ name: nameField && !name.trim() && t('Nhập {label}.', { label: nameField.label.toLowerCase() }) });
     if (isValid && items.length) mutation.mutate(items.map(({ file }) => file));
   };
   const dropZone = {
@@ -183,8 +184,8 @@ export function SlideUploadForm({ upload, invalidate, successMessage, submitLabe
                 </li>
               ))}
             </ul>
-            <p className={styles.drop}>Kéo tệp thả vào đây hoặc</p>
-            <FileButton label="Chọn tệp" icon={Upload} variant="primary" accept={ACCEPT} onPick={pick} inputRef={inputRef} />
+            <p className={styles.drop}>{t('Kéo tệp thả vào đây hoặc')}</p>
+            <FileButton label={t('Chọn tệp')} icon={Upload} variant="primary" accept={ACCEPT} onPick={pick} inputRef={inputRef} />
           </>
         )}
         {kind && kind !== 'images' && <DocumentCard item={items[0]} disabled={isBusy} onRemove={() => change([])} />}
@@ -193,9 +194,9 @@ export function SlideUploadForm({ upload, invalidate, successMessage, submitLabe
             <div className={styles.head}>
               <p>
                 <strong>{describeCount(items.length)}</strong>
-                <span className={styles.detail}> Kéo thả hoặc bấm mũi tên để đổi thứ tự.</span>
+                <span className={styles.detail}> {t('Kéo thả hoặc bấm mũi tên để đổi thứ tự.')}</span>
               </p>
-              <FileButton label="Thêm ảnh" icon={ImagePlus} accept={IMAGE_ACCEPT} disabled={isBusy} onPick={pick} inputRef={inputRef} />
+              <FileButton label={t('Thêm ảnh')} icon={ImagePlus} accept={IMAGE_ACCEPT} disabled={isBusy} onPick={pick} inputRef={inputRef} />
             </div>
             <ImageList items={items} thumbnails={thumbnails} disabled={isBusy} onChange={change} />
           </>
@@ -204,7 +205,7 @@ export function SlideUploadForm({ upload, invalidate, successMessage, submitLabe
           <FieldError id={errorId}>{pickError}</FieldError>
         </div>
       </div>
-      {kind === 'pptx' && <Alert>Hiệu ứng, ảnh động, âm thanh, video và liên kết trong slide không được giữ lại. Video hãy tải lên riêng trong bài.</Alert>}
+      {kind === 'pptx' && <Alert>{t('Hiệu ứng, ảnh động, âm thanh, video và liên kết trong slide không được giữ lại. Video hãy tải lên riêng trong bài.')}</Alert>}
       {kind && nameField && (
         <TextField
           label={nameField.label}
@@ -221,10 +222,10 @@ export function SlideUploadForm({ upload, invalidate, successMessage, submitLabe
           }}
         />
       )}
-      {isBusy && <ProgressBar label="Đang tải tệp lên" value={progress} max={100} text={progress < 100 ? `Đang tải lên ${progress}%` : 'Đang lưu tệp...'} />}
+      {isBusy && <ProgressBar label={t('Đang tải tệp lên')} value={progress} max={100} text={progress < 100 ? t('Đang tải lên {progress}%', { progress }) : t('Đang lưu tệp...')} />}
       {(kind || onCancel) && (
         <DialogActions>
-          {isBusy ? <Button onClick={() => abortRef.current?.abort()}>Dừng tải lên</Button> : onCancel && <Button onClick={onCancel}>Hủy</Button>}
+          {isBusy ? <Button onClick={() => abortRef.current?.abort()}>{t('Dừng tải lên')}</Button> : onCancel && <Button onClick={onCancel}>{t('Hủy')}</Button>}
           {kind && (
             <Button type="submit" variant="primary" loading={isBusy}>
               {submitLabel}

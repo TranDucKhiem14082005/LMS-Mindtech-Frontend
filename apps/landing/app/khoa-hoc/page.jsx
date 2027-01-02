@@ -7,6 +7,7 @@ import styles from '../../components/page.module.css';
 import { PageHero, TrialCta } from '../../components/sections.jsx';
 import { Picture } from '../../components/picture.jsx';
 import { groupCourses } from '../../lib/group-courses.js';
+import { t } from '../../lib/language.js';
 import { listHref, readListParams } from '../../lib/list-params.js';
 import { pageMetadata } from '../../lib/page-metadata.js';
 import { getCourses, getSite } from '../../lib/public-api.js';
@@ -20,18 +21,16 @@ function Pagination({ meta, q }) {
   const totalPages = Math.ceil(meta.total / meta.pageSize);
   if (totalPages <= 1) return null;
   return (
-    <nav aria-label="Phân trang" className={styles.pagination}>
+    <nav aria-label={t('Phân trang')} className={styles.pagination}>
       {meta.page > 1 && (
         <Link href={listHref({ page: meta.page - 1, q })} className={styles.button}>
-          Trước
+          {t('Trước')}
         </Link>
       )}
-      <span>
-        Trang {meta.page}/{totalPages}
-      </span>
+      <span>{t('Trang {page}/{totalPages}', { page: meta.page, totalPages })}</span>
       {meta.page < totalPages && (
         <Link href={listHref({ page: meta.page + 1, q })} className={styles.button}>
-          Sau
+          {t('Sau')}
         </Link>
       )}
     </nav>
@@ -48,7 +47,7 @@ function CourseList({ result, params, labels }) {
   return (
     <>
       {groups.length > 1 && (
-        <nav aria-label="Nhóm khóa học" className={styles.filters}>
+        <nav aria-label={t('Nhóm khóa học')} className={styles.filters}>
           <Link href={listHref({ q: params.q })} className={styles.filter} aria-current={active ? undefined : 'true'}>{labels.allLabel}</Link>
           {groups.map(({ name }) => (
             <Link key={name} href={listHref({ q: params.q, group: name })} className={styles.filter} aria-current={active?.name === name ? 'true' : undefined}>{name}</Link>

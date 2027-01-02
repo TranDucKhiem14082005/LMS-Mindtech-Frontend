@@ -88,7 +88,7 @@ test('đổi giao diện áp dụng ngay và lưu lại', async () => {
   expect(root.dataset.theme).toBe('dark');
   expect(await screen.findByText('Đã lưu cài đặt.')).toBeInTheDocument();
   expect(calls.at(-1).body).toEqual({ theme: 'dark' });
-  expect(JSON.parse(localStorage.getItem('lms-appearance')).theme).toBe('dark');
+  expect(document.cookie).toContain('lms_theme=dark');
 });
 
 test('lưu cài đặt lỗi thì trở về giao diện cũ', async () => {

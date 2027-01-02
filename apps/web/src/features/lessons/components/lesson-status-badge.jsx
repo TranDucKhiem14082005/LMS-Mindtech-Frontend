@@ -1,15 +1,16 @@
 import { CirclePlay, Lock } from 'lucide-react';
 import { Badge } from '../../../components/badge.jsx';
 import formStyles from '../../../components/form.module.css';
+import { t } from '../../../i18n/i18n.js';
 import { LESSON_STATUS, studentLessonState } from '../lesson-status.js';
 
 export function OpenBadge({ isOpen }) {
   return isOpen ? (
     <Badge tone="cool" icon={CirclePlay}>
-      Đã mở
+      {t('Đã mở')}
     </Badge>
   ) : (
-    <Badge icon={Lock}>Chưa mở</Badge>
+    <Badge icon={Lock}>{t('Chưa mở')}</Badge>
   );
 }
 
@@ -17,7 +18,7 @@ export function OpenClassesBadge({ count }) {
   if (!count) return <OpenBadge isOpen={false} />;
   return (
     <Badge tone="cool" icon={CirclePlay}>
-      Đã mở {count} lớp
+      {t('Đã mở {count} lớp', { count })}
     </Badge>
   );
 }
@@ -26,10 +27,10 @@ export function OpenCountBadge({ openCount = 0, classCount }) {
   if (!classCount) return null;
   return openCount > 0 ? (
     <Badge tone="cool" icon={CirclePlay}>
-      Đã mở cho {openCount}/{classCount} lớp
+      {t('Đã mở cho {openCount}/{classCount} lớp', { openCount, classCount })}
     </Badge>
   ) : (
-    <Badge icon={Lock}>Chưa mở cho lớp nào</Badge>
+    <Badge icon={Lock}>{t('Chưa mở cho lớp nào')}</Badge>
   );
 }
 
@@ -37,7 +38,7 @@ function StateBadge({ state }) {
   const { label, icon, tone } = LESSON_STATUS[state];
   return (
     <Badge tone={tone} icon={icon}>
-      {state === 'open' ? 'Đã mở' : label}
+      {state === 'open' ? t('Đã mở') : label}
     </Badge>
   );
 }

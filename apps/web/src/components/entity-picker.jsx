@@ -4,6 +4,7 @@ import { useDebouncedValue } from '../hooks/use-debounced-value.js';
 import { FieldError, TextField } from './fields.jsx';
 import { QueryView } from './states.jsx';
 import styles from './entity-picker.module.css';
+import { t } from '../i18n/i18n.js';
 
 export function EntityPicker({ label, searchLabel, queryKey, fetchPage, value, onChange, renderItem, disabledReason, emptyText, error }) {
   const id = useId();
@@ -39,7 +40,7 @@ export function EntityPicker({ label, searchLabel, queryKey, fetchPage, value, o
             </div>
             {meta.total > data.length && (
               <p className={styles.note}>
-                Hiển thị {data.length}/{meta.total}. Tìm theo tên để thu hẹp.
+                {t('Hiển thị {count}/{total}. Tìm theo tên để thu hẹp.', { count: data.length, total: meta.total })}
               </p>
             )}
           </>

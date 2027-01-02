@@ -1,5 +1,6 @@
 import { forwardRef, useId } from 'react';
 import { CircleAlert } from 'lucide-react';
+import { t } from '../i18n/i18n.js';
 import { cx } from '../utils/class-names.js';
 import styles from './fields.module.css';
 
@@ -18,7 +19,7 @@ function Field({ id, label, hint, error, required, className, children }) {
     <div className={cx(styles.field, className)}>
       <label htmlFor={id} className={styles.label}>
         {label}
-        {required && <span className={styles.required}> (bắt buộc)</span>}
+        {required && <span className={styles.required}> {t('(bắt buộc)')}</span>}
       </label>
       {hint && (
         <p id={`${id}-hint`} className={styles.hint}>

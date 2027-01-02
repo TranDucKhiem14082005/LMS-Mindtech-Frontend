@@ -7,6 +7,7 @@ import { SelectField, TextField } from '../../../components/fields.jsx';
 import { Form } from '../../../components/form.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
+import { t } from '../../../i18n/i18n.js';
 import { saveSchedule } from '../api/schedule-api.js';
 import { WEEKDAYS } from '../calendar-dates.js';
 import { SCHEDULE_QUERIES } from '../hooks/use-schedule.js';
@@ -23,7 +24,7 @@ function checkSlots(rows) {
   return Object.fromEntries(
     rows.flatMap((row, index) => {
       const errors = checkTimes(row);
-      if (!errors.startTime && !errors.endTime && rows.slice(0, index).some((other) => overlaps(row, other))) errors.startTime = 'Trùng với giờ khác trong cùng ngày.';
+      if (!errors.startTime && !errors.endTime && rows.slice(0, index).some((other) => overlaps(row, other))) errors.startTime = t('Trùng với giờ khác trong cùng ngày.');
       return Object.entries(errors).map(([key, message]) => [`slots.${index}.${key}`, message]);
     }),
   );
@@ -34,7 +35,7 @@ export function WeeklyScheduleDialog({ classId, slots, onClose }) {
   const mutation = useApiMutation((body) => saveSchedule(classId, body), {
     invalidate: SCHEDULE_QUERIES,
     toastError: false,
-    successMessage: 'Đã lưu giờ học mỗi tuần.',
+    successMessage: t('Đã lưu giờ học mỗi tuần.'),
     onSuccess: onClose,
   });
   const errors = useFormErrors(mutation.error, rows.flatMap((_, index) => KEYS.map((key) => `slots.${index}.${key}`)));
@@ -60,13 +61,13 @@ export function WeeklyScheduleDialog({ classId, slots, onClose }) {
   };
 
   return (
-    <Dialog title="Giờ học mỗi tuần" onClose={onClose} busy={mutation.isPending} wide>
+    <Dialog title={t('Giờ học mỗi tuần')} onClose={onClose} busy={mutation.isPending} wide>
       <Form onSubmit={submit} errors={errors.fields}>
         <Alert tone="error">{errors.form}</Alert>
         {slots.length > 0 && (
-          <Alert>Giờ mới tính từ hôm nay, các buổi đã qua giữ nguyên. Bỏ một giờ học thì buổi đã dời hoặc cho nghỉ sắp tới của giờ đó cũng bị bỏ.</Alert>
+          <Alert>{t('Giờ mới tính từ hôm nay, các buổi đã qua giữ nguyên. Bỏ một giờ học thì buổi đã dời hoặc cho nghỉ sắp tới của giờ đó cũng bị bỏ.')}</Alert>
         )}
-        {rows.length === 0 && <p>Lớp không có giờ học cố định. Bấm Thêm giờ học để đặt lại.</p>}
+        {rows.length === 0 && <p>{t('Lớp không có giờ học cố định. Bấm Thêm giờ học để đặt lại.')}</p>}
         {rows.map(({ key, ...slot }, index) => {
           const field = (name) => ({
             error: errors.fields[`slots.${index}.${name}`],
@@ -74,25 +75,25 @@ export function WeeklyScheduleDialog({ classId, slots, onClose }) {
             onChange: ({ target }) => update(key, { [name]: name === 'weekday' ? Number(target.value) : target.value }),
           });
           return (
-            <div key={key} role="group" aria-label={`Giờ học ${index + 1}`} className={styles.row}>
-              <SelectField label="Ngày" options={WEEKDAY_OPTIONS} {...field('weekday')} />
-              <TextField label="Bắt đầu" type="time" {...field('startTime')} />
-              <TextField label="Kết thúc" type="time" {...field('endTime')} />
-              <IconButton icon={Trash2} label={`Bỏ giờ học ${index + 1}`} className={styles.remove} onClick={() => remove(key)} />
+            <div key={key} role="group" aria-label={t('Giờ học {index}', { index: index + 1 })} className={styles.row}>
+              <SelectField label={t('Ngày')} options={WEEKDAY_OPTIONS} {...field('weekday')} />
+              <TextField label={t('Bắt đầu')} type="time" {...field('startTime')} />
+              <TextField label={t('Kết thúc')} type="time" {...field('endTime')} />
+              <IconButton icon={Trash2} label={t('Bỏ giờ học {index}', { index: index + 1 })} className={styles.remove} onClick={() => remove(key)} />
             </div>
           );
         })}
         <div>
           <Button icon={Plus} onClick={add} disabled={rows.length >= MAX_SLOTS}>
-            Thêm giờ học
+            {t('Thêm giờ học')}
           </Button>
         </div>
         <DialogActions>
           <Button onClick={onClose} disabled={mutation.isPending}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button type="submit" variant="primary" loading={mutation.isPending}>
-            Lưu giờ học
+            {t('Lưu giờ học')}
           </Button>
         </DialogActions>
       </Form>

@@ -1,3 +1,5 @@
+import { t } from '../../i18n/i18n.js';
+
 let lastId = 0;
 
 export const newModule = ({ fromSession = '', toSession = '', title = '', content = '', output = '' } = {}) => ({
@@ -28,16 +30,16 @@ const isSession = (value) => value !== '' && isBetween(value, 200);
 
 export function curriculumProblems({ sessionCount, sessionMinutes, outcomes, modules }) {
   const problems = {
-    sessionCount: sessionCount && !isBetween(sessionCount, 200) && 'Số buổi từ 1 đến 200.',
-    sessionMinutes: sessionMinutes && !isBetween(sessionMinutes, 600) && 'Số phút từ 1 đến 600.',
+    sessionCount: sessionCount && !isBetween(sessionCount, 200) && t('Số buổi từ 1 đến 200.'),
+    sessionMinutes: sessionMinutes && !isBetween(sessionMinutes, 600) && t('Số phút từ 1 đến 600.'),
     outcomes:
-      (linesOf(outcomes).length > 30 && 'Tối đa 30 chuẩn đầu ra.') || (linesOf(outcomes).some((line) => line.length > 500) && 'Mỗi dòng tối đa 500 ký tự.'),
+      (linesOf(outcomes).length > 30 && t('Tối đa 30 chuẩn đầu ra.')) || (linesOf(outcomes).some((line) => line.length > 500) && t('Mỗi dòng tối đa 500 ký tự.')),
   };
   for (const { id, fromSession, toSession, title } of modules) {
-    problems[`${id}.fromSession`] = !isSession(fromSession) && 'Nhập số buổi từ 1 đến 200.';
+    problems[`${id}.fromSession`] = !isSession(fromSession) && t('Nhập số buổi từ 1 đến 200.');
     problems[`${id}.toSession`] =
-      (!isSession(toSession) && 'Nhập số buổi từ 1 đến 200.') || (Number(toSession) < Number(fromSession) && 'Phải bằng hoặc lớn hơn buổi bắt đầu.');
-    problems[`${id}.title`] = !title.trim() && 'Nhập tên nhóm buổi.';
+      (!isSession(toSession) && t('Nhập số buổi từ 1 đến 200.')) || (Number(toSession) < Number(fromSession) && t('Phải bằng hoặc lớn hơn buổi bắt đầu.'));
+    problems[`${id}.title`] = !title.trim() && t('Nhập tên nhóm buổi.');
   }
   return problems;
 }

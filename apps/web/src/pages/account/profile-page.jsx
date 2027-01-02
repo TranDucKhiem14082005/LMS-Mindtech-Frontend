@@ -18,6 +18,7 @@ import { userProblems } from '../../features/users/user-rules.js';
 import { useApiMutation } from '../../hooks/use-api-mutation.js';
 import { useForm } from '../../hooks/use-form.js';
 import { useFormErrors } from '../../hooks/use-form-errors.js';
+import { t } from '../../i18n/i18n.js';
 import { ROLE_LABELS } from '../../utils/labels.js';
 
 const INVALIDATE = ['users', 'user'];
@@ -28,7 +29,7 @@ function ProfileForm({ user, onSaved }) {
   const mutation = useApiMutation(updateProfile, {
     invalidate: INVALIDATE,
     toastError: false,
-    successMessage: 'Đã lưu hồ sơ.',
+    successMessage: t('Đã lưu hồ sơ.'),
     onSuccess: (saved) => {
       reset(toValues(saved));
       return onSaved();
@@ -43,19 +44,19 @@ function ProfileForm({ user, onSaved }) {
     <Form onSubmit={submit} errors={errors.fields} narrow>
       <UnsavedGuard isDirty={isDirty} />
       <Alert tone="error">{errors.form}</Alert>
-      <TextField label="Họ và tên" required maxLength={120} autoComplete="name" error={errors.fields.fullName} {...bind('fullName')} />
+      <TextField label={t('Họ và tên')} required maxLength={120} autoComplete="name" error={errors.fields.fullName} {...bind('fullName')} />
       <div className={formStyles.grid}>
-        <TextField label="Email" type="email" autoComplete="email" error={errors.fields.email} {...bind('email')} />
-        <TextField label="Số điện thoại" type="tel" autoComplete="tel" error={errors.fields.phone} {...bind('phone')} />
+        <TextField label={t('Email')} type="email" autoComplete="email" error={errors.fields.email} {...bind('email')} />
+        <TextField label={t('Số điện thoại')} type="tel" autoComplete="tel" error={errors.fields.phone} {...bind('phone')} />
       </div>
       <div className={formStyles.grid}>
-        <TextField label="Tên tài khoản" value={user.username ?? 'Chưa có'} disabled readOnly />
-        <TextField label="Vai trò" value={ROLE_LABELS[user.role]} disabled readOnly />
+        <TextField label={t('Tên tài khoản')} value={user.username ?? t('Chưa có')} disabled readOnly />
+        <TextField label={t('Vai trò')} value={ROLE_LABELS[user.role]} disabled readOnly />
       </div>
-      <p className={formStyles.muted}>Muốn đổi tên tài khoản hoặc vai trò, hãy liên hệ trung tâm.</p>
+      <p className={formStyles.muted}>{t('Muốn đổi tên tài khoản hoặc vai trò, hãy liên hệ trung tâm.')}</p>
       <div className={formStyles.actions}>
         <Button type="submit" variant="primary" loading={mutation.isPending} disabled={!isDirty}>
-          Lưu hồ sơ
+          {t('Lưu hồ sơ')}
         </Button>
       </div>
     </Form>
@@ -68,29 +69,29 @@ export function ProfilePage() {
   const close = () => setDialog(null);
   return (
     <>
-      <PageHeader title="Hồ sơ của tôi">
+      <PageHeader title={t('Hồ sơ của tôi')}>
         <Button icon={KeyRound} onClick={() => setDialog('password')}>
-          Đổi mật khẩu
+          {t('Đổi mật khẩu')}
         </Button>
       </PageHeader>
-      <Section title="Ảnh đại diện">
+      <Section title={t('Ảnh đại diện')}>
         <div className={formStyles.avatarRow}>
           <Avatar user={user} large />
-          <FileUpload label="Tải ảnh lên" hint="jpg, png, webp hoặc gif, tối đa 5 MB" rules={IMAGE_RULES} upload={uploadMyAvatar} invalidate={INVALIDATE} successMessage="Đã cập nhật ảnh đại diện." onUploaded={refresh} />
+          <FileUpload label={t('Tải ảnh lên')} hint={t('jpg, png, webp hoặc gif, tối đa 5 MB')} rules={IMAGE_RULES} upload={uploadMyAvatar} invalidate={INVALIDATE} successMessage={t('Đã cập nhật ảnh đại diện.')} onUploaded={refresh} />
           {user.hasAvatar && (
             <Button variant="ghost" icon={Trash2} onClick={() => setDialog('avatar')}>
-              Xóa ảnh
+              {t('Xóa ảnh')}
             </Button>
           )}
         </div>
       </Section>
-      <Section title="Thông tin cá nhân">
+      <Section title={t('Thông tin cá nhân')}>
         <ProfileForm user={user} onSaved={refresh} />
       </Section>
       {dialog === 'password' && <PasswordDialog onClose={close} />}
       {dialog === 'avatar' && (
-        <DeleteDialog title="Xóa ảnh đại diện?" confirmLabel="Xóa ảnh" remove={deleteMyAvatar} invalidate={INVALIDATE} successMessage="Đã xóa ảnh đại diện." onDeleted={refresh} onClose={close}>
-          <p>Hệ thống sẽ hiện chữ cái đầu của tên thay cho ảnh.</p>
+        <DeleteDialog title={t('Xóa ảnh đại diện?')} confirmLabel={t('Xóa ảnh')} remove={deleteMyAvatar} invalidate={INVALIDATE} successMessage={t('Đã xóa ảnh đại diện.')} onDeleted={refresh} onClose={close}>
+          <p>{t('Hệ thống sẽ hiện chữ cái đầu của tên thay cho ảnh.')}</p>
         </DeleteDialog>
       )}
     </>

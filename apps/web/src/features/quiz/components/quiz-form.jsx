@@ -5,6 +5,7 @@ import { Alert } from '../../../components/alert.jsx';
 import { Button, ButtonLink } from '../../../components/button.jsx';
 import { UnsavedGuard } from '../../../components/unsaved-dialog.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
+import { t } from '../../../i18n/i18n.js';
 import { questionImageUrl } from '../../questions/api/questions-api.js';
 import { QuestionImage } from '../../questions/components/question-image.jsx';
 import { submitAttempt } from '../api/quiz-api.js';
@@ -19,9 +20,9 @@ function QuestionCard({ question, number, total, value, disabled, onChange }) {
     <fieldset disabled={disabled} aria-describedby={hint ? hintId : undefined}>
       <legend className={styles.legend}>
         <span className={styles.number}>
-          Câu {number}/{total} - {question.points} điểm
+          {t('Câu {number}/{total} - {points} điểm', { number, total, points: question.points })}
         </span>
-        <span className={styles.prompt}>{question.type === 'fill_blank' ? 'Điền từ còn thiếu vào ô trống.' : question.prompt}</span>
+        <span className={styles.prompt}>{question.type === 'fill_blank' ? t('Điền từ còn thiếu vào ô trống.') : question.prompt}</span>
       </legend>
       <div className={styles.body}>
         {question.hasImage && <QuestionImage src={questionImageUrl(question.id)} number={number} />}
@@ -78,18 +79,18 @@ export function QuizForm({ quiz, onReload }) {
       <Alert tone="error">
         {mutation.error && (
           <>
-            <p>{mutation.error.code === 'QUIZ_INCOMPLETE' ? 'Câu hỏi vừa được cập nhật. Em tải lại rồi trả lời lần nữa nhé.' : mutation.error.message}</p>
-            {mutation.error.code === 'LESSON_NOT_VIEWED' && <ButtonLink to={`/student/lessons/${quiz.lessonId}`}>Xem bài học</ButtonLink>}
-            {mutation.error.code === 'QUIZ_INCOMPLETE' && <Button onClick={onReload}>Tải lại câu hỏi</Button>}
+            <p>{mutation.error.code === 'QUIZ_INCOMPLETE' ? t('Câu hỏi vừa được cập nhật. Em tải lại rồi trả lời lần nữa nhé.') : mutation.error.message}</p>
+            {mutation.error.code === 'LESSON_NOT_VIEWED' && <ButtonLink to={`/student/lessons/${quiz.lessonId}`}>{t('Xem bài học')}</ButtonLink>}
+            {mutation.error.code === 'QUIZ_INCOMPLETE' && <Button onClick={onReload}>{t('Tải lại câu hỏi')}</Button>}
           </>
         )}
       </Alert>
       <div className={styles.footer}>
         <p id="quiz-hint" aria-live="polite" className={styles.hint}>
-          {remaining > 0 ? `Còn ${remaining} câu chưa trả lời` : 'Em đã trả lời hết các câu'}
+          {remaining > 0 ? t('Còn {remaining} câu chưa trả lời', { remaining }) : t('Em đã trả lời hết các câu')}
         </p>
         <Button type="submit" variant="primary" size="large" disabled={remaining > 0} loading={mutation.isPending} aria-describedby="quiz-hint">
-          Nộp bài
+          {t('Nộp bài')}
         </Button>
       </div>
     </form>

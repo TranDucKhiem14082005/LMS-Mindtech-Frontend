@@ -74,9 +74,15 @@
   padding: 0 12px;
   border-radius: var(--radius-control);
   color: var(--color-text);
+  font-size: 16px;
   font-weight: 600;
   text-align: center;
   text-decoration: none;
+}
+
+.navLink {
+  padding-inline: 9px;
+  white-space: nowrap;
 }
 
 .navLink:hover,
@@ -246,12 +252,12 @@
   white-space: pre-line;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1207px) {
   .headerInner {
     gap: var(--space-1);
   }
 
-  .barActions {
+  .display {
     margin-left: auto;
   }
 
@@ -336,12 +342,22 @@
     margin-inline: var(--space-4);
   }
 
-  .barActions {
-    display: none;
+  .headerInner {
+    gap: 8px;
+    padding-inline: var(--space-2);
   }
 
-  .toggle {
-    margin-left: auto;
+  .logo {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .logo img {
+    max-width: 100%;
+  }
+
+  .barActions {
+    display: none;
   }
 
   .menuActions {

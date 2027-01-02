@@ -5,6 +5,7 @@ import { Form } from '../../../components/form.jsx';
 import formStyles from '../../../components/form.module.css';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
+import { t } from '../../../i18n/i18n.js';
 import { ROLE_LABELS, toOptions } from '../../../utils/labels.js';
 import { passwordProblem, userProblems } from '../user-rules.js';
 
@@ -33,24 +34,24 @@ export function UserForm({ user, mutation }) {
   return (
     <Form onSubmit={submit} errors={errors.fields} narrow>
       <Alert tone="error">{errors.form}</Alert>
-      <TextField label="Họ và tên" required maxLength={200} error={errors.fields.fullName} {...bind('fullName')} />
+      <TextField label={t('Họ và tên')} required maxLength={200} error={errors.fields.fullName} {...bind('fullName')} />
       <div className={formStyles.grid}>
-        <TextField label="Email" type="email" hint="Cần có email hoặc tên tài khoản" autoComplete="off" error={errors.fields.email} {...bind('email')} />
-        <TextField label="Tên tài khoản" hint="Chữ không dấu, số, . _ -" autoComplete="off" autoCapitalize="none" spellCheck={false} error={errors.fields.username} {...bind('username')} />
+        <TextField label={t('Email')} type="email" hint={t('Cần có email hoặc tên tài khoản')} autoComplete="off" error={errors.fields.email} {...bind('email')} />
+        <TextField label={t('Tên tài khoản')} hint={t('Chữ không dấu, số, . _ -')} autoComplete="off" autoCapitalize="none" spellCheck={false} error={errors.fields.username} {...bind('username')} />
         <SelectField
-          label="Vai trò"
+          label={t('Vai trò')}
           required
-          hint={!isNew && values.role !== user.role ? 'Đổi vai trò sẽ đăng xuất người này khỏi mọi thiết bị' : undefined}
+          hint={!isNew && values.role !== user.role ? t('Đổi vai trò sẽ đăng xuất người này khỏi mọi thiết bị') : undefined}
           options={toOptions(ROLE_LABELS).reverse()}
           error={errors.fields.role}
           {...bind('role')}
         />
-        <TextField label="Số điện thoại" type="tel" autoComplete="off" error={errors.fields.phone} {...bind('phone')} />
+        <TextField label={t('Số điện thoại')} type="tel" autoComplete="off" error={errors.fields.phone} {...bind('phone')} />
       </div>
-      {isNew && <TextField label="Mật khẩu ban đầu" hint="Ít nhất 8 ký tự" required autoComplete="new-password" spellCheck={false} error={errors.fields.password} {...bind('password')} />}
+      {isNew && <TextField label={t('Mật khẩu ban đầu')} hint={t('Ít nhất 8 ký tự')} required autoComplete="new-password" spellCheck={false} error={errors.fields.password} {...bind('password')} />}
       <div className={formStyles.actions}>
         <Button type="submit" variant="primary" loading={mutation.isPending} disabled={!isNew && !isDirty}>
-          {isNew ? 'Tạo tài khoản' : 'Lưu thay đổi'}
+          {isNew ? t('Tạo tài khoản') : t('Lưu thay đổi')}
         </Button>
       </div>
     </Form>

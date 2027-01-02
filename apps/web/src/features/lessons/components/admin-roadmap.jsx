@@ -16,6 +16,7 @@ import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { useReorder } from '../../../hooks/use-reorder.js';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { createLesson, orderLessons } from '../api/lessons-api.js';
 import { lessonsKey, useLessons } from '../hooks/use-lessons.js';
@@ -34,21 +35,21 @@ export function CreateLessonDialog({ courseId, onClose }) {
   const mutation = useApiMutation((title) => createLesson(courseId, { title }), {
     invalidate: ['lessons', 'lesson-stats', 'classes', 'class', 'course', 'courses'],
     toastError: false,
-    successMessage: 'Đã thêm bài học.',
+    successMessage: t('Đã thêm bài học.'),
     onSuccess: (lesson) => navigate(`/admin/lessons/${lesson.id}`),
   });
   const errors = useFormErrors(mutation.error, ['title']);
   return (
-    <Dialog title="Thêm bài học" onClose={onClose} busy={mutation.isPending}>
-      <Form errors={errors.fields} onSubmit={() => errors.check({ title: !values.title.trim() && 'Nhập tên bài học.' }) && mutation.mutate(values.title.trim())}>
+    <Dialog title={t('Thêm bài học')} onClose={onClose} busy={mutation.isPending}>
+      <Form errors={errors.fields} onSubmit={() => errors.check({ title: !values.title.trim() && t('Nhập tên bài học.') }) && mutation.mutate(values.title.trim())}>
         <Alert tone="error">{errors.form}</Alert>
-        <TextField label="Tên bài học" hint="Bài mới nằm cuối lộ trình. Bước sau là soạn nội dung." required maxLength={200} error={errors.fields.title} {...bind('title')} />
+        <TextField label={t('Tên bài học')} hint={t('Bài mới nằm cuối lộ trình. Bước sau là soạn nội dung.')} required maxLength={200} error={errors.fields.title} {...bind('title')} />
         <DialogActions>
           <Button onClick={onClose} disabled={mutation.isPending}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button type="submit" variant="primary" loading={mutation.isPending}>
-            Thêm bài học
+            {t('Thêm bài học')}
           </Button>
         </DialogActions>
       </Form>
@@ -85,20 +86,20 @@ function LessonList({ courseId, classCount, lessons }) {
                 {needsCompletionWarning(lesson) && (
                   <p className={styles.warning}>
                     <TriangleAlert size={16} aria-hidden="true" />
-                    Chưa có ôn tập hoặc nộp sản phẩm, học sinh không hoàn thành được
+                    {t('Chưa có ôn tập hoặc nộp sản phẩm, học sinh không hoàn thành được')}
                   </p>
                 )}
               </div>
               <div className={styles.tags}>
                 {!lesson.isActive && (
                   <Badge tone="warm" icon={EyeOff}>
-                    Đang ẩn
+                    {t('Đang ẩn')}
                   </Badge>
                 )}
-                {lesson.slideStatus === 'processing' && <Badge icon={LoaderCircle}>Đang chuyển tệp</Badge>}
+                {lesson.slideStatus === 'processing' && <Badge icon={LoaderCircle}>{t('Đang chuyển tệp')}</Badge>}
                 {lesson.slideStatus === 'failed' && (
                   <Badge tone="error" icon={CircleAlert}>
-                    Lỗi chuyển tệp
+                    {t('Lỗi chuyển tệp')}
                   </Badge>
                 )}
                 <OpenCountBadge openCount={lesson.openClassCount} classCount={classCount} />
@@ -107,13 +108,13 @@ function LessonList({ courseId, classCount, lessons }) {
             <div className={cx(styles.side, styles.flush)}>
               <ReorderButtons id={lesson.id} name={lesson.title} index={index} count={lessons.length} onMove={move} />
               <ActionMenu
-                label={`Thao tác: ${lesson.title}`}
+                label={t('Thao tác: {name}', { name: lesson.title })}
                 items={[
-                  { label: 'Soạn bài', icon: Pencil, to: `/admin/lessons/${lesson.id}` },
-                  lesson.isActive && classCount > 0 && { label: 'Mở cho các lớp', icon: LockOpen, onSelect: () => setOpen({ dialog: 'open', target: lesson }) },
-                  { label: 'Xem trước', icon: Eye, onSelect: () => setOpen({ dialog: 'view', target: lesson }) },
-                  { label: 'Lịch sử mở, khóa', icon: History, onSelect: () => setOpen({ dialog: 'history', target: lesson }) },
-                  { label: 'Xóa bài học', icon: Trash2, danger: true, onSelect: () => setOpen({ dialog: 'delete', target: lesson }) },
+                  { label: t('Soạn bài'), icon: Pencil, to: `/admin/lessons/${lesson.id}` },
+                  lesson.isActive && classCount > 0 && { label: t('Mở cho các lớp'), icon: LockOpen, onSelect: () => setOpen({ dialog: 'open', target: lesson }) },
+                  { label: t('Xem trước'), icon: Eye, onSelect: () => setOpen({ dialog: 'view', target: lesson }) },
+                  { label: t('Lịch sử mở, khóa'), icon: History, onSelect: () => setOpen({ dialog: 'history', target: lesson }) },
+                  { label: t('Xóa bài học'), icon: Trash2, danger: true, onSelect: () => setOpen({ dialog: 'delete', target: lesson }) },
                 ]}
               />
             </div>
@@ -136,19 +137,19 @@ export function AdminRoadmap({ courseId, classCount = 0 }) {
   const addButtons = (
     <div className={styles.add}>
       <Button icon={Presentation} onClick={() => setDialog('slides')}>
-        Tạo từ PowerPoint, PDF, ảnh
+        {t('Tạo từ PowerPoint, PDF, ảnh')}
       </Button>
       <Button variant="primary" icon={Plus} onClick={() => setDialog('create')}>
-        Thêm bài học
+        {t('Thêm bài học')}
       </Button>
     </div>
   );
   const isEmpty = query.data?.length === 0;
   return (
-    <Section title="Lộ trình bài học" description="Dùng chung cho mọi lớp của khóa. Admin và giáo viên của lớp mở từng bài cho học sinh." actions={!isEmpty && addButtons}>
+    <Section title={t('Lộ trình bài học')} description={t('Dùng chung cho mọi lớp của khóa. Admin và giáo viên của lớp mở từng bài cho học sinh.')} actions={!isEmpty && addButtons}>
       <QueryView query={query} isEmpty={(lessons) => lessons.length === 0} empty={
-          <EmptyState title="Lộ trình chưa có bài học" action={addButtons}>
-            Thêm lần lượt từng bài theo thứ tự học, hoặc tạo nhanh từ tài liệu có sẵn. Có thể kéo thả để đổi thứ tự sau.
+          <EmptyState title={t('Lộ trình chưa có bài học')} action={addButtons}>
+            {t('Thêm lần lượt từng bài theo thứ tự học, hoặc tạo nhanh từ tài liệu có sẵn. Có thể kéo thả để đổi thứ tự sau.')}
           </EmptyState>
         }>
         {(lessons) => <LessonList courseId={courseId} classCount={classCount} lessons={lessons} />}

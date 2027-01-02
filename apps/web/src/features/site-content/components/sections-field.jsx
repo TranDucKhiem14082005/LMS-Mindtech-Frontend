@@ -1,6 +1,7 @@
 import { CheckboxField, FieldError } from '../../../components/fields.jsx';
 import { ReorderButtons } from '../../../components/reorder-buttons.jsx';
 import { SortableList } from '../../../components/sortable-list.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { moveItem } from '../move-item.js';
 import styles from './site-form.module.css';
@@ -22,7 +23,7 @@ export function SectionsField({ field: { label, labels, hints }, value, error, o
               {hints[item.key] && <span className={styles.note}>{hints[item.key]}</span>}
             </span>
             <div className={styles.rowActions}>
-              <CheckboxField label="Hiện" aria-label={`Hiện khối ${nameOf(item)}`} checked={item.isVisible} onChange={(event) => show(item.key, event.target.checked)} />
+              <CheckboxField label={t('Hiện')} aria-label={t('Hiện khối {item}', { item: nameOf(item) })} checked={item.isVisible} onChange={(event) => show(item.key, event.target.checked)} />
               <ReorderButtons id={item.key} name={nameOf(item)} index={index} count={items.length} onMove={(from, step) => moveTo(from, from + step)} />
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { ConfirmDialog } from '../../../components/dialog.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { useUserStatus } from '../hooks/use-user-status.js';
 
 export function UserStatusDialog({ user, onClose }) {
@@ -6,8 +7,8 @@ export function UserStatusDialog({ user, onClose }) {
   const isLocking = user.status === 'active';
   return (
     <ConfirmDialog
-      title={isLocking ? 'Khóa tài khoản?' : 'Mở khóa tài khoản?'}
-      confirmLabel={isLocking ? 'Khóa tài khoản' : 'Mở khóa'}
+      title={isLocking ? t('Khóa tài khoản?') : t('Mở khóa tài khoản?')}
+      confirmLabel={isLocking ? t('Khóa tài khoản') : t('Mở khóa')}
       danger={isLocking}
       busy={mutation.isPending}
       error={mutation.error}
@@ -16,7 +17,7 @@ export function UserStatusDialog({ user, onClose }) {
     >
       <p>
         <strong>{user.fullName}</strong>{' '}
-        {isLocking ? 'sẽ bị đăng xuất khỏi mọi thiết bị và không đăng nhập được cho tới khi mở khóa.' : 'sẽ đăng nhập lại được bằng mật khẩu hiện tại.'}
+        {isLocking ? t('sẽ bị đăng xuất khỏi mọi thiết bị và không đăng nhập được cho tới khi mở khóa.') : t('sẽ đăng nhập lại được bằng mật khẩu hiện tại.')}
       </p>
     </ConfirmDialog>
   );

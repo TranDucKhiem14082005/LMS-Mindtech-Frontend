@@ -1,4 +1,5 @@
 import { ExternalLink, FileText } from 'lucide-react';
+import { t } from '../../../i18n/i18n.js';
 import { formatSize } from '../../../utils/format.js';
 import { isHttpsUrl, toEmbedUrl } from '../../../utils/video-embed.js';
 import { assetUrl } from '../api/lessons-api.js';
@@ -28,7 +29,7 @@ function VideoLink({ asset }) {
       <ExternalLink size={24} aria-hidden="true" />
       <span>
         <span className={styles.name}>{asset.name}</span>
-        <span className={styles.detail}>Mở video ở trang khác</span>
+        <span className={styles.detail}>{t('Mở video ở trang khác')}</span>
       </span>
     </a>
   );
@@ -58,7 +59,7 @@ export function AssetView({ asset }) {
       <FileText size={24} aria-hidden="true" />
       <span>
         <span className={styles.name}>{asset.name}</span>
-        <span className={styles.detail}>{asset.mime === 'application/pdf' ? 'Mở tài liệu' : 'Tải tài liệu'} {formatSize(asset.size)}</span>
+        <span className={styles.detail}>{asset.mime === 'application/pdf' ? t('Mở tài liệu') : t('Tải tài liệu')} {formatSize(asset.size)}</span>
       </span>
     </a>
   );

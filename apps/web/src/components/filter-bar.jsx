@@ -1,6 +1,7 @@
 import { Children, useEffect, useId, useRef, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { useDebouncedValue } from '../hooks/use-debounced-value.js';
+import { t } from '../i18n/i18n.js';
 import { cx } from '../utils/class-names.js';
 import { Button } from './button.jsx';
 import { SelectField, TextField } from './fields.jsx';
@@ -43,7 +44,7 @@ export function FilterBar({ label, children }) {
       {others.length > 0 && (
         <>
           <Button icon={SlidersHorizontal} className={styles.toggle} aria-expanded={isExpanded} aria-controls={id} onClick={() => setIsExpanded((open) => !open)}>
-            {activeCount ? `Bộ lọc (${activeCount})` : 'Bộ lọc'}
+            {activeCount ? t('Bộ lọc ({activeCount})', { activeCount }) : t('Bộ lọc')}
           </Button>
           <div id={id} className={cx(styles.others, isExpanded && styles.expanded)}>
             {others}

@@ -431,6 +431,53 @@ await feature('Chuyển khóa khi đang chờ duyệt', async () => {
   check((await call(admin, 'POST', `/enrollments/${moved.id}/transfer`, { courseId: course.id })).status === 409, 'Chuyển được sang khóa đang học');
 });
 
+await feature('N21 Sáng, tối và tiếng Việt, tiếng Anh', async () => {
+  const username = `ngonngu-${RUN}`;
+  await create(admin, '/users', { fullName: 'Học Sinh Ngôn Ngữ', username, password: PASSWORD, role: 'student' });
+  const page = await newPage();
+  const themeOf = () => page.evaluate(() => document.documentElement.dataset.theme);
+  await page.goto(`${WEB}/login`);
+  await button(page, 'English').click();
+  await page.getByRole('heading', { name: 'Log in' }).waitFor();
+  await button(page, 'Switch between light and dark').click();
+  check((await themeOf()) === 'dark', 'Nút sáng/tối không đổi giao diện');
+  await page.getByLabel('Email or username').fill(username);
+  await page.getByLabel('Password', { exact: true }).fill('sai-mat-khau');
+  await button(page, 'Log in').click();
+  await seen(page, 'The account or password is not correct.');
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await button(page, 'Log in').click();
+  await button(page, 'Log out').waitFor();
+  await page.waitForLoadState('networkidle');
+  const { settings } = (await call(page, 'GET', '/me')).data;
+  check(settings.theme === 'dark' && settings.language === 'en', 'Lựa chọn lúc chưa đăng nhập không lưu vào tài khoản');
+  await shot(page, 'student-en-dark');
+
+  const other = await newPage();
+  await fillLogin(other, username);
+  await button(other, 'Log out').waitFor();
+  check((await other.evaluate(() => document.documentElement.dataset.theme)) === 'dark', 'Máy khác không theo cài đặt của tài khoản');
+  await button(other, 'Tiếng Việt').click();
+  await button(other, 'Đăng xuất').waitFor();
+});
+
+await feature('N22 Sửa bản tiếng Anh của trang giới thiệu', async () => {
+  const slogan = `Khẩu hiệu ${RUN}`;
+  const original = (await call(admin, 'GET', '/site-content')).data;
+  await admin.goto(at('admin', '/site?tab=general'));
+  await admin.getByLabel(/^Giới thiệu ngắn ở cuối trang/).fill(slogan);
+  await button(admin, 'Lưu thay đổi').click();
+  await seen(admin, /^Đã lưu Thông tin chung/);
+  await admin.getByRole('link', { name: /^English/ }).click();
+  await admin.getByLabel(slogan).fill(`Slogan ${RUN}`);
+  await button(admin, 'Lưu bản tiếng Anh').click();
+  await seen(admin, /^Đã lưu bản tiếng Anh/);
+  await shot(admin, 'site-english');
+  const site = (await call(admin, 'GET', '/public/site-content')).data;
+  check(site['general:en'][slogan] === `Slogan ${RUN}`, 'Bản tiếng Anh chưa công khai');
+  if (!original.some(({ key }) => key.startsWith('general'))) await call(admin, 'DELETE', '/site-content/general');
+});
+
 await browser.close();
 const failed = results.filter(([, result]) => result !== 'đạt');
 if (problems.length) console.error(`Lỗi trên trình duyệt:\n${problems.join('\n')}`);

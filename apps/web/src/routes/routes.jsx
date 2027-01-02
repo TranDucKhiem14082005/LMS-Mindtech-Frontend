@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { AdminLayout } from '../components/admin-layout.jsx';
 import { TopbarLayout } from '../components/topbar-layout.jsx';
+import { t } from '../i18n/i18n.js';
 import { LoginPage } from '../pages/login-page.jsx';
 import { RegisterPage } from '../pages/register-page.jsx';
 import { NotFoundPage } from '../pages/not-found-page.jsx';
@@ -30,16 +31,16 @@ const ACCOUNT_ROUTES = [
 ];
 
 const TEACHER_NAV = [
-  { to: '/teacher', label: 'Tổng quan', end: true },
-  { to: '/teacher/calendar', label: 'Lịch dạy' },
-  { to: '/teacher/courses', label: 'Khóa học' },
-  { to: '/teacher/grading', label: 'Chấm bài' },
+  { to: '/teacher', label: t('Tổng quan'), end: true },
+  { to: '/teacher/calendar', label: t('Lịch dạy') },
+  { to: '/teacher/courses', label: t('Khóa học') },
+  { to: '/teacher/grading', label: t('Chấm bài') },
 ];
 const STUDENT_NAV = [
-  { to: '/student', label: 'Trang chủ', end: true },
-  { to: '/student/calendar', label: 'Lịch học' },
-  { to: '/student/courses', label: 'Khóa học' },
-  { to: '/student/progress', label: 'Kết quả của em', also: /^\/student\/courses\/[^/]+\/progress/ },
+  { to: '/student', label: t('Trang chủ'), end: true },
+  { to: '/student/calendar', label: t('Lịch học') },
+  { to: '/student/courses', label: t('Khóa học') },
+  { to: '/student/progress', label: t('Kết quả của em'), also: /^\/student\/courses\/[^/]+\/progress/ },
 ];
 
 export const routes = [

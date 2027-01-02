@@ -1,3 +1,4 @@
+import { t } from '../../../i18n/i18n.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { SubmissionAnswers } from './submission-answers.jsx';
 import { SubmissionBadge } from './submission-badge.jsx';
@@ -7,8 +8,8 @@ export function SubmissionComment({ submission: { comment, reviewedBy, reviewedA
   if (!reviewedAt) return null;
   return (
     <div className={styles.comment}>
-      <p className={styles.detail}>{`${reviewedBy?.fullName ?? 'Giáo viên'} đánh giá ${formatDateTime(reviewedAt)}`}</p>
-      <p className={styles.commentText}>{comment || 'Không có nhận xét.'}</p>
+      <p className={styles.detail}>{t('{name} đánh giá {reviewedAt}', { name: reviewedBy?.fullName ?? t('Giáo viên'), reviewedAt: formatDateTime(reviewedAt) })}</p>
+      <p className={styles.commentText}>{comment || t('Không có nhận xét.')}</p>
     </div>
   );
 }
@@ -20,7 +21,7 @@ export function SubmissionHistory({ submissions }) {
         <li key={submission.id}>
           <details className={styles.past}>
             <summary>
-              Nộp {formatDateTime(submission.submittedAt)} <SubmissionBadge submission={submission} />
+              {t('Nộp {submittedAt}', { submittedAt: formatDateTime(submission.submittedAt) })} <SubmissionBadge submission={submission} />
             </summary>
             <SubmissionComment submission={submission} />
             <SubmissionAnswers answers={submission.answers} />

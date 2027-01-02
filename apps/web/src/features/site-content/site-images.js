@@ -10,17 +10,18 @@ import robotics from '@mindtech/design-tokens/images/course-robotics.webp';
 import workshop from '@mindtech/design-tokens/images/event-workshop.webp';
 import hero from '@mindtech/design-tokens/images/hero.webp';
 import logo from '@mindtech/design-tokens/images/logo.webp';
+import { t } from '../../i18n/i18n.js';
 
 const BUILT_IN = {
-  hero: ['Ảnh đầu trang chủ', hero],
-  about: ['Ảnh trang Giới thiệu', about],
-  digital: ['Kỹ năng số', digital],
-  coding: ['Lập trình', coding],
+  hero: [t('Ảnh đầu trang chủ'), hero],
+  about: [t('Ảnh trang Giới thiệu'), about],
+  digital: [t('Kỹ năng số'), digital],
+  coding: [t('Lập trình'), coding],
   robotics: ['Robotics', robotics],
   ai: ['AI', ai],
-  design: ['Thiết kế', design],
-  '3d': ['Thiết kế 3D', threeD],
-  app: ['Ứng dụng', app],
+  design: [t('Thiết kế'), design],
+  '3d': [t('Thiết kế 3D'), threeD],
+  app: [t('Ứng dụng'), app],
   workshop: ['Workshop', workshop],
   logo: ['Logo MindTech', logo],
 };

@@ -10,15 +10,16 @@ import { NoCourses } from '../../features/courses/components/no-courses.jsx';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
 import { ClassLine } from './class-line.jsx';
+import { t } from '../../i18n/i18n.js';
 
 export function CoursesPage() {
   const { params, setParam } = useListParams();
   const query = useListQuery(['courses', 'list'], { ...params, sort: 'name' }, listCourses);
   return (
     <>
-      <PageHeader title="Khóa học của em">
+      <PageHeader title={t('Khóa học của em')}>
         <ButtonLink icon={Plus} to="/student/courses/register">
-          Đăng ký khóa học
+          {t('Đăng ký khóa học')}
         </ButtonLink>
       </PageHeader>
       <QueryView query={query} isEmpty={({ data }) => data.length === 0} empty={<NoCourses />}>
@@ -28,11 +29,11 @@ export function CoursesPage() {
               {data.map((course) => (
                 <CourseCard key={course.id} course={course} to={`/student/courses/${course.id}`}>
                   <ClassLine courseClass={course.class} />
-                  <LessonProgressBar progress={course.progress} label={`Tiến trình khóa ${course.name}`} />
+                  <LessonProgressBar progress={course.progress} label={t('Tiến trình khóa {name}', { name: course.name })} />
                 </CourseCard>
               ))}
             </CourseGrid>
-            <Pagination meta={meta} unit="khóa học" onChange={(page) => setParam('page', page)} />
+            <Pagination meta={meta} unit={t('khóa học')} onChange={(page) => setParam('page', page)} />
           </>
         )}
       </QueryView>

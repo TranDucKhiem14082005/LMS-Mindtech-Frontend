@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { CircleCheck, RefreshCw } from 'lucide-react';
 import { Button } from '../../../components/button.jsx';
 import { FieldError } from '../../../components/fields.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { QUESTION_TYPES } from '../../../utils/labels.js';
 import { TYPE_DETAILS } from '../question-types.js';
 import styles from './question-type-picker.module.css';
@@ -13,21 +14,21 @@ export function QuestionTypePicker({ value, onChange, error, startClosed }) {
 
   if (!isOpen) {
     return (
-      <div className={styles.current} role="group" aria-label="Dạng câu hỏi">
+      <div className={styles.current} role="group" aria-label={t('Dạng câu hỏi')}>
         <CurrentIcon size={24} aria-hidden="true" />
         <div className={styles.text}>
           <strong>{QUESTION_TYPES[value]}</strong>
           <span className={styles.hint}>{hint}</span>
         </div>
         <Button variant="ghost" icon={RefreshCw} onClick={() => setIsOpen(true)}>
-          Đổi dạng
+          {t('Đổi dạng')}
         </Button>
       </div>
     );
   }
   return (
     <fieldset className={styles.picker} aria-describedby={error ? `${id}-error` : undefined}>
-      <legend className={styles.legend}>Dạng câu hỏi</legend>
+      <legend className={styles.legend}>{t('Dạng câu hỏi')}</legend>
       <div className={styles.grid}>
         {Object.entries(QUESTION_TYPES).map(([type, label]) => {
           const { icon: Icon, hint: typeHint } = TYPE_DETAILS[type];

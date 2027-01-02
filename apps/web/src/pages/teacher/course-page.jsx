@@ -10,14 +10,15 @@ import { useCourse } from '../../features/courses/hooks/use-course.js';
 import { TeacherRoadmap } from '../../features/lessons/components/teacher-roadmap.jsx';
 import { useLessons } from '../../features/lessons/hooks/use-lessons.js';
 import { useLessonStats } from '../../features/progress/hooks/use-progress.js';
+import { t } from '../../i18n/i18n.js';
 import { COURSE_STATUS } from '../../utils/labels.js';
 import { ClassCards } from './class-cards.jsx';
 
 function CourseClasses({ courseId }) {
   const query = useClasses(courseId);
   return (
-    <Section title="Lớp bạn dạy" description="Chọn lớp để mở bài và xem học sinh.">
-      <QueryView query={query} isEmpty={(classes) => classes.length === 0} empty={<EmptyState title="Chưa có lớp">Admin giao lớp của khóa này cho bạn xong thì mới mở bài được.</EmptyState>}>
+    <Section title={t('Lớp bạn dạy')} description={t('Chọn lớp để mở bài và xem học sinh.')}>
+      <QueryView query={query} isEmpty={(classes) => classes.length === 0} empty={<EmptyState title={t('Chưa có lớp')}>{t('Admin giao lớp của khóa này cho bạn xong thì mới mở bài được.')}</EmptyState>}>
         {(classes) => <ClassCards classes={classes} />}
       </QueryView>
     </Section>
@@ -28,8 +29,8 @@ function CourseRoadmap({ courseId }) {
   const query = useLessons(courseId);
   const stats = useLessonStats(courseId);
   return (
-    <Section title="Lộ trình" description="Mở bài theo từng lớp, ở trang lớp hoặc trang bài học.">
-      <QueryView query={query} isEmpty={(lessons) => lessons.length === 0} empty={<EmptyState title="Khóa học chưa có bài học">Admin đang soạn lộ trình.</EmptyState>}>
+    <Section title={t('Lộ trình')} description={t('Mở bài theo từng lớp, ở trang lớp hoặc trang bài học.')}>
+      <QueryView query={query} isEmpty={(lessons) => lessons.length === 0} empty={<EmptyState title={t('Khóa học chưa có bài học')}>{t('Admin đang soạn lộ trình.')}</EmptyState>}>
         {(lessons) => <TeacherRoadmap lessons={lessons} stats={stats.data} />}
       </QueryView>
     </Section>
@@ -41,18 +42,18 @@ export function CoursePage() {
   const query = useCourse(courseId);
 
   return (
-    <QueryView query={query} errorAction={<ButtonLink to="/teacher/courses">Về danh sách khóa học</ButtonLink>}>
+    <QueryView query={query} errorAction={<ButtonLink to="/teacher/courses">{t('Về danh sách khóa học')}</ButtonLink>}>
       {(course) => (
         <>
           <PageHeader
             title={course.name}
             backTo="/teacher/courses"
-            backLabel="Khóa học"
+            backLabel={t('Khóa học')}
             meta={
               <>
                 <span>{course.code}</span>
-                <span>{course.lessonCount} bài</span>
-                {course.canManageQuestions && <span>Được soạn câu hỏi ôn tập</span>}
+                <span>{t('{lessonCount} bài', { lessonCount: course.lessonCount })}</span>
+                {course.canManageQuestions && <span>{t('Được soạn câu hỏi ôn tập')}</span>}
                 {course.status !== 'active' && <StatusBadge map={COURSE_STATUS} value={course.status} />}
               </>
             }

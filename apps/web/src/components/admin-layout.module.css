@@ -223,3 +223,21 @@
     white-space: nowrap;
   }
 }
+
+@media (max-width: 343px) {
+  .home {
+    display: none;
+  }
+
+  .account {
+    display: grid;
+    flex: 1;
+    align-items: center;
+    min-height: 60px;
+    padding-inline: 4px;
+  }
+
+  .account > div {
+    justify-content: space-between;
+  }
+}

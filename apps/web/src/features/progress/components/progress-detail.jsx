@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '../../../components/button.jsx';
 import { DataTable } from '../../../components/data-table.jsx';
 import { LessonProgressBar } from '../../../components/progress-bar.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { StudentLessonBadge } from '../../lessons/components/lesson-status-badge.jsx';
 import { AttemptsDialog } from '../../quiz/components/attempts-dialog.jsx';
@@ -15,7 +16,7 @@ export function ProgressSummaryCard({ summary }) {
     <div className={styles.summary}>
       <LessonProgressBar progress={summary} showPercent />
       <p>
-        Đã mở {summary.openedLessons}/{summary.totalLessons} bài. Chưa hoàn thành {summary.totalLessons - summary.completedLessons} bài.
+        {t('Đã mở {openedLessons}/{totalLessons} bài. Chưa hoàn thành {totalLessons2} bài.', { openedLessons: summary.openedLessons, totalLessons: summary.totalLessons, totalLessons2: summary.totalLessons - summary.completedLessons })}
       </p>
     </div>
   );
@@ -30,23 +31,23 @@ export function StudentProgressDetail({ progress }) {
       <ProgressSummaryCard summary={progress.summary} />
       <DataTable
         isWide
-        caption={`Kết quả từng bài của ${progress.student.fullName}`}
+        caption={t('Kết quả từng bài của {fullName}', { fullName: progress.student.fullName })}
         rows={progress.lessons}
         rowKey={({ lessonId }) => lessonId}
         columns={[
-          { key: 'title', header: 'Bài học', render: ({ position, title }) => <strong>{`${position}. ${title}`}</strong> },
-          { key: 'status', header: 'Trạng thái', render: (lesson) => <StudentLessonBadge lesson={lesson} /> },
-          { key: 'viewed', header: 'Xem lần đầu', render: ({ firstViewedAt }) => formatDateTime(firstViewedAt) },
-          { key: 'completed', header: 'Hoàn thành', render: ({ completedAt }) => formatDateTime(completedAt) },
-          { key: 'best', header: 'Điểm cao nhất', align: 'right', render: ({ hasQuiz, best }) => (hasQuiz || best ? <AttemptScore attempt={best} /> : 'Không có câu hỏi') },
+          { key: 'title', header: t('Bài học'), render: ({ position, title }) => <strong>{`${position}. ${title}`}</strong> },
+          { key: 'status', header: t('Trạng thái'), render: (lesson) => <StudentLessonBadge lesson={lesson} /> },
+          { key: 'viewed', header: t('Xem lần đầu'), render: ({ firstViewedAt }) => formatDateTime(firstViewedAt) },
+          { key: 'completed', header: t('Hoàn thành'), render: ({ completedAt }) => formatDateTime(completedAt) },
+          { key: 'best', header: t('Điểm cao nhất'), align: 'right', render: ({ hasQuiz, best }) => (hasQuiz || best ? <AttemptScore attempt={best} /> : t('Không có câu hỏi')) },
           {
             key: 'attempts',
-            header: 'Lượt làm',
+            header: t('Lượt làm'),
             nowrap: true,
             render: (row) =>
               row.attemptCount > 0 ? (
-                <Button onClick={() => setLesson(row)} aria-label={`Xem ${row.attemptCount} lượt làm bài ${row.title}`}>
-                  Xem {row.attemptCount} lượt
+                <Button onClick={() => setLesson(row)} aria-label={t('Xem {attemptCount} lượt làm bài {name}', { attemptCount: row.attemptCount, name: row.title })}>
+                  {t('Xem {attemptCount} lượt', { attemptCount: row.attemptCount })}
                 </Button>
               ) : (
                 '0'
@@ -54,8 +55,8 @@ export function StudentProgressDetail({ progress }) {
           },
           hasWork && {
             key: 'submission',
-            header: 'Sản phẩm',
-            render: (row) => <SubmissionCell {...row} label={`Xem sản phẩm bài ${row.title}`} onOpen={() => setWork(row)} />,
+            header: t('Sản phẩm'),
+            render: (row) => <SubmissionCell {...row} label={t('Xem sản phẩm bài {name}', { name: row.title })} onOpen={() => setWork(row)} />,
           },
         ].filter(Boolean)}
       />

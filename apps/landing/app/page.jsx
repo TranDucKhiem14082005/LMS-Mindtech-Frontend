@@ -1,3 +1,4 @@
+import { programLink } from '@mindtech/design-tokens/site-content.js';
 import { Lightbulb } from 'lucide-react';
 import Link from 'next/link';
 import { CourseGrid } from '../components/course-card.jsx';
@@ -81,7 +82,7 @@ export default async function HomePage() {
             <li key={index} className={styles.program}>
               <Picture name={image} className={styles.programImage} />
               <div className={styles.programBody}>
-                <h3 className={styles.cardTitle}><SiteLink link={link || `/khoa-hoc?nhom=${encodeURIComponent(name)}`}>{name}</SiteLink></h3>
+                <h3 className={styles.cardTitle}><SiteLink link={link || programLink(name)}>{name}</SiteLink></h3>
                 {tagline && <p className={styles.tagline}>{tagline}</p>}
                 {text && <p>{text}</p>}
               </div>

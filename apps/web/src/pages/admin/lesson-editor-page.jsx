@@ -21,6 +21,7 @@ import { QuestionManager } from '../../features/questions/components/question-ma
 import { useQuestions } from '../../features/questions/hooks/use-questions.js';
 import { SubmissionFormSection } from '../../features/submissions/components/submission-form-section.jsx';
 import styles from './lesson-editor-page.module.css';
+import { t } from '../../i18n/i18n.js';
 
 function goToPart(id) {
   const part = document.getElementById(id);
@@ -31,7 +32,7 @@ function goToPart(id) {
 
 function PartNav({ parts }) {
   return (
-    <ScrollStrip aria-label="Các phần của bài học" className={styles.nav} trackClassName={styles.parts}>
+    <ScrollStrip aria-label={t('Các phần của bài học')} className={styles.nav} trackClassName={styles.parts}>
       {parts.map(({ id, text, count }) => (
         <button key={id} type="button" className={styles.jump} onClick={() => goToPart(id)}>
           {text}
@@ -64,14 +65,14 @@ function LessonEditor({ lessonId, onDeleted }) {
         const openCount = classes.filter(({ isOpen }) => isOpen).length;
         const countDecks = (section) => lesson.slideDecks.filter((deck) => deck.section === section).length;
         const parts = [
-          { id: 'noi-dung', text: 'Nội dung', body: <LessonForm key={lesson.id} lesson={lesson} activeQuestionCount={questions.data?.filter(({ isActive }) => isActive).length} /> },
-          { id: 'tep-noi-dung', text: 'Tệp nội dung học', count: countDecks('content'), body: <DeckSection lesson={lesson} section="content" /> },
-          { id: 'tep-thuc-hanh', text: 'Tệp thực hành', count: countDecks('practice'), body: <DeckSection lesson={lesson} section="practice" /> },
-          { id: 'tep', text: 'Video và tệp khác', count: lesson.assets.length, body: <AssetManager lesson={lesson} /> },
-          { id: 'nop-san-pham', text: 'Nộp sản phẩm', body: <SubmissionFormSection lessonId={lessonId} /> },
-          { id: 'cau-hoi', text: 'Câu hỏi', count: questions.data?.length, body: <QuestionManager lessonId={lessonId} query={questions} quizQuestionCount={lesson.quizQuestionCount} /> },
-          { id: 'lop', text: 'Mở theo lớp', count: classes.length > 0 ? `${openCount}/${classes.length}` : undefined, body: <LessonClasses lesson={lesson} /> },
-          { id: 'hoc-sinh', text: 'Kết quả học sinh', body: <LessonStudents lesson={lesson} /> },
+          { id: 'noi-dung', text: t('Nội dung'), body: <LessonForm key={lesson.id} lesson={lesson} activeQuestionCount={questions.data?.filter(({ isActive }) => isActive).length} /> },
+          { id: 'tep-noi-dung', text: t('Tệp nội dung học'), count: countDecks('content'), body: <DeckSection lesson={lesson} section="content" /> },
+          { id: 'tep-thuc-hanh', text: t('Tệp thực hành'), count: countDecks('practice'), body: <DeckSection lesson={lesson} section="practice" /> },
+          { id: 'tep', text: t('Video và tệp khác'), count: lesson.assets.length, body: <AssetManager lesson={lesson} /> },
+          { id: 'nop-san-pham', text: t('Nộp sản phẩm'), body: <SubmissionFormSection lessonId={lessonId} /> },
+          { id: 'cau-hoi', text: t('Câu hỏi'), count: questions.data?.length, body: <QuestionManager lessonId={lessonId} query={questions} quizQuestionCount={lesson.quizQuestionCount} /> },
+          { id: 'lop', text: t('Mở theo lớp'), count: classes.length > 0 ? `${openCount}/${classes.length}` : undefined, body: <LessonClasses lesson={lesson} /> },
+          { id: 'hoc-sinh', text: t('Kết quả học sinh'), body: <LessonStudents lesson={lesson} /> },
         ];
         return (
           <>
@@ -81,19 +82,19 @@ function LessonEditor({ lessonId, onDeleted }) {
               backLabel={lesson.courseName}
               meta={
                 <>
-                  <span>Bài {lesson.position}</span>
-                  {!lesson.isActive && <Badge tone="warm">Đang ẩn</Badge>}
+                  <span>{t('Bài {position}', { position: lesson.position })}</span>
+                  {!lesson.isActive && <Badge tone="warm">{t('Đang ẩn')}</Badge>}
                 </>
               }
             >
               <Button icon={Eye} onClick={() => setDialog('view')}>
-                Xem trước
+                {t('Xem trước')}
               </Button>
               <ActionMenu
-                label={`Thao tác: ${lesson.title}`}
+                label={t('Thao tác: {name}', { name: lesson.title })}
                 items={[
-                  { label: 'Lịch sử mở, khóa', icon: History, onSelect: () => setDialog('history') },
-                  { label: 'Xóa bài học', icon: Trash2, danger: true, onSelect: () => setDialog('delete') },
+                  { label: t('Lịch sử mở, khóa'), icon: History, onSelect: () => setDialog('history') },
+                  { label: t('Xóa bài học'), icon: Trash2, danger: true, onSelect: () => setDialog('delete') },
                 ]}
               />
             </PageHeader>

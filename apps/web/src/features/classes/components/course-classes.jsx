@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '../../../components/button.jsx';
 import { Section } from '../../../components/section.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { CLASS_STATUS } from '../../../utils/labels.js';
 import { listAll } from '../../courses/api/list-all.js';
 import { listCourseStudents } from '../../progress/api/progress-api.js';
@@ -13,7 +14,7 @@ import { ClassFormDialog } from './class-form-dialog.jsx';
 import { UnassignedStudents } from './unassigned-students.jsx';
 import styles from './course-classes.module.css';
 
-const EMPTY_TEXT = { active: 'Chưa có lớp nào đang học.', upcoming: 'Chưa có lớp nào sắp khai giảng.', finished: 'Chưa có lớp nào kết thúc.' };
+const EMPTY_TEXT = { active: t('Chưa có lớp nào đang học.'), upcoming: t('Chưa có lớp nào sắp khai giảng.'), finished: t('Chưa có lớp nào kết thúc.') };
 
 const useRoster = (courseId) =>
   useQuery({
@@ -51,16 +52,16 @@ export function CourseClasses({ course }) {
 
   return (
     <Section
-      title="Lớp học"
-      description="Mỗi lớp có giáo viên, học sinh và tiến độ mở bài riêng."
+      title={t('Lớp học')}
+      description={t('Mỗi lớp có giáo viên, học sinh và tiến độ mở bài riêng.')}
       actions={
         <Button variant="primary" icon={Plus} onClick={() => setIsCreating(true)}>
-          Tạo lớp
+          {t('Tạo lớp')}
         </Button>
       }
     >
       {unassigned.length > 0 && <UnassignedStudents course={course} rows={unassigned} />}
-      <QueryView query={query} isEmpty={(classes) => classes.length === 0} empty={<EmptyState title="Khóa này chưa có lớp">Tạo lớp, chọn giáo viên rồi xếp học sinh vào lớp.</EmptyState>}>
+      <QueryView query={query} isEmpty={(classes) => classes.length === 0} empty={<EmptyState title={t('Khóa này chưa có lớp')}>{t('Tạo lớp, chọn giáo viên rồi xếp học sinh vào lớp.')}</EmptyState>}>
         {(classes) => Object.keys(CLASS_STATUS).map((status) => <ClassGroup key={status} status={status} classes={classes.filter((item) => item.status === status)} namesOf={namesOf} />)}
       </QueryView>
       {isCreating && <ClassFormDialog courseId={course.id} onClose={() => setIsCreating(false)} />}

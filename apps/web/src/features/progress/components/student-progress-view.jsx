@@ -2,6 +2,7 @@ import { StatusBadge } from '../../../components/badge.jsx';
 import { ButtonLink } from '../../../components/button.jsx';
 import { PageHeader } from '../../../components/page-header.jsx';
 import { QueryView } from '../../../components/states.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { CLASS_STATUS } from '../../../utils/labels.js';
 import { useCourseProgress } from '../hooks/use-progress.js';
 import { StudentProgressDetail } from './progress-detail.jsx';
@@ -9,7 +10,7 @@ import { StudentProgressDetail } from './progress-detail.jsx';
 export function StudentProgressView({ courseId, studentId, backTo, backLabel }) {
   const query = useCourseProgress(courseId, studentId);
   return (
-    <QueryView query={query} errorAction={<ButtonLink to={backTo}>Về khóa học</ButtonLink>}>
+    <QueryView query={query} errorAction={<ButtonLink to={backTo}>{t('Về khóa học')}</ButtonLink>}>
       {(progress) => (
         <>
           <PageHeader
@@ -25,7 +26,7 @@ export function StudentProgressView({ courseId, studentId, backTo, backLabel }) 
                     <StatusBadge map={CLASS_STATUS} value={progress.class.status} />
                   </>
                 ) : (
-                  <span>Chưa xếp lớp</span>
+                  <span>{t('Chưa xếp lớp')}</span>
                 )}
               </>
             }

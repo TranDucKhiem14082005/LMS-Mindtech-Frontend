@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { isCurrentPage } from '../lib/links.js';
+import { DisplaySwitch } from './display-switch.jsx';
+import { useText } from './language.jsx';
 import { Picture } from './picture.jsx';
 import { SiteLink } from './site-link.jsx';
 import styles from './site.module.css';
@@ -22,6 +24,7 @@ function Actions({ buttons, className, onNavigate }) {
 }
 
 export function SiteHeader({ logo, siteName, menu, buttons }) {
+  const t = useText();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef(null);
@@ -40,12 +43,12 @@ export function SiteHeader({ logo, siteName, menu, buttons }) {
   return (
     <header className={styles.header} onKeyDown={closeOnEscape} onBlur={closeOnLeave}>
       <a href="#main" className={styles.skip}>
-        Tới nội dung chính
+        {t('Tới nội dung chính')}
       </a>
       {isOpen && <div className={styles.backdrop} onClick={close} aria-hidden="true" />}
       <div className={styles.headerInner}>
         <Link href="/" className={styles.logo} onClick={close}>
-          <Picture name={logo} alt={`${siteName} - Trang chủ`} eager />
+          <Picture name={logo} alt={t('{siteName} - Trang chủ', { siteName })} eager />
         </Link>
         <button
           ref={toggleRef}
@@ -56,11 +59,11 @@ export function SiteHeader({ logo, siteName, menu, buttons }) {
           onClick={() => setIsOpen((open) => !open)}
         >
           {isOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
-          <span className="sr-only">Menu</span>
+          <span className="sr-only">{t('Menu')}</span>
         </button>
         <div id="menu" className={`${styles.menu} ${isOpen ? styles.open : ''}`}>
           {menu.length > 0 && (
-            <nav aria-label="Menu chính" className={styles.nav}>
+            <nav aria-label={t('Menu chính')} className={styles.nav}>
               {menu.map(({ label, link }, index) => (
                 <SiteLink key={index} link={link} className={styles.navLink} aria-current={isCurrentPage(link, pathname) ? 'page' : undefined} onClick={close}>{label}</SiteLink>
               ))}
@@ -68,6 +71,7 @@ export function SiteHeader({ logo, siteName, menu, buttons }) {
           )}
           <Actions buttons={buttons} className={styles.menuActions} onNavigate={close} />
         </div>
+        <DisplaySwitch className={styles.display} />
         <Actions buttons={buttons} className={styles.barActions} onNavigate={close} />
       </div>
     </header>

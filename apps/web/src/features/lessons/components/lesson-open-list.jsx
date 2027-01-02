@@ -5,6 +5,7 @@ import { ActionMenu } from '../../../components/action-menu.jsx';
 import { Badge } from '../../../components/badge.jsx';
 import { Button } from '../../../components/button.jsx';
 import { CheckboxField } from '../../../components/fields.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { formatPercent } from '../../../utils/format.js';
 import { describeOpening } from '../lesson-status.js';
@@ -15,14 +16,14 @@ import rowStyles from './lesson-rows.module.css';
 import { OpenBadge, OpenCountBadge } from './lesson-status-badge.jsx';
 import { OpenLessonsDialog } from './open-lessons-dialog.jsx';
 
-const NOT_READY = { upcoming: 'Lớp chưa bắt đầu học nên chưa mở bài được.', finished: 'Lớp đã kết thúc nên không mở thêm bài.' };
+const NOT_READY = { upcoming: t('Lớp chưa bắt đầu học nên chưa mở bài được.'), finished: t('Lớp đã kết thúc nên không mở thêm bài.') };
 
 function ResultLine({ stat, studentCount }) {
   if (!stat || !studentCount) return null;
   return (
     <p className={rowStyles.detail}>
-      {stat.completedCount}/{studentCount} học sinh đã xong
-      {stat.averageBestPercent !== null && ` - Điểm ôn tập trung bình ${formatPercent(stat.averageBestPercent)}`}
+      {t('{completedCount}/{studentCount} học sinh đã xong', { completedCount: stat.completedCount, studentCount })}
+      {stat.averageBestPercent !== null && t(' - Điểm ôn tập trung bình {averageBestPercent}', { averageBestPercent: formatPercent(stat.averageBestPercent) })}
     </p>
   );
 }
@@ -39,23 +40,23 @@ export function LessonOpenList({ courseId, lessons, stats, courseClass, classes 
   const chosen = waiting.filter(({ id }) => selected.includes(id));
   const statOf = new Map(stats?.lessons.map((item) => [item.id, item]));
   const toggle = (id) => setSelected((ids) => (ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]));
-  const notReady = courseClass ? NOT_READY[courseClass.status] : !canOpen && 'Khóa chưa có lớp nào đang học nên chưa mở bài được.';
+  const notReady = courseClass ? NOT_READY[courseClass.status] : !canOpen && t('Khóa chưa có lớp nào đang học nên chưa mở bài được.');
 
   return (
     <>
       {waiting.length > 0 ? (
         <div className={cx(styles.toolbar, chosen.length > 0 && styles.sticky)}>
           <CheckboxField
-            label={`Chọn tất cả ${waiting.length} bài chưa mở`}
+            label={t('Chọn tất cả {count} bài chưa mở', { count: waiting.length })}
             checked={chosen.length === waiting.length}
             onChange={() => setSelected(chosen.length === waiting.length ? [] : waiting.map(({ id }) => id))}
           />
           <Button variant="primary" icon={LockOpen} disabled={chosen.length === 0} onClick={() => setOpen({ dialog: 'open', target: chosen })}>
-            {chosen.length > 0 ? `Mở ${chosen.length} bài đã chọn` : 'Mở bài đã chọn'}
+            {chosen.length > 0 ? t('Mở {count} bài đã chọn', { count: chosen.length }) : t('Mở bài đã chọn')}
           </Button>
         </div>
       ) : (
-        <p className={styles.note}>{notReady || 'Mọi bài đang dùng đều đã mở.'}</p>
+        <p className={styles.note}>{notReady || t('Mọi bài đang dùng đều đã mở.')}</p>
       )}
       <ol className={rowStyles.list}>
         {lessons.map((lesson) => {
@@ -63,7 +64,7 @@ export function LessonOpenList({ courseId, lessons, stats, courseClass, classes 
           return (
             <li key={lesson.id} className={rowStyles.row}>
               {waiting.length > 0 && (
-                <input type="checkbox" className={styles.check} aria-label={`Chọn bài: ${lesson.title}`} checked={chosen.includes(lesson)} disabled={!isWaiting(lesson)} onChange={() => toggle(lesson.id)} />
+                <input type="checkbox" className={styles.check} aria-label={t('Chọn bài: {name}', { name: lesson.title })} checked={chosen.includes(lesson)} disabled={!isWaiting(lesson)} onChange={() => toggle(lesson.id)} />
               )}
               <span className={rowStyles.position}>{lesson.position}</span>
               <div className={rowStyles.body}>
@@ -71,13 +72,13 @@ export function LessonOpenList({ courseId, lessons, stats, courseClass, classes 
                   <Link to={path} className={rowStyles.title}>
                     {lesson.title}
                   </Link>
-                  {courseClass && <p className={rowStyles.detail}>{lesson.isOpen ? describeOpening(lesson) : 'Học sinh của lớp chưa xem được'}</p>}
+                  {courseClass && <p className={rowStyles.detail}>{lesson.isOpen ? describeOpening(lesson) : t('Học sinh của lớp chưa xem được')}</p>}
                   {lesson.isOpen && <ResultLine stat={statOf.get(lesson.id)} studentCount={stats?.studentCount} />}
                 </div>
                 <div className={rowStyles.tags}>
                   {!lesson.isActive && (
                     <Badge tone="warm" icon={EyeOff}>
-                      Đang ẩn
+                      {t('Đang ẩn')}
                     </Badge>
                   )}
                   {courseClass ? <OpenBadge isOpen={lesson.isOpen} /> : <OpenCountBadge openCount={lesson.openClassCount} classCount={classes.length} />}
@@ -85,23 +86,23 @@ export function LessonOpenList({ courseId, lessons, stats, courseClass, classes 
               </div>
               <div className={cx(rowStyles.side, rowStyles.flush)}>
                 {isWaiting(lesson) && (
-                  <Button icon={LockOpen} onClick={() => setOpen({ dialog: 'open', target: [lesson] })} aria-label={`Mở bài: ${lesson.title}`}>
-                    Mở bài
+                  <Button icon={LockOpen} onClick={() => setOpen({ dialog: 'open', target: [lesson] })} aria-label={t('Mở bài: {name}', { name: lesson.title })}>
+                    {t('Mở bài')}
                   </Button>
                 )}
                 {courseClass && lesson.isOpen && (
-                  <Button icon={Lock} onClick={() => setOpen({ dialog: 'close', target: lesson })} aria-label={`Khóa bài: ${lesson.title}`}>
-                    Khóa bài
+                  <Button icon={Lock} onClick={() => setOpen({ dialog: 'close', target: lesson })} aria-label={t('Khóa bài: {name}', { name: lesson.title })}>
+                    {t('Khóa bài')}
                   </Button>
                 )}
                 <ActionMenu
-                  label={`Thao tác: ${lesson.title}`}
+                  label={t('Thao tác: {name}', { name: lesson.title })}
                   items={[
-                    { label: 'Soạn bài', icon: Pencil, to: path },
-                    { label: 'Câu hỏi ôn tập', icon: CircleHelp, to: `${path}#cau-hoi` },
-                    { label: 'Kết quả học sinh', icon: ChartNoAxesColumn, to: `${path}#hoc-sinh` },
-                    { label: 'Mở, khóa theo lớp', icon: School, to: `${path}#lop` },
-                    { label: 'Lịch sử mở, khóa', icon: History, onSelect: () => setOpen({ dialog: 'history', target: lesson }) },
+                    { label: t('Soạn bài'), icon: Pencil, to: path },
+                    { label: t('Câu hỏi ôn tập'), icon: CircleHelp, to: `${path}#cau-hoi` },
+                    { label: t('Kết quả học sinh'), icon: ChartNoAxesColumn, to: `${path}#hoc-sinh` },
+                    { label: t('Mở, khóa theo lớp'), icon: School, to: `${path}#lop` },
+                    { label: t('Lịch sử mở, khóa'), icon: History, onSelect: () => setOpen({ dialog: 'history', target: lesson }) },
                   ]}
                 />
               </div>

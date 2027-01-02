@@ -21,6 +21,7 @@ import { LessonOpenView } from '../../features/lessons/components/lesson-open-vi
 import { exportLessonStats } from '../../features/progress/api/progress-api.js';
 import { LessonStatsTable } from '../../features/progress/components/lesson-stats-table.jsx';
 import { StudentProgressList } from '../../features/progress/components/student-progress-list.jsx';
+import { t } from '../../i18n/i18n.js';
 import { formatPercent, formatPeriod } from '../../utils/format.js';
 import { CLASS_STATUS, identityOf } from '../../utils/labels.js';
 import styles from './class-detail-page.module.css';
@@ -33,22 +34,22 @@ function ClassOverview({ courseClass }) {
     <div className={styles.overview}>
       {teachers.length === 0 && status !== 'finished' && (
         <Alert tone="warning">
-          <strong>Lớp chưa có giáo viên.</strong> Bấm Sửa lớp để chọn giáo viên.
+          <strong>{t('Lớp chưa có giáo viên.')}</strong> {t('Bấm Sửa lớp để chọn giáo viên.')}
         </Alert>
       )}
       <div className={styles.stats}>
         <StatGrid>
-          <StatTile icon={Users} label="Học sinh" value={studentCount} />
-          <StatTile icon={CirclePlay} label="Bài đã mở" value={`${openedLessonCount}/${lessonCount}`} />
-          <StatTile icon={GraduationCap} label="Hoàn thành TB" value={formatPercent(averageCompletionPercent)} />
-          <StatTile icon={ChartNoAxesColumn} label="Điểm ôn tập TB" value={formatPercent(averageBestPercent)} />
+          <StatTile icon={Users} label={t('Học sinh', { context: 'many' })} value={studentCount} />
+          <StatTile icon={CirclePlay} label={t('Bài đã mở')} value={`${openedLessonCount}/${lessonCount}`} />
+          <StatTile icon={GraduationCap} label={t('Hoàn thành TB')} value={formatPercent(averageCompletionPercent)} />
+          <StatTile icon={ChartNoAxesColumn} label={t('Điểm ôn tập TB')} value={formatPercent(averageBestPercent)} />
         </StatGrid>
       </div>
       <DetailList
         items={[
-          ['Giáo viên', teachers.length > 0 ? teachers.map(teacherText).join('\n') : 'Chưa có'],
-          ['Thời gian', formatPeriod(courseClass)],
-          ['Ghi chú', note],
+          [t('Giáo viên', { context: 'many' }), teachers.length > 0 ? teachers.map(teacherText).join('\n') : t('Chưa có')],
+          [t('Thời gian'), formatPeriod(courseClass)],
+          [t('Ghi chú'), note],
         ]}
       />
     </div>
@@ -62,19 +63,19 @@ function StudentsTab({ courseClass }) {
   const isFinished = status === 'finished';
   return (
     <Section
-      title="Học sinh của lớp"
-      description={isFinished ? 'Lớp đã kết thúc nên không nhận thêm học sinh.' : undefined}
+      title={t('Học sinh của lớp')}
+      description={isFinished ? t('Lớp đã kết thúc nên không nhận thêm học sinh.') : undefined}
       actions={
         !isFinished && (
           <Button variant="primary" icon={UserPlus} onClick={() => setIsAdding(true)}>
-            Thêm học sinh
+            {t('Thêm học sinh')}
           </Button>
         )
       }
     >
       {!isFinished && unassignedCount > 0 && (
         <Alert className={styles.hint}>
-          Khóa còn {unassignedCount} học sinh chưa xếp lớp. <Link to={`/admin/courses/${course.id}`}>Xếp lớp cho các em</Link>
+          {t('Khóa còn {unassignedCount} học sinh chưa xếp lớp.', { unassignedCount })} <Link to={`/admin/courses/${course.id}`}>{t('Xếp lớp cho các em')}</Link>
         </Alert>
       )}
       <StudentProgressList
@@ -101,10 +102,10 @@ export function ClassDetailPage() {
       {(courseClass) => {
         const { course } = courseClass;
         const tabs = [
-          { id: 'students', text: 'Học sinh', count: courseClass.studentCount },
-          { id: 'lessons', text: 'Lộ trình', count: courseClass.lessonCount },
-          { id: 'schedule', text: 'Lịch học' },
-          { id: 'stats', text: 'Thống kê' },
+          { id: 'students', text: t('Học sinh', { context: 'many' }), count: courseClass.studentCount },
+          { id: 'lessons', text: t('Lộ trình'), count: courseClass.lessonCount },
+          { id: 'schedule', text: t('Lịch học') },
+          { id: 'stats', text: t('Thống kê') },
         ];
         const tab = tabs.find(({ id }) => id === searchParams.get('tab'))?.id ?? 'students';
         return (
@@ -113,18 +114,18 @@ export function ClassDetailPage() {
               <ClassActions courseClass={courseClass} hasEditButton onDeleted={() => navigate(backTo, { replace: true })} />
             </PageHeader>
             <ClassOverview courseClass={courseClass} />
-            <TabNav label="Nội dung lớp học" tabs={tabs} current={tab} />
+            <TabNav label={t('Nội dung lớp học')} tabs={tabs} current={tab} />
             {tab === 'students' && <StudentsTab courseClass={courseClass} />}
             {tab === 'lessons' && (
-              <Section title="Lộ trình của lớp" description="Mở và khóa bài cho riêng lớp này. Giáo viên của lớp cũng mở được bài.">
+              <Section title={t('Lộ trình của lớp')} description={t('Mở và khóa bài cho riêng lớp này. Giáo viên của lớp cũng mở được bài.')}>
                 <LessonOpenView courseId={course.id} courseClass={courseClass} />
               </Section>
             )}
             {tab === 'schedule' && <ClassSchedule courseClass={courseClass} />}
             {tab === 'stats' && (
               <Section
-                title="Kết quả theo bài học"
-                description="Tính trên học sinh của lớp đang có quyền vào khóa."
+                title={t('Kết quả theo bài học')}
+                description={t('Tính trên học sinh của lớp đang có quyền vào khóa.')}
                 actions={<ExportButton fallbackName="ket-qua-theo-bai.csv" fetchFile={() => exportLessonStats(course.id, { classId })} />}
               >
                 <LessonStatsTable courseId={course.id} classId={classId} />

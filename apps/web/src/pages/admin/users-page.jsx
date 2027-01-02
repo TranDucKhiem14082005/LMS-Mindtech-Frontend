@@ -21,12 +21,13 @@ import { UserStatusDialog } from '../../features/users/components/user-status-di
 import { UserViewDialog } from '../../features/users/components/user-view-dialog.jsx';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
+import { t } from '../../i18n/i18n.js';
 import { formatDate } from '../../utils/format.js';
 import { NAME_SORTS, ROLE_LABELS, toOptions, USER_STATUS } from '../../utils/labels.js';
 import styles from './users-page.module.css';
 
 const VIEWS = [
-  { id: '', text: 'Tất cả', params: { role: '' } },
+  { id: '', text: t('Tất cả'), params: { role: '' } },
   ...['student', 'teacher', 'admin'].map((role) => ({ id: role, text: ROLE_LABELS[role], params: { role } })),
 ];
 
@@ -42,29 +43,29 @@ export function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Tài khoản">
+      <PageHeader title={t('Tài khoản')}>
         <ButtonLink to="/admin/users/new" variant="primary" icon={UserPlus}>
-          Tạo tài khoản
+          {t('Tạo tài khoản')}
         </ButtonLink>
       </PageHeader>
-      <QuickViews label="Xem theo vai trò" views={VIEWS} current={params.role} />
-      <FilterBar label="Lọc tài khoản">
-        <SearchField label="Tìm kiếm" placeholder="Tên, email, tên tài khoản" value={params.q} onChange={(value) => setParam('q', value)} />
-        <FilterSelect label="Trạng thái" allLabel="Mọi trạng thái" options={toOptions(USER_STATUS)} value={params.status} onChange={(value) => setParam('status', value)} />
-        <FilterSelect label="Sắp xếp" options={NAME_SORTS} value={params.sort} onChange={(value) => setParam('sort', value)} />
+      <QuickViews label={t('Xem theo vai trò')} views={VIEWS} current={params.role} />
+      <FilterBar label={t('Lọc tài khoản')}>
+        <SearchField label={t('Tìm kiếm')} placeholder={t('Tên, email, tên tài khoản')} value={params.q} onChange={(value) => setParam('q', value)} />
+        <FilterSelect label={t('Trạng thái')} allLabel={t('Mọi trạng thái')} options={toOptions(USER_STATUS)} value={params.status} onChange={(value) => setParam('status', value)} />
+        <FilterSelect label={t('Sắp xếp')} options={NAME_SORTS} value={params.sort} onChange={(value) => setParam('sort', value)} />
       </FilterBar>
-      <QueryView query={query} isEmpty={({ data }) => data.length === 0} empty={<EmptyState title="Không có tài khoản phù hợp">Thử đổi từ khóa hoặc bộ lọc.</EmptyState>}>
+      <QueryView query={query} isEmpty={({ data }) => data.length === 0} empty={<EmptyState title={t('Không có tài khoản phù hợp')}>{t('Thử đổi từ khóa hoặc bộ lọc.')}</EmptyState>}>
         {({ data, meta }) => (
           <>
             <DataTable
-              caption="Danh sách tài khoản"
+              caption={t('Danh sách tài khoản')}
               busy={query.isPlaceholderData}
               rows={data}
               rowKey={({ id }) => id}
               columns={[
                 {
                   key: 'name',
-                  header: 'Tài khoản',
+                  header: t('Tài khoản'),
                   render: (user) => (
                     <span className={formStyles.person}>
                       <Avatar user={user} />
@@ -83,7 +84,7 @@ export function UsersPage() {
                 },
                 {
                   key: 'role',
-                  header: 'Vai trò',
+                  header: t('Vai trò'),
                   render: ({ role, status }) => (
                     <div className={styles.role}>
                       {ROLE_LABELS[role]}
@@ -91,29 +92,29 @@ export function UsersPage() {
                     </div>
                   ),
                 },
-                { key: 'createdAt', lowPriority: true, header: 'Ngày tạo', nowrap: true, render: ({ createdAt }) => formatDate(createdAt) },
+                { key: 'createdAt', lowPriority: true, header: t('Ngày tạo'), nowrap: true, render: ({ createdAt }) => formatDate(createdAt) },
                 {
                   key: 'actions',
                   sticky: true,
-                  header: 'Thao tác',
+                  header: t('Thao tác'),
                   hideHeader: true,
                   align: 'right',
                   nowrap: true,
                   render: (user) => (
                     <div className={styles.actions}>
-                      <Button onClick={() => navigate(`/admin/users/${user.id}`)} aria-label={`Sửa: ${user.fullName}`}>
-                        Sửa
+                      <Button onClick={() => navigate(`/admin/users/${user.id}`)} aria-label={t('Sửa: {fullName}', { fullName: user.fullName })}>
+                        {t('Sửa')}
                       </Button>
                       <ActionMenu
-                        label={`Thao tác khác: ${user.fullName}`}
+                        label={t('Thao tác khác: {fullName}', { fullName: user.fullName })}
                         items={[
-                          { label: 'Xem nhanh', icon: Eye, onSelect: open('view', user) },
-                          user.role === 'student' && user.status === 'active' && { label: 'Bổ sung khóa', icon: BookPlus, onSelect: open('course', user) },
-                          { label: 'Đặt lại mật khẩu', icon: KeyRound, onSelect: open('password', user) },
+                          { label: t('Xem nhanh'), icon: Eye, onSelect: open('view', user) },
+                          user.role === 'student' && user.status === 'active' && { label: t('Bổ sung khóa'), icon: BookPlus, onSelect: open('course', user) },
+                          { label: t('Đặt lại mật khẩu'), icon: KeyRound, onSelect: open('password', user) },
                           user.status === 'active'
-                            ? { label: 'Khóa tài khoản', icon: Lock, danger: true, onSelect: open('status', user) }
-                            : { label: 'Mở khóa tài khoản', icon: LockOpen, onSelect: open('status', user) },
-                          { label: 'Xóa tài khoản', icon: Trash2, danger: true, disabled: user.id === me.id, onSelect: open('delete', user) },
+                            ? { label: t('Khóa tài khoản'), icon: Lock, danger: true, onSelect: open('status', user) }
+                            : { label: t('Mở khóa tài khoản'), icon: LockOpen, onSelect: open('status', user) },
+                          { label: t('Xóa tài khoản'), icon: Trash2, danger: true, disabled: user.id === me.id, onSelect: open('delete', user) },
                         ]}
                       />
                     </div>
@@ -121,7 +122,7 @@ export function UsersPage() {
                 },
               ]}
             />
-            <Pagination meta={meta} unit="tài khoản" onChange={(page) => setParam('page', page)} />
+            <Pagination meta={meta} unit={t('tài khoản')} onChange={(page) => setParam('page', page)} />
           </>
         )}
       </QueryView>

@@ -11,13 +11,14 @@ import { AttemptScore } from '../../features/quiz/components/pending-badge.jsx';
 import { useAttempt, useAttempts } from '../../features/quiz/hooks/use-quiz.js';
 import { SUBMISSION_ANCHOR } from '../../features/submissions/components/submission-panel.jsx';
 import { SubmissionBadge } from '../../features/submissions/components/submission-badge.jsx';
+import { t } from '../../i18n/i18n.js';
 import { formatScore } from '../../utils/format.js';
 import { AttemptList } from './attempt-list.jsx';
 import styles from './student-pages.module.css';
 
 function LatestAnswers({ attemptId }) {
   const query = useAttempt(attemptId);
-  return <QueryView query={query}>{(attempt) => <AnswerReview attempt={attempt} who="Em" />}</QueryView>;
+  return <QueryView query={query}>{(attempt) => <AnswerReview attempt={attempt} who={t('Em')} />}</QueryView>;
 }
 
 function LessonAttempts({ lesson }) {
@@ -28,26 +29,26 @@ function LessonAttempts({ lesson }) {
         <>
           <dl className={styles.stats}>
             <div>
-              <dt>Điểm cao nhất</dt>
+              <dt>{t('Điểm cao nhất')}</dt>
               <dd>
                 <AttemptScore attempt={lesson.best} />
               </dd>
             </div>
             <div>
-              <dt>Lượt gần nhất</dt>
+              <dt>{t('Lượt gần nhất')}</dt>
               <dd>
                 <AttemptScore attempt={attempts[0]} />
               </dd>
             </div>
             <div>
-              <dt>Số lượt đã làm</dt>
+              <dt>{t('Số lượt đã làm')}</dt>
               <dd>{attempts.length}</dd>
             </div>
           </dl>
-          <Section title="Bài làm gần nhất của em">
+          <Section title={t('Bài làm gần nhất của em')}>
             <LatestAnswers attemptId={attempts[0].id} />
           </Section>
-          <Section title="Các lượt đã làm">
+          <Section title={t('Các lượt đã làm')}>
             <AttemptList attempts={attempts} />
           </Section>
         </>
@@ -58,10 +59,10 @@ function LessonAttempts({ lesson }) {
 
 function SubmissionLine({ lesson }) {
   return (
-    <Section title="Sản phẩm">
+    <Section title={t('Sản phẩm')}>
       <div className={styles.actions}>
         <SubmissionBadge submission={lesson.submission} />
-        <ButtonLink to={`/student/lessons/${lesson.lessonId}#${SUBMISSION_ANCHOR}`}>{lesson.submission ? 'Xem sản phẩm đã nộp' : 'Nộp sản phẩm'}</ButtonLink>
+        <ButtonLink to={`/student/lessons/${lesson.lessonId}#${SUBMISSION_ANCHOR}`}>{lesson.submission ? t('Xem sản phẩm đã nộp') : t('Nộp sản phẩm')}</ButtonLink>
       </div>
     </Section>
   );
@@ -71,32 +72,32 @@ function LessonResult({ lesson }) {
   const lessonPath = `/student/lessons/${lesson.lessonId}`;
   if (!lesson.isOpen) {
     return (
-      <EmptyState icon={Lock} title={lesson.best ? 'Bài học này đang khóa' : 'Bài học này chưa mở'}>
-        {lesson.best ? `Điểm cao nhất của em là ${formatScore(lesson.best)}${lesson.best.pendingCount > 0 ? ' (chờ chấm)' : ''}. Em làm lại được khi giáo viên mở bài.` : 'Giáo viên sẽ mở bài khi đến lượt học.'}
+      <EmptyState icon={Lock} title={lesson.best ? t('Bài học này đang khóa') : t('Bài học này chưa mở')}>
+        {lesson.best ? t('Điểm cao nhất của em là {best}{note}. Em làm lại được khi giáo viên mở bài.', { best: formatScore(lesson.best), note: lesson.best.pendingCount > 0 ? t(' (chờ chấm)') : '' }) : t('Giáo viên sẽ mở bài khi đến lượt học.')}
       </EmptyState>
     );
   }
   if (lesson.attemptCount > 0) return <LessonAttempts lesson={lesson} />;
   const openLesson = (
     <ButtonLink variant="primary" size="large" icon={CirclePlay} to={lessonPath}>
-      Vào bài học
+      {t('Vào bài học')}
     </ButtonLink>
   );
-  if (!lesson.hasQuiz) return <EmptyState icon={BookOpen} title="Bài này không có câu hỏi ôn tập" action={openLesson} />;
+  if (!lesson.hasQuiz) return <EmptyState icon={BookOpen} title={t('Bài này không có câu hỏi ôn tập')} action={openLesson} />;
   if (!lesson.firstViewedAt) {
     return (
-      <EmptyState icon={BookOpen} title="Em chưa học bài này" action={openLesson}>
-        Em xem bài học trước rồi làm ôn tập nhé.
+      <EmptyState icon={BookOpen} title={t('Em chưa học bài này')} action={openLesson}>
+        {t('Em xem bài học trước rồi làm ôn tập nhé.')}
       </EmptyState>
     );
   }
   return (
     <EmptyState
       icon={CircleCheck}
-      title="Em chưa làm ôn tập bài này"
+      title={t('Em chưa làm ôn tập bài này')}
       action={
         <ButtonLink variant="primary" size="large" to={`${lessonPath}/quiz`}>
-          Làm ôn tập
+          {t('Làm ôn tập')}
         </ButtonLink>
       }
     />
@@ -108,21 +109,21 @@ export function LessonResultPage() {
   const query = useCourseProgress(courseId);
   const backTo = `/student/courses/${courseId}/progress`;
   return (
-    <QueryView query={query} errorAction={<ButtonLink to="/student/progress">Về kết quả của em</ButtonLink>}>
+    <QueryView query={query} errorAction={<ButtonLink to="/student/progress">{t('Về kết quả của em')}</ButtonLink>}>
       {({ lessons }) => {
         const lesson = lessons.find((item) => item.lessonId === lessonId);
-        if (!lesson) return <EmptyState title="Không tìm thấy bài học" action={<ButtonLink to={backTo}>Về kết quả của em</ButtonLink>} />;
+        if (!lesson) return <EmptyState title={t('Không tìm thấy bài học')} action={<ButtonLink to={backTo}>{t('Về kết quả của em')}</ButtonLink>} />;
         const canRetry = lesson.isOpen && lesson.hasQuiz && lesson.attemptCount > 0;
         return (
           <>
             <PageHeader
               title={lesson.title}
-              documentTitle={`Kết quả: ${lesson.title}`}
+              documentTitle={t('Kết quả: {name}', { name: lesson.title })}
               backTo={backTo}
-              backLabel="Kết quả của em"
+              backLabel={t('Kết quả của em')}
               meta={
                 <>
-                  <span>Bài {lesson.position}</span>
+                  <span>{t('Bài {position}', { position: lesson.position })}</span>
                   <StudentLessonBadge lesson={lesson} />
                 </>
               }
@@ -130,10 +131,10 @@ export function LessonResultPage() {
               {canRetry && (
                 <>
                   <ButtonLink size="large" to={`/student/lessons/${lessonId}`}>
-                    Xem lại bài học
+                    {t('Xem lại bài học')}
                   </ButtonLink>
                   <ButtonLink variant="primary" size="large" icon={RotateCcw} to={`/student/lessons/${lessonId}/quiz`}>
-                    Làm lại ôn tập
+                    {t('Làm lại ôn tập')}
                   </ButtonLink>
                 </>
               )}

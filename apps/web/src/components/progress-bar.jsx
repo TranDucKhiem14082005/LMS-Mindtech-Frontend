@@ -1,4 +1,5 @@
 import styles from './progress-bar.module.css';
+import { t } from '../i18n/i18n.js';
 
 export function ProgressBar({ value, max, percent = max > 0 ? Math.floor((value / max) * 100) : 0, label, text, showPercent = false }) {
   return (
@@ -14,14 +15,14 @@ export function ProgressBar({ value, max, percent = max > 0 ? Math.floor((value 
   );
 }
 
-export function LessonProgressBar({ progress, label = 'Tiến trình', showPercent }) {
+export function LessonProgressBar({ progress, label = t('Tiến trình'), showPercent }) {
   return (
     <ProgressBar
       label={label}
       value={progress.completedLessons}
       max={progress.totalLessons}
       percent={progress.completionPercent}
-      text={`${progress.completedLessons}/${progress.totalLessons} bài`}
+      text={t('{completedLessons}/{totalLessons} bài', { completedLessons: progress.completedLessons, totalLessons: progress.totalLessons })}
       showPercent={showPercent}
     />
   );

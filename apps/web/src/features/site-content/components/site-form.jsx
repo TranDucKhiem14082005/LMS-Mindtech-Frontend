@@ -7,6 +7,7 @@ import { UnsavedGuard } from '../../../components/unsaved-dialog.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { useForm } from '../../../hooks/use-form.js';
+import { t } from '../../../i18n/i18n.js';
 import { FieldRow, FormPanel, SaveBar } from '../../courses/components/form-panel.jsx';
 import { saveSiteSection } from '../api/site-content-api.js';
 import { knownPaths, problemsOf, toContent, toValues } from '../site-form.js';
@@ -22,7 +23,7 @@ export function SiteForm({ section, content }) {
   const mutation = useApiMutation((body) => saveSiteSection(section.key, body), {
     invalidate: ['site-content'],
     toastError: false,
-    successMessage: `Đã lưu ${section.label}. Trang giới thiệu đã cập nhật.`,
+    successMessage: t('Đã lưu {label}. Trang giới thiệu đã cập nhật.', { label: section.label }),
   });
   const errors = useFormErrors(mutation.error, knownPaths(fields, values));
 
@@ -45,7 +46,7 @@ export function SiteForm({ section, content }) {
               {isHidden(id) && (
                 <p className={styles.hiddenNote}>
                   <EyeOff size={20} aria-hidden="true" />
-                  Khối này đang ẩn trên trang. Bật lại ở Bố cục trang.
+                  {t('Khối này đang ẩn trên trang. Bật lại ở Bố cục trang.')}
                 </p>
               )}
               {isGrid ? <FieldRow>{body}</FieldRow> : body}
@@ -53,9 +54,9 @@ export function SiteForm({ section, content }) {
           </Part>
         );
       })}
-      <SaveBar isSticky={isDirty} note={isDirty ? 'Có thay đổi chưa lưu' : ''}>
+      <SaveBar isSticky={isDirty} note={isDirty ? t('Có thay đổi chưa lưu') : ''}>
         <Button type="submit" variant="primary" loading={mutation.isPending} disabled={!isDirty}>
-          Lưu thay đổi
+          {t('Lưu thay đổi')}
         </Button>
       </SaveBar>
     </Form>

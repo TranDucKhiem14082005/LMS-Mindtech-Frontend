@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { History } from 'lucide-react';
 import { Button, IconButton } from '../../../components/button.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { formatPercent } from '../../../utils/format.js';
 import { describeOpening } from '../lesson-status.js';
 import { LessonHistoryDialog } from './lesson-history-dialog.jsx';
@@ -28,22 +29,22 @@ export function TeacherRoadmap({ lessons, stats, courseClass }) {
                 <Link to={`/teacher/lessons/${lesson.id}${query}`} className={styles.title}>
                   {lesson.title}
                 </Link>
-                {courseClass && <p className={styles.detail}>{lesson.isOpen ? describeOpening(lesson) : 'Học sinh chưa xem được nội dung'}</p>}
+                {courseClass && <p className={styles.detail}>{lesson.isOpen ? describeOpening(lesson) : t('Học sinh chưa xem được nội dung')}</p>}
                 {lesson.isOpen && stat && (
                   <p className={styles.detail}>
-                    {stat.completedCount}/{stats.studentCount} học sinh đã xong
-                    {stat.averageBestPercent !== null && ` - Điểm ôn tập trung bình ${formatPercent(stat.averageBestPercent)}`}
+                    {t('{completedCount}/{studentCount} học sinh đã xong', { completedCount: stat.completedCount, studentCount: stats.studentCount })}
+                    {stat.averageBestPercent !== null && t(' - Điểm ôn tập trung bình {averageBestPercent}', { averageBestPercent: formatPercent(stat.averageBestPercent) })}
                   </p>
                 )}
               </div>
               <div className={styles.side}>
                 {courseClass ? <OpenBadge isOpen={lesson.isOpen} /> : <OpenClassesBadge count={lesson.openClassCount} />}
                 {courseClass?.status === 'active' && !lesson.isOpen && lesson.isActive !== false && (
-                  <Button onClick={() => setOpening(lesson)} aria-label={`Mở bài ${lesson.title}`}>
-                    Mở bài
+                  <Button onClick={() => setOpening(lesson)} aria-label={t('Mở bài {name}', { name: lesson.title })}>
+                    {t('Mở bài')}
                   </Button>
                 )}
-                <IconButton icon={History} label={`Lịch sử mở, khóa: ${lesson.title}`} onClick={() => setHistoryOf(lesson)} />
+                <IconButton icon={History} label={t('Lịch sử mở, khóa: {name}', { name: lesson.title })} onClick={() => setHistoryOf(lesson)} />
               </div>
             </li>
           );

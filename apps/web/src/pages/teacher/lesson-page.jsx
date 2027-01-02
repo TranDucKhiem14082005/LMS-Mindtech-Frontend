@@ -13,6 +13,7 @@ import { QuestionManager } from '../../features/questions/components/question-ma
 import { useQuestions } from '../../features/questions/hooks/use-questions.js';
 import { SubmissionOutline } from '../../features/submissions/components/submission-outline.jsx';
 import { LessonClasses } from './lesson-classes.jsx';
+import { t } from '../../i18n/i18n.js';
 
 function LessonQuestions({ lesson }) {
   const query = useQuestions(lesson.id);
@@ -26,7 +27,7 @@ export function LessonPage() {
   const query = useLesson(lessonId);
 
   return (
-    <QueryView query={query} errorAction={<ButtonLink to="/teacher/courses">Về danh sách khóa học</ButtonLink>}>
+    <QueryView query={query} errorAction={<ButtonLink to="/teacher/courses">{t('Về danh sách khóa học')}</ButtonLink>}>
       {(lesson) => {
         const from = lesson.classes.find(({ id }) => id === searchParams.get('class'));
         return (
@@ -37,13 +38,13 @@ export function LessonPage() {
               backLabel={from ? from.name : lesson.courseName}
               meta={
                 <>
-                  <span>Bài {lesson.position}</span>
+                  <span>{t('Bài {position}', { position: lesson.position })}</span>
                   {from && <span>{lesson.courseName}</span>}
                 </>
               }
             >
               <Button icon={History} onClick={() => setIsHistoryOpen(true)}>
-                Lịch sử mở, khóa
+                {t('Lịch sử mở, khóa')}
               </Button>
             </PageHeader>
             <LessonClasses lesson={lesson} />
@@ -52,7 +53,7 @@ export function LessonPage() {
             </div>
             {lesson.hasSubmission && (
               <div className={formStyles.sectionGap}>
-                <Section title="Nộp sản phẩm" description="Học sinh nộp ngay trong bài. Bạn xem và đánh giá ở trang Chấm bài.">
+                <Section title={t('Nộp sản phẩm')} description={t('Học sinh nộp ngay trong bài. Bạn xem và đánh giá ở trang Chấm bài.')}>
                   <SubmissionOutline lesson={lesson} />
                 </Section>
               </div>

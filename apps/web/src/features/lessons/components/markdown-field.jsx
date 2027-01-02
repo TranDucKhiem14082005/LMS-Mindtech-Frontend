@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { MarkdownView } from '../../../components/markdown-view.jsx';
 import { TextareaField } from '../../../components/fields.jsx';
@@ -11,8 +12,8 @@ export function MarkdownField({ label, value, rows, ...rest }) {
     <div className={styles.field} role="group" aria-labelledby={isPreview ? id : undefined} aria-label={isPreview ? undefined : label}>
       <div className={styles.toggle}>
         {[
-          [false, 'Soạn'],
-          [true, 'Xem trước'],
+          [false, t('Soạn')],
+          [true, t('Xem trước')],
         ].map(([mode, text]) => (
           <button key={text} type="button" aria-pressed={isPreview === mode} aria-label={`${text}: ${label}`} className={cx(styles.mode, isPreview === mode && styles.active)} onClick={() => setIsPreview(mode)}>
             {text}
@@ -24,10 +25,10 @@ export function MarkdownField({ label, value, rows, ...rest }) {
           <p id={id} className={styles.label}>
             {label}
           </p>
-          <div className={styles.preview}>{value.trim() ? <MarkdownView>{value}</MarkdownView> : <p className={styles.empty}>Chưa có nội dung.</p>}</div>
+          <div className={styles.preview}>{value.trim() ? <MarkdownView>{value}</MarkdownView> : <p className={styles.empty}>{t('Chưa có nội dung.')}</p>}</div>
         </div>
       ) : (
-        <TextareaField label={label} value={value} rows={rows} hint="Định dạng Markdown: # Tiêu đề, **đậm**, - danh sách, [chữ](https://...)" {...rest} />
+        <TextareaField label={label} value={value} rows={rows} hint={t('Định dạng Markdown: # Tiêu đề, **đậm**, - danh sách, [chữ](https://...)')} {...rest} />
       )}
     </div>
   );

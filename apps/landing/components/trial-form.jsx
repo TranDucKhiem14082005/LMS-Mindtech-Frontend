@@ -3,15 +3,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { CircleCheck } from 'lucide-react';
 import { failedMessage, trialFields, validate } from '../lib/trial-fields.js';
+import { useText } from './language.jsx';
 import styles from './trial-form.module.css';
 
 export function TrialForm({ course, phone, labels }) {
+  const t = useText();
   const [state, setState] = useState({ status: 'idle', errors: {}, message: '' });
   const formRef = useRef(null);
   const doneRef = useRef(null);
   const { status, errors, message } = state;
   const fields = trialFields(labels);
-  const failed = failedMessage(phone);
+  const failed = failedMessage(phone, t);
 
   useEffect(() => {
     if (status === 'done') doneRef.current?.focus();
@@ -22,7 +24,7 @@ export function TrialForm({ course, phone, labels }) {
     event.preventDefault();
     if (status === 'sending') return;
     const values = Object.fromEntries(new FormData(event.currentTarget));
-    const invalid = validate(values, fields);
+    const invalid = validate(values, fields, t);
     if (Object.keys(invalid).length > 0) return setState({ status: 'idle', errors: invalid, message: '' });
     setState({ status: 'sending', errors: {}, message: '' });
     try {
@@ -53,11 +55,11 @@ export function TrialForm({ course, phone, labels }) {
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className={styles.form}>
-      {course && <p className={styles.course}>Khóa quan tâm: <strong>{course.name}</strong></p>}
+      {course && <p className={styles.course}>{t('Khóa quan tâm: {course}', { course: course.name })}</p>}
       <div className={styles.grid}>
         {fields.map(({ name, label, required, ...input }) => (
           <div key={name} className={styles.field}>
-            <label htmlFor={`trial-${name}`}>{label}{required && <span className={styles.required}> (bắt buộc)</span>}</label>
+            <label htmlFor={`trial-${name}`}>{label}{required && <span className={styles.required}> {t('(bắt buộc)')}</span>}</label>
             <input id={`trial-${name}`} name={name} aria-required={required} aria-invalid={errors[name] ? true : undefined} aria-describedby={errors[name] ? `trial-${name}-error` : undefined} {...input} />
             {errors[name] && <p id={`trial-${name}-error`} className={styles.error}>{errors[name]}</p>}
           </div>
@@ -70,11 +72,11 @@ export function TrialForm({ course, phone, labels }) {
         </div>
       )}
       <div className={styles.trap} aria-hidden="true">
-        <label htmlFor="trial-website">Không điền ô này</label>
+        <label htmlFor="trial-website">{t('Không điền ô này')}</label>
         <input id="trial-website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <p role="alert" className={message ? styles.error : 'sr-only'}>{message}</p>
-      <button type="submit" className={styles.submit} aria-disabled={status === 'sending'}>{status === 'sending' ? 'Đang gửi...' : labels.submitLabel}</button>
+      <button type="submit" className={styles.submit} aria-disabled={status === 'sending'}>{status === 'sending' ? t('Đang gửi...') : labels.submitLabel}</button>
     </form>
   );
 }

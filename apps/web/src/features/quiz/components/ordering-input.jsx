@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
 import { ReorderButtons } from '../../../components/reorder-buttons.jsx';
 import { SortableList } from '../../../components/sortable-list.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import styles from './quiz-form.module.css';
 
@@ -21,7 +22,7 @@ export function OrderingInput({ question, value, onChange }) {
   const move = (from, to) => onChange(arrayMove(items, from, to).map(({ id }) => id));
   const step = (index, delta) => {
     move(index, index + delta);
-    setLastMove({ id: items[index].id, dir: delta < 0 ? 'up' : 'down', text: `Đã chuyển "${items[index].content}" tới vị trí ${index + delta + 1}` });
+    setLastMove({ id: items[index].id, dir: delta < 0 ? 'up' : 'down', text: t('Đã chuyển "{content}" tới vị trí {index}', { content: items[index].content, index: index + delta + 1 }) });
   };
 
   return (

@@ -6,6 +6,8 @@ import { createPublicApi } from '../lib/create-public-api.js';
 import { durationOf, gradesOf, groupCourses, lengthOf, levelOf, sessionsOf, pickFeatured } from '../lib/group-courses.js';
 import { listHref, readListParams } from '../lib/list-params.js';
 
+vi.mock('next/headers', () => ({ cookies: () => ({ get: () => undefined }) }));
+
 const api = createPublicApi('http://api.test');
 const respond = (status, body) => vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })));
 

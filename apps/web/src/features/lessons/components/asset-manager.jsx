@@ -16,6 +16,7 @@ import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { useReorder } from '../../../hooks/use-reorder.js';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { formatSize } from '../../../utils/format.js';
 import { isHttpsUrl } from '../../../utils/video-embed.js';
@@ -24,10 +25,10 @@ import { AssetView } from './asset-view.jsx';
 import styles from './lesson-rows.module.css';
 
 const TYPES = {
-  image: { icon: Image, label: 'Hình ảnh' },
-  video: { icon: Video, label: 'Video' },
-  document: { icon: FileText, label: 'Tài liệu' },
-  video_link: { icon: Link2, label: 'Link video' },
+  image: { icon: Image, label: t('Hình ảnh') },
+  video: { icon: Video, label: t('Video') },
+  document: { icon: FileText, label: t('Tài liệu') },
+  video_link: { icon: Link2, label: t('Link video') },
 };
 
 const nameOf = ({ name }) => name;
@@ -38,7 +39,7 @@ function AssetDialog({ lessonId, asset, onClose }) {
   const mutation = useApiMutation((body) => (asset ? updateAsset(asset.id, body) : addVideoLink(lessonId, body)), {
     invalidate: ['lesson'],
     toastError: false,
-    successMessage: asset ? 'Đã lưu thay đổi.' : 'Đã thêm link video.',
+    successMessage: asset ? t('Đã lưu thay đổi.') : t('Đã thêm link video.'),
     onSuccess: onClose,
   });
   const errors = useFormErrors(mutation.error, ['name', 'externalUrl']);
@@ -46,25 +47,25 @@ function AssetDialog({ lessonId, asset, onClose }) {
     const body = { name: values.name.trim() };
     if (isLink) body.externalUrl = values.externalUrl.trim();
     const isValid = errors.check({
-      name: !body.name && (isLink ? 'Nhập tên video.' : 'Nhập tên tệp.'),
-      externalUrl: isLink && !isHttpsUrl(body.externalUrl) && 'Nhập link bắt đầu bằng https://',
+      name: !body.name && (isLink ? t('Nhập tên video.') : t('Nhập tên tệp.')),
+      externalUrl: isLink && !isHttpsUrl(body.externalUrl) && t('Nhập link bắt đầu bằng https://'),
     });
     if (isValid) mutation.mutate(body);
   };
   return (
-    <Dialog title={!asset ? 'Thêm link video' : isLink ? 'Sửa link video' : 'Sửa tên tệp'} onClose={onClose} busy={mutation.isPending}>
+    <Dialog title={!asset ? t('Thêm link video') : isLink ? t('Sửa link video') : t('Sửa tên tệp')} onClose={onClose} busy={mutation.isPending}>
       <Form onSubmit={submit} errors={errors.fields}>
         <Alert tone="error">{errors.form}</Alert>
-        <TextField label={isLink ? 'Tên video' : 'Tên tệp'} required maxLength={200} error={errors.fields.name} {...bind('name')} />
+        <TextField label={isLink ? t('Tên video') : t('Tên tệp')} required maxLength={200} error={errors.fields.name} {...bind('name')} />
         {isLink && (
-          <TextField label="Link video" type="url" required hint="YouTube và Vimeo phát ngay trong bài, link khác mở ở trang mới" placeholder="https://" error={errors.fields.externalUrl} {...bind('externalUrl')} />
+          <TextField label={t('Link video')} type="url" required hint={t('YouTube và Vimeo phát ngay trong bài, link khác mở ở trang mới')} placeholder={t('https://')} error={errors.fields.externalUrl} {...bind('externalUrl')} />
         )}
         <DialogActions>
           <Button onClick={onClose} disabled={mutation.isPending}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button type="submit" variant="primary" loading={mutation.isPending}>
-            {asset ? 'Lưu' : 'Thêm link'}
+            {asset ? t('Lưu') : t('Thêm link')}
           </Button>
         </DialogActions>
       </Form>
@@ -73,10 +74,10 @@ function AssetDialog({ lessonId, asset, onClose }) {
 }
 
 function DeleteAssetDialog({ asset, onClose }) {
-  const noun = asset.type === 'video_link' ? 'link video' : 'tệp';
+  const noun = asset.type === 'video_link' ? t('link video') : t('tệp');
   return (
-    <DeleteDialog title={`Xóa ${noun}?`} name={asset.name} confirmLabel={`Xóa ${noun}`} remove={() => deleteAsset(asset.id)} invalidate={['lesson']} successMessage={`Đã xóa ${noun}.`} onClose={onClose}>
-      <p>Mục này bị xóa khỏi bài học và không khôi phục được.</p>
+    <DeleteDialog title={t('Xóa {noun}?', { noun })} name={asset.name} confirmLabel={t('Xóa {noun}', { noun })} remove={() => deleteAsset(asset.id)} invalidate={['lesson']} successMessage={t('Đã xóa {noun}.', { noun })} onClose={onClose}>
+      <p>{t('Mục này bị xóa khỏi bài học và không khôi phục được.')}</p>
     </DeleteDialog>
   );
 }
@@ -118,11 +119,11 @@ function AssetList({ lesson }) {
                 <div className={cx(styles.side, styles.flush)}>
                   <ReorderButtons id={asset.id} name={asset.name} index={index} count={lesson.assets.length} onMove={move} />
                   <ActionMenu
-                    label={`Thao tác: ${asset.name}`}
+                    label={t('Thao tác: {name}', { name: asset.name })}
                     items={[
-                      { label: 'Xem trước', icon: Eye, onSelect: () => setViewing(asset) },
-                      { label: asset.type === 'video_link' ? 'Sửa link' : 'Sửa tên', icon: Pencil, onSelect: () => setEditing(asset) },
-                      { label: 'Xóa', icon: Trash2, danger: true, onSelect: () => setDeleting(asset) },
+                      { label: t('Xem trước'), icon: Eye, onSelect: () => setViewing(asset) },
+                      { label: asset.type === 'video_link' ? t('Sửa link') : t('Sửa tên'), icon: Pencil, onSelect: () => setEditing(asset) },
+                      { label: t('Xóa'), icon: Trash2, danger: true, onSelect: () => setDeleting(asset) },
                     ]}
                   />
                 </div>
@@ -132,7 +133,7 @@ function AssetList({ lesson }) {
         </SortableList>
       )}
       {viewing && (
-        <Dialog title="Xem trước" onClose={() => setViewing(null)} wide>
+        <Dialog title={t('Xem trước')} onClose={() => setViewing(null)} wide>
           <AssetView asset={viewing} />
         </Dialog>
       )}
@@ -146,23 +147,23 @@ export function AssetManager({ lesson }) {
   const [isAddingLink, setIsAddingLink] = useState(false);
   return (
     <Section
-      title="Video và tệp khác"
-      description="Video, ảnh minh họa và tệp để tải về (Word, Excel, zip). Hiển thị dưới phần nội dung bài học."
+      title={t('Video và tệp khác')}
+      description={t('Video, ảnh minh họa và tệp để tải về (Word, Excel, zip). Hiển thị dưới phần nội dung bài học.')}
       actions={
         <Button icon={Link2} onClick={() => setIsAddingLink(true)}>
-          Thêm link video
+          {t('Thêm link video')}
         </Button>
       }
     >
       <div className={formStyles.form}>
         <AssetList lesson={lesson} />
         <FileUpload
-          label="Tải tệp lên"
-          hint="Ảnh jpg, png, webp, gif (5 MB); video mp4, webm (500 MB); tài liệu pdf, docx, pptx, xlsx, zip (50 MB)"
+          label={t('Tải tệp lên')}
+          hint={t('Ảnh jpg, png, webp, gif (5 MB); video mp4, webm (500 MB); tài liệu pdf, docx, pptx, xlsx, zip (50 MB)')}
           rules={ASSET_RULES}
           upload={(file, options) => uploadAsset(lesson.id, file, options)}
           invalidate={['lesson']}
-          successMessage="Đã tải tệp lên."
+          successMessage={t('Đã tải tệp lên.')}
         />
       </div>
       {isAddingLink && <AssetDialog lessonId={lesson.id} onClose={() => setIsAddingLink(false)} />}

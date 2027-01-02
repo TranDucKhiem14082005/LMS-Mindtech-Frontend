@@ -7,10 +7,11 @@ import { listCourses } from '../../features/courses/api/courses-api.js';
 import { CourseCard, CourseGrid } from '../../features/courses/components/course-card.jsx';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
+import { t } from '../../i18n/i18n.js';
 import { COURSE_STATUS, toOptions } from '../../utils/labels.js';
 
 const describeClasses = ({ classCount, activeClassCount, studentCount }) =>
-  classCount ? `${classCount} lớp (${activeClassCount} đang học), ${studentCount} học sinh` : 'Chưa có lớp';
+  classCount ? t('{classCount} lớp ({activeClassCount} đang học), {studentCount} học sinh', { classCount, activeClassCount, studentCount }) : t('Chưa có lớp');
 
 export function CoursesPage() {
   const { params, setParam } = useListParams({ q: '', status: '', sort: 'name' });
@@ -18,15 +19,15 @@ export function CoursesPage() {
   const hasFilter = Boolean(params.q || params.status);
   return (
     <>
-      <PageHeader title="Khóa học" />
-      <FilterBar label="Lọc khóa học">
-        <SearchField label="Tìm khóa học" placeholder="Tên hoặc mã" value={params.q} onChange={(value) => setParam('q', value)} />
-        <FilterSelect label="Trạng thái" allLabel="Mọi trạng thái" options={toOptions(COURSE_STATUS)} value={params.status} onChange={(value) => setParam('status', value)} />
+      <PageHeader title={t('Khóa học')} />
+      <FilterBar label={t('Lọc khóa học')}>
+        <SearchField label={t('Tìm khóa học')} placeholder={t('Tên hoặc mã')} value={params.q} onChange={(value) => setParam('q', value)} />
+        <FilterSelect label={t('Trạng thái')} allLabel={t('Mọi trạng thái')} options={toOptions(COURSE_STATUS)} value={params.status} onChange={(value) => setParam('status', value)} />
       </FilterBar>
       <QueryView
         query={query}
         isEmpty={({ data }) => data.length === 0}
-        empty={<EmptyState title={hasFilter ? 'Không có khóa học phù hợp' : 'Bạn chưa được phân công khóa học'}>{hasFilter ? 'Thử đổi từ khóa hoặc bộ lọc.' : 'Admin sẽ phân công khóa học cho bạn.'}</EmptyState>}
+        empty={<EmptyState title={hasFilter ? t('Không có khóa học phù hợp') : t('Bạn chưa được phân công khóa học')}>{hasFilter ? t('Thử đổi từ khóa hoặc bộ lọc.') : t('Admin sẽ phân công khóa học cho bạn.')}</EmptyState>}
       >
         {({ data, meta }) => (
           <>
@@ -42,7 +43,7 @@ export function CoursesPage() {
                 </CourseCard>
               ))}
             </CourseGrid>
-            <Pagination meta={meta} unit="khóa học" onChange={(page) => setParam('page', page)} />
+            <Pagination meta={meta} unit={t('khóa học')} onChange={(page) => setParam('page', page)} />
           </>
         )}
       </QueryView>

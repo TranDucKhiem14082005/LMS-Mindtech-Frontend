@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../components/toast.jsx';
+import { t } from '../i18n/i18n.js';
 
 export function useReorder({ items, queryKey, save, nameOf, merge = (_previous, ordered) => ordered }) {
   const queryClient = useQueryClient();
@@ -20,7 +21,7 @@ export function useReorder({ items, queryKey, save, nameOf, merge = (_previous, 
       queryClient.setQueryData(queryKey, context.previous);
       toast.error(error.message);
     },
-    onSuccess: () => toast.success('Đã lưu thứ tự mới.'),
+    onSuccess: () => toast.success(t('Đã lưu thứ tự mới.')),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
 
@@ -39,7 +40,7 @@ export function useReorder({ items, queryKey, save, nameOf, merge = (_previous, 
     const [item] = ordered.splice(index, 1);
     ordered.splice(target, 0, item);
     mutation.mutate(ordered.map((entry, position) => ({ ...entry, position: position + 1 })));
-    setLastMove({ id: item.id, dir, text: `Đã chuyển "${nameOf(item)}" tới vị trí ${target + 1}` });
+    setLastMove({ id: item.id, dir, text: t('Đã chuyển "{item}" tới vị trí {target}', { item: nameOf(item), target: target + 1 }) });
   };
 
   const move = (index, delta) => moveTo(index, index + delta, delta < 0 ? 'up' : 'down');

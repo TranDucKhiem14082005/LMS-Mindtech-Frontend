@@ -1,4 +1,5 @@
 import { FileText } from 'lucide-react';
+import { t } from '../../../i18n/i18n.js';
 import { formatSize } from '../../../utils/format.js';
 import { submissionFileUrl } from '../api/submissions-api.js';
 import styles from './submissions.module.css';
@@ -10,7 +11,7 @@ function SubmittedFile({ file }) {
   return (
     <li className={styles.file}>
       {isImage && (
-        <a href={url} target="_blank" rel="noopener" className={styles.media} aria-label={`Mở ảnh ${file.name}`}>
+        <a href={url} target="_blank" rel="noopener" className={styles.media} aria-label={t('Mở ảnh {name}', { name: file.name })}>
           <img src={url} alt={file.name} loading="lazy" />
         </a>
       )}
@@ -40,7 +41,7 @@ export function SubmissionAnswers({ answers }) {
               ))}
             </ul>
           )}
-          {!text && files.length === 0 && <p className={styles.detail}>Không trả lời</p>}
+          {!text && files.length === 0 && <p className={styles.detail}>{t('Không trả lời')}</p>}
         </li>
       ))}
     </ol>

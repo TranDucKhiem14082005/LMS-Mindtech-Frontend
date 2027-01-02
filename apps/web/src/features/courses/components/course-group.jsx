@@ -7,6 +7,7 @@ import { ButtonLink } from '../../../components/button.jsx';
 import { ReorderButtons } from '../../../components/reorder-buttons.jsx';
 import { SortableList } from '../../../components/sortable-list.jsx';
 import { useReorder } from '../../../hooks/use-reorder.js';
+import { t, withCount } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { formatGrades } from '../../../utils/format.js';
 import { COURSE_LEVEL, COURSE_STATUS } from '../../../utils/labels.js';
@@ -20,7 +21,7 @@ const nameOf = ({ name }) => name;
 function Stat({ value, unit }) {
   return (
     <span className={cx(styles.stat, value > 0 && styles.hasValue)}>
-      <strong>{value}</strong> {unit}
+      <strong>{value}</strong> {withCount(unit, value)}
     </span>
   );
 }
@@ -37,8 +38,8 @@ function CourseText({ course, isStretched, isHidden }) {
       <p className={styles.meta}>
         <span>{course.code}</span>
         {grades && <strong className={styles.grades}>{grades}</strong>}
-        {course.previous && <span>Học sau: {course.previous.name}</span>}
-        {isHidden && <span>Đang ẩn trên trang giới thiệu</span>}
+        {course.previous && <span>{t('Học sau: {name}', { name: course.previous.name })}</span>}
+        {isHidden && <span>{t('Đang ẩn trên trang giới thiệu')}</span>}
       </p>
     </div>
   );
@@ -56,27 +57,27 @@ function CourseRow({ course, order, onOpen }) {
         <span className={styles.status}>
           {course.status === 'active' ? <span className={styles.active}>{COURSE_STATUS.active.label}</span> : <StatusBadge map={COURSE_STATUS} value={course.status} />}
         </span>
-        <Stat value={course.activeClassCount ?? 0} unit="lớp đang học" />
-        <Stat value={course.studentCount ?? 0} unit="học sinh" />
-        <Stat value={course.lessonCount} unit="bài" />
+        <Stat value={course.activeClassCount ?? 0} unit={t('lớp đang học')} />
+        <Stat value={course.studentCount ?? 0} unit={t('học sinh')} />
+        <Stat value={course.lessonCount} unit={t('bài')} />
         {course.classesWithoutTeacher > 0 && (
           <span className={styles.alert}>
-            <Badge tone="warm">{course.classesWithoutTeacher} lớp chưa có giáo viên</Badge>
+            <Badge tone="warm">{t('{classesWithoutTeacher} lớp chưa có giáo viên', { classesWithoutTeacher: course.classesWithoutTeacher })}</Badge>
           </span>
         )}
         {course.unassignedCount > 0 && (
           <span className={styles.alert}>
-            <Badge tone="warm">{course.unassignedCount} học sinh chưa xếp lớp</Badge>
+            <Badge tone="warm">{t('{unassignedCount} học sinh chưa xếp lớp', { unassignedCount: course.unassignedCount })}</Badge>
           </span>
         )}
       </div>
       <div className={styles.actions}>
         <ActionMenu
-          label={`Thao tác: ${course.name}`}
+          label={t('Thao tác: {name}', { name: course.name })}
           items={[
-            { label: 'Xem nhanh', icon: Eye, onSelect: () => onOpen('view', course) },
-            { label: 'Sửa thông tin', icon: Pencil, to: `/admin/courses/${course.id}/edit` },
-            { label: 'Xóa khóa học', icon: Trash2, danger: true, onSelect: () => onOpen('delete', course) },
+            { label: t('Xem nhanh'), icon: Eye, onSelect: () => onOpen('view', course) },
+            { label: t('Sửa thông tin'), icon: Pencil, to: `/admin/courses/${course.id}/edit` },
+            { label: t('Xóa khóa học'), icon: Trash2, danger: true, onSelect: () => onOpen('delete', course) },
           ]}
         />
       </div>
@@ -106,8 +107,8 @@ function SortableCourses({ program, courses }) {
             </span>
             <CourseText course={course} isHidden={!isOnLanding(course)} />
             <div className={cx(styles.actions, styles.sortActions)}>
-              <ButtonLink icon={Pencil} to={`/admin/courses/${course.id}/edit`} aria-label={`Sửa khóa học: ${course.name}`}>
-                Sửa
+              <ButtonLink icon={Pencil} to={`/admin/courses/${course.id}/edit`} aria-label={t('Sửa khóa học: {name}', { name: course.name })}>
+                {t('Sửa')}
               </ButtonLink>
               <ReorderButtons id={course.id} name={course.name} index={index} count={courses.length} onMove={move} />
             </div>
@@ -126,17 +127,17 @@ export function CourseGroup({ program, courses, orderOf, isSorting, onOpen }) {
         <div className={styles.headText}>
           <h2 id={id} className={styles.title}>
             {program.name}
-            <span className={styles.count}>{courses.length} khóa</span>
+            <span className={styles.count}>{t('{count} khóa', { count: courses.length })}</span>
           </h2>
           {program.description && <p className={styles.description}>{program.description}</p>}
         </div>
         {program.id && !isSorting && (
-          <ButtonLink variant="ghost" icon={Plus} to={`/admin/courses/new?programId=${program.id}`} aria-label={`Thêm khóa vào ${program.name}`}>
-            Thêm khóa
+          <ButtonLink variant="ghost" icon={Plus} to={`/admin/courses/new?programId=${program.id}`} aria-label={t('Thêm khóa vào {name}', { name: program.name })}>
+            {t('Thêm khóa')}
           </ButtonLink>
         )}
       </div>
-      {courses.length === 0 && <p className={styles.empty}>Chương trình này chưa có khóa học.</p>}
+      {courses.length === 0 && <p className={styles.empty}>{t('Chương trình này chưa có khóa học.')}</p>}
       {courses.length > 0 && isSorting && program.id && <SortableCourses program={program} courses={courses} />}
       {courses.length > 0 && !(isSorting && program.id) && (
         <ol className={styles.list}>

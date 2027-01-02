@@ -5,6 +5,7 @@ import { StatusBadge } from '../../../components/badge.jsx';
 import { Button, ButtonLink } from '../../../components/button.jsx';
 import { Section } from '../../../components/section.jsx';
 import { EmptyState } from '../../../components/states.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { CLASS_STATUS, classTitle } from '../../../utils/labels.js';
@@ -20,14 +21,14 @@ export function LessonClasses({ lesson }) {
   const canOpen = ({ status, isOpen }) => lesson.isActive && status === 'active' && !isOpen;
   const openButton = classes.filter(canOpen).length > 1 && (
     <Button variant="primary" icon={LockOpen} onClick={() => setOpening({})}>
-      Mở cho nhiều lớp
+      {t('Mở cho nhiều lớp')}
     </Button>
   );
   return (
-    <Section title="Mở bài theo lớp" description={lesson.isActive ? 'Mở được cho lớp đang học. Mỗi lớp mở và khóa riêng.' : 'Bài đang ẩn. Hiện bài ở phần Nội dung rồi mới mở được cho lớp.'} actions={openButton}>
+    <Section title={t('Mở bài theo lớp')} description={lesson.isActive ? t('Mở được cho lớp đang học. Mỗi lớp mở và khóa riêng.') : t('Bài đang ẩn. Hiện bài ở phần Nội dung rồi mới mở được cho lớp.')} actions={openButton}>
       {classes.length === 0 ? (
-        <EmptyState title="Khóa này chưa có lớp" action={<ButtonLink to={`/admin/courses/${lesson.courseId}`}>Tới danh sách lớp</ButtonLink>}>
-          Tạo lớp và chọn giáo viên thì bài mới mở được cho học sinh.
+        <EmptyState title={t('Khóa này chưa có lớp')} action={<ButtonLink to={`/admin/courses/${lesson.courseId}`}>{t('Tới danh sách lớp')}</ButtonLink>}>
+          {t('Tạo lớp và chọn giáo viên thì bài mới mở được cho học sinh.')}
         </EmptyState>
       ) : (
         <ul className={rowStyles.list}>
@@ -40,8 +41,8 @@ export function LessonClasses({ lesson }) {
                   </Link>
                   {courseClass.isOpen && (
                     <p className={rowStyles.detail}>
-                      Mở lúc {formatDateTime(courseClass.openedAt)}
-                      {courseClass.openedBy && ` bởi ${courseClass.openedBy.fullName}`}
+                      {t('Mở lúc {openedAt}', { openedAt: formatDateTime(courseClass.openedAt) })}
+                      {courseClass.openedBy && t(' bởi {fullName}', { fullName: courseClass.openedBy.fullName })}
                     </p>
                   )}
                 </div>
@@ -52,15 +53,15 @@ export function LessonClasses({ lesson }) {
               </div>
               {canOpen(courseClass) && (
                 <div className={cx(rowStyles.side, rowStyles.flush)}>
-                  <Button icon={LockOpen} onClick={() => setOpening({ courseClass })} aria-label={`Mở bài cho ${classTitle(courseClass.name)}`}>
-                    Mở bài
+                  <Button icon={LockOpen} onClick={() => setOpening({ courseClass })} aria-label={t('Mở bài cho {name}', { name: classTitle(courseClass.name) })}>
+                    {t('Mở bài')}
                   </Button>
                 </div>
               )}
               {courseClass.isOpen && (
                 <div className={cx(rowStyles.side, rowStyles.flush)}>
-                  <Button icon={Lock} onClick={() => setClosing(courseClass)} aria-label={`Khóa bài cho ${classTitle(courseClass.name)}`}>
-                    Khóa bài
+                  <Button icon={Lock} onClick={() => setClosing(courseClass)} aria-label={t('Khóa bài cho {name}', { name: classTitle(courseClass.name) })}>
+                    {t('Khóa bài')}
                   </Button>
                 </div>
               )}

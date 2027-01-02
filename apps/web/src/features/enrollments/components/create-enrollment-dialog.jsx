@@ -5,6 +5,7 @@ import { ChoiceCards } from '../../../components/choice-cards.jsx';
 import { EntityPicker } from '../../../components/entity-picker.jsx';
 import formStyles from '../../../components/form.module.css';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
+import { t } from '../../../i18n/i18n.js';
 import { splitErrors } from '../../../utils/form-errors.js';
 import { ENROLLMENT_STATUS, identityOf } from '../../../utils/labels.js';
 import { ClassSelect } from '../../classes/components/class-select.jsx';
@@ -19,15 +20,15 @@ import { EnrollmentDialog } from './enrollment-dialog.jsx';
 import styles from './enrollments.module.css';
 
 const MODES = [
-  { value: 'grant', label: 'Cho vào học ngay', icon: GraduationCap },
-  { value: 'record', label: 'Chỉ ghi nhận đăng ký', icon: ClipboardList },
+  { value: 'grant', label: t('Cho vào học ngay'), icon: GraduationCap },
+  { value: 'record', label: t('Chỉ ghi nhận đăng ký'), icon: ClipboardList },
 ];
 
 function OwnedCourses({ enrollments }) {
-  if (enrollments.length === 0) return <p className={formStyles.muted}>Học sinh chưa có khóa nào.</p>;
+  if (enrollments.length === 0) return <p className={formStyles.muted}>{t('Học sinh chưa có khóa nào.')}</p>;
   return (
     <div>
-      <p className={formStyles.strong}>Khóa đang có</p>
+      <p className={formStyles.strong}>{t('Khóa đang có')}</p>
       <ul className={styles.owned}>
         {enrollments.map((item) => (
           <li key={item.id}>
@@ -41,8 +42,8 @@ function OwnedCourses({ enrollments }) {
 }
 
 const titleOf = (course, student) => {
-  if (student) return `Bổ sung khóa cho ${student.fullName}`;
-  return course ? `Thêm học sinh vào ${course.name}` : 'Thêm học sinh vào khóa';
+  if (student) return t('Bổ sung khóa cho {fullName}', { fullName: student.fullName });
+  return course ? t('Thêm học sinh vào {name}', { name: course.name }) : t('Thêm học sinh vào khóa');
 };
 
 export function CreateEnrollmentDialog({ course: fixedCourse, student: fixedStudent, defaultClassId, onClose }) {
@@ -60,7 +61,7 @@ export function CreateEnrollmentDialog({ course: fixedCourse, student: fixedStud
     {
       invalidate: CLASS_QUERIES,
       toastError: false,
-      successMessage: (saved) => (isGranting ? `${student.fullName} đã vào khóa ${course.name}. ${classNote(saved)}` : `Đã ghi nhận đăng ký của ${student.fullName}. Cấp quyền để học sinh vào học.`),
+      successMessage: (saved) => (isGranting ? t('{fullName} đã vào khóa {name}. {saved}', { fullName: student.fullName, name: course.name, saved: classNote(saved) }) : t('Đã ghi nhận đăng ký của {fullName}. Cấp quyền để học sinh vào học.', { fullName: student.fullName })),
       onSuccess: onClose,
     },
   );
@@ -70,15 +71,15 @@ export function CreateEnrollmentDialog({ course: fixedCourse, student: fixedStud
   const reasonOf = ({ id }) => {
     const other = enrollments.find((item) => item.course.id === id);
     if (!other) return null;
-    if (other.status === 'granted') return 'Học sinh đang học khóa này';
-    return isGranting ? null : `Đã có đăng ký: ${ENROLLMENT_STATUS[other.status].label.toLowerCase()}`;
+    if (other.status === 'granted') return t('Học sinh đang học khóa này');
+    return isGranting ? null : t('Đã có đăng ký: {label}', { label: ENROLLMENT_STATUS[other.status].label.toLowerCase() });
   };
   const reason = course && reasonOf(course);
 
   return (
     <EnrollmentDialog
       title={titleOf(fixedCourse, fixedStudent)}
-      submitLabel={isGranting ? 'Cho vào học' : 'Ghi nhận đăng ký'}
+      submitLabel={isGranting ? t('Cho vào học') : t('Ghi nhận đăng ký')}
       wide
       disabled={!student || !course || Boolean(reason) || owned.isLoading || choice.isLoading}
       mutation={mutation}
@@ -88,24 +89,24 @@ export function CreateEnrollmentDialog({ course: fixedCourse, student: fixedStud
       <div className={formStyles.grid}>
         {!fixedStudent && (
           <EntityPicker
-            label="Học sinh"
-            searchLabel="Tìm học sinh theo tên, email, tên tài khoản"
+            label={t('Học sinh')}
+            searchLabel={t('Tìm học sinh theo tên, email, tên tài khoản')}
             queryKey={['users', 'student']}
             fetchPage={(params, signal) => listUsers({ ...params, role: 'student', status: 'active' }, signal)}
             value={student}
             onChange={setStudent}
             renderItem={(user) => ({ title: user.fullName, detail: identityOf(user) })}
-            emptyText="Không tìm thấy học sinh đang hoạt động."
+            emptyText={t('Không tìm thấy học sinh đang hoạt động.')}
             error={errors.fields.studentId}
           />
         )}
-        {!fixedCourse && <CoursePicker label="Khóa học" value={course} onChange={setCourse} disabledReason={reasonOf} error={errors.fields.courseId} />}
+        {!fixedCourse && <CoursePicker label={t('Khóa học')} value={course} onChange={setCourse} disabledReason={reasonOf} error={errors.fields.courseId} />}
       </div>
       {student && owned.data && <OwnedCourses enrollments={enrollments} />}
       {reason && <Alert tone="warning">{`${course.name}: ${reason.toLowerCase()}.`}</Alert>}
-      <ChoiceCards legend="Cách ghi nhận" options={MODES} value={mode} onChange={setMode} />
+      <ChoiceCards legend={t('Cách ghi nhận')} options={MODES} value={mode} onChange={setMode} />
       {isGranting && course && !reason && <ClassSelect courseId={course.id} value={choice.value} onChange={choice.onChange} error={errors.fields.classId} />}
-      {isGranting && course?.status && course.status !== 'active' && <Alert tone="warning">Khóa này chưa hoạt động nên học sinh chưa vào học được.</Alert>}
+      {isGranting && course?.status && course.status !== 'active' && <Alert tone="warning">{t('Khóa này chưa hoạt động nên học sinh chưa vào học được.')}</Alert>}
     </EnrollmentDialog>
   );
 }

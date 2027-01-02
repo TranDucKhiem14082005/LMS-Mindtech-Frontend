@@ -13,6 +13,7 @@ import { FormPanel } from '../../features/courses/components/form-panel.jsx';
 import { useCourse } from '../../features/courses/hooks/use-course.js';
 import { useApiMutation } from '../../hooks/use-api-mutation.js';
 import styles from './course-form-page.module.css';
+import { t } from '../../i18n/i18n.js';
 
 const INVALIDATE = ['course', 'courses', 'programs', 'dashboard'];
 
@@ -20,29 +21,29 @@ export function CourseEditPage() {
   const { courseId } = useParams();
   const query = useCourse(courseId);
   const [isDeletingImage, setIsDeletingImage] = useState(false);
-  const mutation = useApiMutation((body) => updateCourse(courseId, body), { invalidate: INVALIDATE, toastError: false, successMessage: 'Đã lưu khóa học.' });
+  const mutation = useApiMutation((body) => updateCourse(courseId, body), { invalidate: INVALIDATE, toastError: false, successMessage: t('Đã lưu khóa học.') });
 
   return (
     <QueryView query={query}>
       {(course) => (
         <>
-          <PageHeader title="Sửa thông tin khóa học" backTo={`/admin/courses/${courseId}`} backLabel={course.name} />
+          <PageHeader title={t('Sửa thông tin khóa học')} backTo={`/admin/courses/${courseId}`} backLabel={course.name} />
           <div className={styles.page}>
-            <FormPanel title="Ảnh đại diện">
+            <FormPanel title={t('Ảnh đại diện')}>
               <div className={styles.image}>
                 <CourseThumbnail course={course} />
                 <div className={styles.upload}>
                   <FileUpload
-                    label="Tải ảnh lên"
-                    hint="jpg, png, webp hoặc gif, tối đa 5 MB. Nên dùng ảnh ngang 16:9"
+                    label={t('Tải ảnh lên')}
+                    hint={t('jpg, png, webp hoặc gif, tối đa 5 MB. Nên dùng ảnh ngang 16:9')}
                     rules={IMAGE_RULES}
                     upload={(file, options) => uploadThumbnail(courseId, file, options)}
                     invalidate={INVALIDATE}
-                    successMessage="Đã cập nhật ảnh khóa học."
+                    successMessage={t('Đã cập nhật ảnh khóa học.')}
                   />
                   {course.hasThumbnail && (
                     <Button icon={Trash2} onClick={() => setIsDeletingImage(true)}>
-                      Xóa ảnh
+                      {t('Xóa ảnh')}
                     </Button>
                   )}
                 </div>
@@ -52,14 +53,14 @@ export function CourseEditPage() {
           </div>
           {isDeletingImage && (
             <DeleteDialog
-              title="Xóa ảnh khóa học?"
-              confirmLabel="Xóa ảnh"
+              title={t('Xóa ảnh khóa học?')}
+              confirmLabel={t('Xóa ảnh')}
               remove={() => deleteThumbnail(courseId)}
               invalidate={INVALIDATE}
-              successMessage="Đã xóa ảnh khóa học."
+              successMessage={t('Đã xóa ảnh khóa học.')}
               onClose={() => setIsDeletingImage(false)}
             >
-              <p>Khóa học sẽ dùng lại ảnh minh họa có sẵn.</p>
+              <p>{t('Khóa học sẽ dùng lại ảnh minh họa có sẵn.')}</p>
             </DeleteDialog>
           )}
         </>

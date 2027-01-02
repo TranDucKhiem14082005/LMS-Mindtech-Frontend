@@ -1,4 +1,5 @@
 import { QueryView } from '../../../components/states.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { useSubmissionForm } from '../hooks/use-submissions.js';
 import { ITEM_TYPES } from '../submission-rules.js';
 import styles from './submissions.module.css';
@@ -9,7 +10,7 @@ export function SubmissionItemList({ items }) {
       {items.map(({ id, type, prompt, isRequired }, index) => (
         <li key={id}>
           <p className={styles.prompt}>{`${index + 1}. ${prompt}`}</p>
-          <p className={styles.detail}>{`${ITEM_TYPES[type]}, ${isRequired ? 'bắt buộc' : 'không bắt buộc'}`}</p>
+          <p className={styles.detail}>{`${ITEM_TYPES[type]}, ${isRequired ? t('bắt buộc') : t('không bắt buộc')}`}</p>
         </li>
       ))}
     </ol>

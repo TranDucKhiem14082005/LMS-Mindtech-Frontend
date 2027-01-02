@@ -10,6 +10,7 @@ import { StudentRoadmap } from '../../features/lessons/components/student-roadma
 import { useLessons } from '../../features/lessons/hooks/use-lessons.js';
 import { ClassLine, ClassNotice } from './class-line.jsx';
 import styles from './student-pages.module.css';
+import { t } from '../../i18n/i18n.js';
 
 export function CoursePage() {
   const { courseId } = useParams();
@@ -17,19 +18,19 @@ export function CoursePage() {
   const lessons = useLessons(courseId);
 
   return (
-    <QueryView query={course} errorAction={<ButtonLink to="/student/courses">Về khóa học của em</ButtonLink>}>
+    <QueryView query={course} errorAction={<ButtonLink to="/student/courses">{t('Về khóa học của em')}</ButtonLink>}>
       {(data) => (
         <>
-          <PageHeader title={data.name} backTo="/student/courses" backLabel="Khóa học của em" meta={data.class && <ClassLine courseClass={data.class} />}>
-            <ButtonLink to={`/student/courses/${courseId}/progress`}>Xem kết quả</ButtonLink>
+          <PageHeader title={data.name} backTo="/student/courses" backLabel={t('Khóa học của em')} meta={data.class && <ClassLine courseClass={data.class} />}>
+            <ButtonLink to={`/student/courses/${courseId}/progress`}>{t('Xem kết quả')}</ButtonLink>
           </PageHeader>
           <ClassNotice courseClass={data.class} />
           <div className={styles.progress}>
-            <LessonProgressBar progress={data.progress} label="Tiến trình khóa học" showPercent />
+            <LessonProgressBar progress={data.progress} label={t('Tiến trình khóa học')} showPercent />
           </div>
           <CourseInfo course={data} />
-          <Section title="Lộ trình">
-            <QueryView query={lessons} isEmpty={(items) => items.length === 0} empty={<EmptyState title="Khóa học chưa có bài học" />}>
+          <Section title={t('Lộ trình')}>
+            <QueryView query={lessons} isEmpty={(items) => items.length === 0} empty={<EmptyState title={t('Khóa học chưa có bài học')} />}>
               {(items) => <StudentRoadmap lessons={items} />}
             </QueryView>
           </Section>

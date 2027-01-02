@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import { t } from '../i18n/i18n.js';
 import { cx } from '../utils/class-names.js';
 import { Loading } from './states.jsx';
 import styles from './app-main.module.css';
@@ -10,7 +11,7 @@ export function SkipLink() {
       event.preventDefault();
       document.getElementById('main').focus();
     }}>
-      Tới nội dung chính
+      {t('Tới nội dung chính')}
     </a>
   );
 }

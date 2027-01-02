@@ -4,6 +4,7 @@ import { Button } from '../../../components/button.jsx';
 import { CheckboxField, SelectField, TextareaField, TextField } from '../../../components/fields.jsx';
 import { ReorderButtons } from '../../../components/reorder-buttons.jsx';
 import { SortableList } from '../../../components/sortable-list.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { moveItem } from '../move-item.js';
 import { newItem } from '../site-form.js';
 import { ICON_OPTIONS, iconOf } from '../site-icons.js';
@@ -74,7 +75,7 @@ function ListField({ field, items, errors, path, onChange }) {
         {label} <span className={styles.count}>({items.length})</span>
       </p>
       {hint && <p className={styles.note}>{hint}</p>}
-      {items.length === 0 && <p className={styles.empty}>{emptyNote ?? `Chưa có ${itemLabel} nào, phần này sẽ được ẩn trên trang.`}</p>}
+      {items.length === 0 && <p className={styles.empty}>{emptyNote ?? t('Chưa có {itemLabel} nào, phần này sẽ được ẩn trên trang.', { itemLabel })}</p>}
       <SortableList items={items} nameOf={nameOf} onMove={moveTo} className={styles.items} rowClassName={styles.item}>
         {(item, index, handle) => {
           const name = nameOf(item, index);
@@ -103,8 +104,8 @@ function ListField({ field, items, errors, path, onChange }) {
                     onChange={(key, value) => onChange((current) => current.map((other) => (other.id === item.id ? { ...other, [key]: value } : other)))}
                   />
                   <div>
-                    <Button icon={Trash2} aria-label={`Bỏ ${itemLabel}: ${name}`} onClick={() => onChange(items.filter(({ id }) => id !== item.id))}>
-                      Bỏ {itemLabel}
+                    <Button icon={Trash2} aria-label={t('Bỏ {itemLabel}: {name}', { itemLabel, name })} onClick={() => onChange(items.filter(({ id }) => id !== item.id))}>
+                      {t('Bỏ {itemLabel}', { itemLabel })}
                     </Button>
                   </div>
                 </div>
@@ -115,7 +116,7 @@ function ListField({ field, items, errors, path, onChange }) {
       </SortableList>
       <div>
         <Button icon={Plus} disabled={items.length >= max} onClick={add}>
-          Thêm {itemLabel}
+          {t('Thêm {itemLabel}', { itemLabel })}
         </Button>
       </div>
     </div>

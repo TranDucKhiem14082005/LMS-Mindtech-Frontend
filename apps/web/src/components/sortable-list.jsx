@@ -3,23 +3,24 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { GripVertical } from 'lucide-react';
 import { textZoom } from '../features/account/appearance.js';
+import { t } from '../i18n/i18n.js';
 import { cx } from '../utils/class-names.js';
 import styles from './sortable-list.module.css';
 
 const INSTRUCTIONS = {
-  draggable: 'Nhấn phím cách để nhấc lên, dùng phím mũi tên lên hoặc xuống để di chuyển, nhấn phím cách lần nữa để thả, nhấn Esc để hủy.',
+  draggable: t('Nhấn phím cách để nhấc lên, dùng phím mũi tên lên hoặc xuống để di chuyển, nhấn phím cách lần nữa để thả, nhấn Esc để hủy.'),
 };
 
 function SortableRow({ id, name, className, disabled, children }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id,
     disabled,
-    attributes: { roleDescription: 'mục kéo thả được' },
+    attributes: { roleDescription: t('mục kéo thả được') },
   });
   // Tọa độ kéo tính theo màn hình, còn dòng nằm trong vùng đã phóng to cỡ chữ.
   const y = transform ? transform.y / textZoom() : 0;
   const handle = (
-    <button ref={setActivatorNodeRef} type="button" className={styles.handle} title="Kéo để sắp xếp" {...attributes} {...listeners} aria-label={`Kéo để sắp xếp "${name}"`}>
+    <button ref={setActivatorNodeRef} type="button" className={styles.handle} title={t('Kéo để sắp xếp')} {...attributes} {...listeners} aria-label={t('Kéo để sắp xếp "{name}"', { name })}>
       <GripVertical size={20} aria-hidden="true" />
     </button>
   );
@@ -47,10 +48,10 @@ export function SortableList({ items, nameOf, onMove, listRef, className, rowCla
   const positionOf = (over) => (over ? indexOf(over.id) + 1 : null);
   const titleOf = ({ id }) => nameOf(items[indexOf(id)], indexOf(id));
   const announcements = {
-    onDragStart: ({ active }) => `Đã nhấc "${titleOf(active)}", vị trí ${positionOf(active)}.`,
-    onDragOver: ({ active, over }) => (over ? `"${titleOf(active)}" đang ở vị trí ${positionOf(over)}.` : undefined),
-    onDragEnd: ({ active, over }) => (over ? `Đã thả "${titleOf(active)}" ở vị trí ${positionOf(over)}.` : undefined),
-    onDragCancel: ({ active }) => `Đã hủy, "${titleOf(active)}" về chỗ cũ.`,
+    onDragStart: ({ active }) => t('Đã nhấc "{active}", vị trí {active2}.', { active: titleOf(active), active2: positionOf(active) }),
+    onDragOver: ({ active, over }) => (over ? t('"{active}" đang ở vị trí {over}.', { active: titleOf(active), over: positionOf(over) }) : undefined),
+    onDragEnd: ({ active, over }) => (over ? t('Đã thả "{active}" ở vị trí {over}.', { active: titleOf(active), over: positionOf(over) }) : undefined),
+    onDragCancel: ({ active }) => t('Đã hủy, "{active}" về chỗ cũ.', { active: titleOf(active) }),
   };
 
   return (

@@ -11,15 +11,16 @@ import { CourseThumbnail } from '../../features/courses/components/course-thumbn
 import { NoCourses } from '../../features/courses/components/no-courses.jsx';
 import { useDashboard } from '../../features/dashboard/hooks/use-dashboard.js';
 import { PendingBadge } from '../../features/quiz/components/pending-badge.jsx';
+import { t } from '../../i18n/i18n.js';
 import { formatDateTime } from '../../utils/format.js';
 import { ClassLine } from './class-line.jsx';
 import styles from './student-pages.module.css';
 
 function waitingText({ class: courseClass, progress }) {
-  if (progress.openedLessons > 0) return 'Em đã học xong các bài đang mở.';
-  if (courseClass?.status === 'upcoming') return 'Lớp sắp bắt đầu học. Đến ngày học, giáo viên sẽ mở bài cho em.';
-  if (courseClass?.status === 'finished') return 'Lớp đã kết thúc.';
-  return 'Chưa có bài nào mở. Giáo viên sẽ mở bài khi đến lượt học.';
+  if (progress.openedLessons > 0) return t('Em đã học xong các bài đang mở.');
+  if (courseClass?.status === 'upcoming') return t('Lớp sắp bắt đầu học. Đến ngày học, giáo viên sẽ mở bài cho em.');
+  if (courseClass?.status === 'finished') return t('Lớp đã kết thúc.');
+  return t('Chưa có bài nào mở. Giáo viên sẽ mở bài khi đến lượt học.');
 }
 
 function CoursePanel({ course }) {
@@ -32,15 +33,15 @@ function CoursePanel({ course }) {
         </h3>
       </div>
       <ClassLine courseClass={course.class} />
-      <LessonProgressBar progress={course.progress} label={`Tiến trình khóa ${course.name}`} showPercent />
+      <LessonProgressBar progress={course.progress} label={t('Tiến trình khóa {name}', { name: course.name })} showPercent />
       {course.openLessons.length > 0 ? (
         <div className={styles.next}>
-          <p className={styles.nextLabel}>Bài đang chờ em học</p>
+          <p className={styles.nextLabel}>{t('Bài đang chờ em học')}</p>
           {course.openLessons.map((lesson) => (
             <Link key={lesson.id} to={`/student/lessons/${lesson.id}`} className={styles.nextLink}>
               <CirclePlay size={28} aria-hidden="true" />
               <span>
-                Bài {lesson.position}. {lesson.title}
+                {t('Bài {position}. {name}', { position: lesson.position, name: lesson.title })}
               </span>
             </Link>
           ))}
@@ -51,7 +52,7 @@ function CoursePanel({ course }) {
       {course.lockedLessonCount > 0 && (
         <p className={styles.locked}>
           <Lock size={20} aria-hidden="true" />
-          Còn {course.lockedLessonCount} bài chưa mở
+          {t('Còn {lockedLessonCount} bài chưa mở', { lockedLessonCount: course.lockedLessonCount })}
         </p>
       )}
     </li>
@@ -63,11 +64,11 @@ export function DashboardPage() {
   const query = useDashboard();
   return (
     <>
-      <PageHeader title={`Chào ${user.fullName}!`} documentTitle="Trang chủ" lead="Hôm nay mình cùng khám phá điều mới nhé." banner />
+      <PageHeader title={t('Chào {fullName}!', { fullName: user.fullName })} documentTitle={t('Trang chủ')} lead={t('Hôm nay mình cùng khám phá điều mới nhé.')} banner />
       <QueryView query={query}>
         {({ courses, recentAttempts }) => (
           <>
-            <Section title="Khóa học của em">
+            <Section title={t('Khóa học của em')}>
               {courses.length === 0 ? (
                 <NoCourses />
               ) : (
@@ -79,7 +80,7 @@ export function DashboardPage() {
               )}
             </Section>
             {recentAttempts.length > 0 && (
-              <Section title="Kết quả ôn tập gần đây">
+              <Section title={t('Kết quả ôn tập gần đây')}>
                 <ul className={styles.results}>
                   {recentAttempts.map((attempt) => (
                     <li key={attempt.attemptId} className={styles.result}>
@@ -90,15 +91,15 @@ export function DashboardPage() {
                         </p>
                       </div>
                       <span className={styles.score}>
-                        {attempt.score}/{attempt.maxScore} điểm
+                        {t('{score}/{maxScore} điểm', { score: attempt.score, maxScore: attempt.maxScore })}
                       </span>
                       <PendingBadge attempt={attempt} />
                       {attempt.isOpen ? (
-                        <ButtonLink to={`/student/attempts/${attempt.attemptId}`} aria-label={`Xem kết quả ${attempt.lessonTitle}, ${formatDateTime(attempt.submittedAt)}`}>
-                          Xem
+                        <ButtonLink to={`/student/attempts/${attempt.attemptId}`} aria-label={t('Xem kết quả {lessonTitle}, {submittedAt}', { lessonTitle: attempt.lessonTitle, submittedAt: formatDateTime(attempt.submittedAt) })}>
+                          {t('Xem')}
                         </ButtonLink>
                       ) : (
-                        <Badge icon={Lock}>Bài đang khóa</Badge>
+                        <Badge icon={Lock}>{t('Bài đang khóa')}</Badge>
                       )}
                     </li>
                   ))}

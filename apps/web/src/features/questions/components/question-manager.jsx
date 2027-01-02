@@ -10,6 +10,7 @@ import { SortableList } from '../../../components/sortable-list.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useReorder } from '../../../hooks/use-reorder.js';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { QUESTION_TYPES } from '../../../utils/labels.js';
 import rowStyles from '../../lessons/components/lesson-rows.module.css';
@@ -26,8 +27,8 @@ const promptOf = ({ prompt }) => prompt;
 
 function DeleteQuestionDialog({ question, onClose }) {
   return (
-    <DeleteDialog title="Xóa câu hỏi?" name={question.prompt} confirmLabel="Xóa câu hỏi" remove={() => deleteQuestion(question.id)} invalidate={INVALIDATE} successMessage="Đã xóa câu hỏi." onClose={onClose}>
-      <p>Lịch sử làm bài của học sinh vẫn giữ nguyên. Muốn tạm dừng thì chọn "Ngừng dùng".</p>
+    <DeleteDialog title={t('Xóa câu hỏi?')} name={question.prompt} confirmLabel={t('Xóa câu hỏi')} remove={() => deleteQuestion(question.id)} invalidate={INVALIDATE} successMessage={t('Đã xóa câu hỏi.')} onClose={onClose}>
+      <p>{t('Lịch sử làm bài của học sinh vẫn giữ nguyên. Muốn tạm dừng thì chọn "Ngừng dùng".')}</p>
     </DeleteDialog>
   );
 }
@@ -40,22 +41,22 @@ function QuestionInfo({ question }) {
     <>
       <p className={cx(rowStyles.detail, styles.type)}>
         <Icon size={18} aria-hidden="true" />
-        {[QUESTION_TYPES[type], `${points} điểm`, hasImage && 'Có ảnh', explanation && (isEssay ? 'Có gợi ý đáp án' : 'Có giải thích')].filter(Boolean).join(' - ')}
+        {[QUESTION_TYPES[type], t('{points} điểm', { points }), hasImage && t('Có ảnh'), explanation && (isEssay ? t('Có gợi ý đáp án') : t('Có giải thích'))].filter(Boolean).join(' - ')}
       </p>
-      <p className={cx(rowStyles.detail, styles.answer)}>{isEssay ? 'Chấm tay ở trang "Chấm bài"' : `Đáp án đúng: ${describeAnswer(question)}`}</p>
+      <p className={cx(rowStyles.detail, styles.answer)}>{isEssay ? t('Chấm tay ở trang "Chấm bài"') : t('Đáp án đúng: {question}', { question: describeAnswer(question) })}</p>
     </>
   );
 }
 
 function summarize(questions, quizQuestionCount) {
   const active = questions.filter(({ isActive }) => isActive);
-  const count = active.length === questions.length ? `${questions.length} câu đang dùng` : `${active.length}/${questions.length} câu đang dùng`;
+  const count = active.length === questions.length ? t('{count} câu đang dùng', { count: questions.length }) : t('{count}/{count2} câu đang dùng', { count: active.length, count2: questions.length });
   const points = active.reduce((sum, question) => sum + question.points, 0);
   const isRandom = quizQuestionCount && quizQuestionCount < active.length;
   return (
     <>
-      <span>{isRandom ? `${count}.` : `${count}, tổng ${points} điểm.`}</span>
-      {isRandom && <> <span>Mỗi lượt làm lấy ngẫu nhiên {quizQuestionCount} câu trong các câu đang dùng.</span></>}
+      <span>{isRandom ? `${count}.` : t('{count}, tổng {points} điểm.', { count, points })}</span>
+      {isRandom && <> <span>{t('Mỗi lượt làm lấy ngẫu nhiên {quizQuestionCount} câu trong các câu đang dùng.', { quizQuestionCount })}</span></>}
     </>
   );
 }
@@ -63,7 +64,7 @@ function summarize(questions, quizQuestionCount) {
 function QuestionList({ lessonId, questions, onOpen }) {
   const toggle = useApiMutation((question) => updateQuestion(question.id, { isActive: !question.isActive }), {
     invalidate: INVALIDATE,
-    successMessage: (_data, question) => (question.isActive ? 'Đã ngừng dùng câu hỏi.' : 'Đã dùng lại câu hỏi.'),
+    successMessage: (_data, question) => (question.isActive ? t('Đã ngừng dùng câu hỏi.') : t('Đã dùng lại câu hỏi.')),
   });
   const { listRef, move, moveTo, isSaving, announcement } = useReorder({
     items: questions,
@@ -92,28 +93,28 @@ function QuestionList({ lessonId, questions, onOpen }) {
               <div className={rowStyles.tags}>
                 {question.isActive ? (
                   <Badge tone="success" icon={CircleCheck}>
-                    Đang dùng
+                    {t('Đang dùng')}
                   </Badge>
                 ) : (
-                  <Badge>Ngừng dùng</Badge>
+                  <Badge>{t('Ngừng dùng')}</Badge>
                 )}
               </div>
             </div>
             <div className={cx(rowStyles.side, rowStyles.flush)}>
               <ReorderButtons id={question.id} name={question.prompt} index={index} count={questions.length} onMove={move} />
-              <IconButton icon={Pencil} label={`Sửa: ${question.prompt}`} onClick={() => onOpen('form', question)} />
+              <IconButton icon={Pencil} label={t('Sửa: {prompt}', { prompt: question.prompt })} onClick={() => onOpen('form', question)} />
               <ActionMenu
-                label={`Thao tác: ${question.prompt}`}
+                label={t('Thao tác: {prompt}', { prompt: question.prompt })}
                 items={[
-                  { label: 'Xem câu hỏi', icon: Eye, onSelect: () => onOpen('view', question) },
-                  { label: 'Ảnh câu hỏi', icon: Image, onSelect: () => onOpen('image', question) },
+                  { label: t('Xem câu hỏi'), icon: Eye, onSelect: () => onOpen('view', question) },
+                  { label: t('Ảnh câu hỏi'), icon: Image, onSelect: () => onOpen('image', question) },
                   {
-                    label: question.isActive ? 'Ngừng dùng' : 'Dùng lại',
+                    label: question.isActive ? t('Ngừng dùng', { context: 'action' }) : t('Dùng lại'),
                     icon: question.isActive ? CircleOff : CircleCheck,
                     disabled: toggle.isPending,
                     onSelect: () => toggle.mutate(question),
                   },
-                  { label: 'Xóa câu hỏi', icon: Trash2, danger: true, onSelect: () => onOpen('delete', question) },
+                  { label: t('Xóa câu hỏi'), icon: Trash2, danger: true, onSelect: () => onOpen('delete', question) },
                 ]}
               />
             </div>
@@ -132,15 +133,15 @@ export function QuestionManager({ lessonId, query, quizQuestionCount }) {
   const current = query.data?.find(({ id }) => id === target?.id) ?? target;
   return (
     <Section
-      title="Câu hỏi ôn tập"
+      title={t('Câu hỏi ôn tập')}
       description={query.data?.length > 0 && summarize(query.data, quizQuestionCount)}
       actions={
         <Button icon={Plus} onClick={() => open('form')}>
-          Thêm câu hỏi
+          {t('Thêm câu hỏi')}
         </Button>
       }
     >
-      <QueryView query={query} isEmpty={(questions) => questions.length === 0} empty={<EmptyState title="Chưa có câu hỏi ôn tập">Học sinh làm ôn tập để hoàn thành bài học.</EmptyState>}>
+      <QueryView query={query} isEmpty={(questions) => questions.length === 0} empty={<EmptyState title={t('Chưa có câu hỏi ôn tập')}>{t('Học sinh làm ôn tập để hoàn thành bài học.')}</EmptyState>}>
         {(questions) => <QuestionList lessonId={lessonId} questions={questions} onOpen={open} />}
       </QueryView>
       {dialog === 'view' && <QuestionViewDialog question={current} imageVersion={imageVersion} onEdit={() => open('form', current)} onClose={close} />}

@@ -5,6 +5,7 @@ import { Button } from '../../../components/button.jsx';
 import { DeleteDialog } from '../../../components/delete-dialog.jsx';
 import { ConfirmDialog } from '../../../components/dialog.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
+import { rich, t } from '../../../i18n/i18n.js';
 import { ENROLLMENT_STATUS } from '../../../utils/labels.js';
 import { CLASS_QUERIES } from '../../classes/invalidate.js';
 import { deleteEnrollment, updateEnrollment } from '../api/enrollments-api.js';
@@ -20,15 +21,15 @@ function RevokeDialog({ enrollment: { id, student, course }, onClose }) {
   const mutation = useApiMutation(() => updateEnrollment(id, { status: 'revoked' }), {
     invalidate: CLASS_QUERIES,
     toastError: false,
-    successMessage: `${student.fullName}: đã thu hồi.`,
+    successMessage: t('{fullName}: đã thu hồi.', { fullName: student.fullName }),
     onSuccess: onClose,
   });
   return (
-    <ConfirmDialog title="Thu hồi quyền học sinh?" confirmLabel="Thu hồi quyền" danger busy={mutation.isPending} error={mutation.error} onConfirm={() => mutation.mutate()} onClose={onClose}>
+    <ConfirmDialog title={t('Thu hồi quyền học sinh?')} confirmLabel={t('Thu hồi quyền')} danger busy={mutation.isPending} error={mutation.error} onConfirm={() => mutation.mutate()} onClose={onClose}>
       <p>
-        <strong>{student.fullName}</strong> sẽ không vào được khóa <strong>{course.name}</strong> nữa.
+        {rich('{student} sẽ không vào được khóa {course} nữa.', { student: <strong>{student.fullName}</strong>, course: <strong>{course.name}</strong> })}
       </p>
-      <p>Tiến trình học tập vẫn được giữ lại và hiện lại khi cấp quyền lần nữa.</p>
+      <p>{t('Tiến trình học tập vẫn được giữ lại và hiện lại khi cấp quyền lần nữa.')}</p>
     </ConfirmDialog>
   );
 }
@@ -36,18 +37,18 @@ function RevokeDialog({ enrollment: { id, student, course }, onClose }) {
 function DeleteEnrollmentDialog({ enrollment: { id, student, course }, onDeleted, onClose }) {
   return (
     <DeleteDialog
-      title="Xóa đăng ký?"
-      confirmLabel="Xóa đăng ký"
+      title={t('Xóa đăng ký?')}
+      confirmLabel={t('Xóa đăng ký')}
       remove={() => deleteEnrollment(id)}
       invalidate={CLASS_QUERIES}
-      successMessage={`Đã xóa đăng ký của ${student.fullName}.`}
+      successMessage={t('Đã xóa đăng ký của {fullName}.', { fullName: student.fullName })}
       onDeleted={onDeleted}
       onClose={onClose}
     >
       <p>
-        Đăng ký của <strong>{student.fullName}</strong> vào khóa <strong>{course.name}</strong> sẽ bị xóa hẳn.
+        {rich('Đăng ký của {student} vào khóa {course} sẽ bị xóa hẳn.', { student: <strong>{student.fullName}</strong>, course: <strong>{course.name}</strong> })}
       </p>
-      <p>Tài khoản học sinh và khóa học vẫn giữ nguyên.</p>
+      <p>{t('Tài khoản học sinh và khóa học vẫn giữ nguyên.')}</p>
     </DeleteDialog>
   );
 }
@@ -73,18 +74,18 @@ export function EnrollmentActions({ enrollment, byCourse = false, onDeleted }) {
   const close = () => setDialog(null);
 
   const actions = [
-    can('granted') && { key: 'grant', label: 'Cấp quyền', icon: KeyRound, onSelect: open('grant') },
-    can('confirmed') && { key: 'confirm', label: 'Xác nhận đăng ký', icon: CircleCheck, onSelect: move('confirmed') },
-    can('pending') && { key: 'reopen', label: 'Mở lại đăng ký', icon: RotateCcw, onSelect: move('pending') },
-    status === 'granted' && { key: 'class', label: enrollment.class ? 'Đổi lớp' : 'Xếp lớp', icon: Users, onSelect: open('class') },
-    TRANSFERABLE.includes(status) && { key: 'transfer', label: 'Chuyển khóa', icon: ArrowRightLeft, onSelect: open('transfer') },
-    !byCourse && { key: 'add', label: 'Bổ sung khóa', icon: BookPlus, onSelect: open('add') },
-    { key: 'view', label: 'Xem đăng ký', icon: Eye, onSelect: open('view') },
-    grantedAt && { key: 'progress', label: 'Xem tiến trình', icon: ChartLine, to: `/admin/courses/${course.id}/students/${student.id}` },
-    can('rejected') && { key: 'reject', label: 'Từ chối', icon: CircleX, onSelect: move('rejected') },
-    can('cancelled') && { key: 'cancel', label: 'Hủy đăng ký', icon: Ban, onSelect: move('cancelled') },
-    can('revoked') && { key: 'revoke', label: 'Thu hồi quyền', icon: Ban, danger: true, onSelect: open('revoke') },
-    !grantedAt && { key: 'delete', label: 'Xóa đăng ký', icon: Trash2, danger: true, onSelect: open('delete') },
+    can('granted') && { key: 'grant', label: t('Cấp quyền'), icon: KeyRound, onSelect: open('grant') },
+    can('confirmed') && { key: 'confirm', label: t('Xác nhận đăng ký'), icon: CircleCheck, onSelect: move('confirmed') },
+    can('pending') && { key: 'reopen', label: t('Mở lại đăng ký'), icon: RotateCcw, onSelect: move('pending') },
+    status === 'granted' && { key: 'class', label: enrollment.class ? t('Đổi lớp') : t('Xếp lớp'), icon: Users, onSelect: open('class') },
+    TRANSFERABLE.includes(status) && { key: 'transfer', label: t('Chuyển khóa'), icon: ArrowRightLeft, onSelect: open('transfer') },
+    !byCourse && { key: 'add', label: t('Bổ sung khóa'), icon: BookPlus, onSelect: open('add') },
+    { key: 'view', label: t('Xem đăng ký'), icon: Eye, onSelect: open('view') },
+    grantedAt && { key: 'progress', label: t('Xem tiến trình'), icon: ChartLine, to: `/admin/courses/${course.id}/students/${student.id}` },
+    can('rejected') && { key: 'reject', label: t('Từ chối'), icon: CircleX, onSelect: move('rejected') },
+    can('cancelled') && { key: 'cancel', label: t('Hủy đăng ký'), icon: Ban, onSelect: move('cancelled') },
+    can('revoked') && { key: 'revoke', label: t('Thu hồi quyền'), icon: Ban, danger: true, onSelect: open('revoke') },
+    !grantedAt && { key: 'delete', label: t('Xóa đăng ký'), icon: Trash2, danger: true, onSelect: open('delete') },
   ].filter(Boolean);
   const mainKey = mainActionOf(enrollment);
   const main = actions.find(({ key }) => key === mainKey);
@@ -96,7 +97,7 @@ export function EnrollmentActions({ enrollment, byCourse = false, onDeleted }) {
           {main.label}
         </Button>
       )}
-      <ActionMenu label={`Thao tác khác: ${subject}`} items={actions.filter((action) => action !== main)} />
+      <ActionMenu label={t('Thao tác khác: {subject}', { subject })} items={actions.filter((action) => action !== main)} />
       {dialog === 'grant' && <GrantDialog enrollment={enrollment} onClose={close} />}
       {dialog === 'class' && <AssignClassDialog enrollment={enrollment} onClose={close} />}
       {dialog === 'transfer' && <TransferDialog enrollment={enrollment} onClose={close} />}

@@ -1,6 +1,7 @@
 import { BookOpen, ClipboardList, Globe, History, LayoutDashboard, LockOpen, PencilLine, PhoneCall, School, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { AccountBar } from '../features/account/components/account-bar.jsx';
+import { t } from '../i18n/i18n.js';
 import { cx } from '../utils/class-names.js';
 import { AppMain, SkipLink } from './app-main.jsx';
 import { Brand } from './brand.jsx';
@@ -10,35 +11,35 @@ import styles from './admin-layout.module.css';
 const NAV_GROUPS = [
   {
     id: 'monitor',
-    title: 'Theo dõi',
+    title: t('Theo dõi'),
     items: [
-      { to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true },
-      { to: '/admin/audit-logs', label: 'Nhật ký', icon: History },
+      { to: '/admin', label: t('Tổng quan'), icon: LayoutDashboard, end: true },
+      { to: '/admin/audit-logs', label: t('Nhật ký'), icon: History },
     ],
   },
   {
     id: 'training',
-    title: 'Đào tạo',
+    title: t('Đào tạo'),
     items: [
-      { to: '/admin/courses', label: 'Khóa học', icon: BookOpen },
-      { to: '/admin/classes', label: 'Lớp học', icon: School },
-      { to: '/admin/lessons', label: 'Bài học', icon: LockOpen },
-      { to: '/admin/grading', label: 'Chấm bài', icon: PencilLine },
+      { to: '/admin/courses', label: t('Khóa học'), icon: BookOpen },
+      { to: '/admin/classes', label: t('Lớp học'), icon: School },
+      { to: '/admin/lessons', label: t('Bài học'), icon: LockOpen },
+      { to: '/admin/grading', label: t('Chấm bài'), icon: PencilLine },
     ],
   },
   {
     id: 'people',
-    title: 'Người dùng',
+    title: t('Người dùng'),
     items: [
-      { to: '/admin/users', label: 'Tài khoản', icon: Users },
-      { to: '/admin/enrollments', label: 'Đăng ký', icon: ClipboardList },
-      { to: '/admin/consultations', label: 'Học thử', icon: PhoneCall },
+      { to: '/admin/users', label: t('Tài khoản'), icon: Users },
+      { to: '/admin/enrollments', label: t('Đăng ký'), icon: ClipboardList },
+      { to: '/admin/consultations', label: t('Học thử'), icon: PhoneCall },
     ],
   },
   {
     id: 'website',
-    title: 'Website',
-    items: [{ to: '/admin/site', label: 'Trang giới thiệu', icon: Globe }],
+    title: t('Website'),
+    items: [{ to: '/admin/site', label: t('Trang giới thiệu'), icon: Globe }],
   },
 ];
 
@@ -47,7 +48,7 @@ const isCurrent = (pathname, { to, end }) => pathname === to || (!end && pathnam
 function AdminNav() {
   const { pathname } = useLocation();
   return (
-    <ScrollStrip current={pathname} aria-label="Menu quản trị" className={styles.navStrip} trackClassName={styles.nav}>
+    <ScrollStrip current={pathname} aria-label={t('Menu quản trị')} className={styles.navStrip} trackClassName={styles.nav}>
       {NAV_GROUPS.map(({ id, title, items }) => (
         <div key={id} role="group" aria-labelledby={`nav-${id}`} className={styles.group}>
           <p id={`nav-${id}`} className={styles.groupTitle}>
@@ -76,7 +77,7 @@ export function AdminLayout() {
       <SkipLink />
       <header className={styles.sidebar}>
         <Link to="/admin" className={styles.home}>
-          <Brand compact />
+          <Brand compact isMarkOnPhone />
         </Link>
         <AdminNav />
         <div className={styles.account}>

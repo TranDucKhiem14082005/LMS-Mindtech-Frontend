@@ -4,6 +4,7 @@ import { Button } from '../../../components/button.jsx';
 import { DataTable } from '../../../components/data-table.jsx';
 import { Dialog } from '../../../components/dialog.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { useAttempt, useAttempts } from '../hooks/use-quiz.js';
 import { AnswerReview, AttemptSummary } from './attempt-review.jsx';
@@ -16,7 +17,7 @@ function AttemptDetail({ id }) {
       {(attempt) => (
         <>
           <AttemptSummary attempt={attempt} />
-          <AnswerReview attempt={attempt} who="Học sinh" />
+          <AnswerReview attempt={attempt} who={t('Học sinh')} />
         </>
       )}
     </QueryView>
@@ -33,30 +34,30 @@ export function AttemptsDialog({ lesson, student, onClose }) {
         <>
           <div>
             <Button variant="ghost" icon={ChevronLeft} onClick={() => setAttemptId(null)} autoFocus>
-              Các lượt làm
+              {t('Các lượt làm')}
             </Button>
           </div>
           <AttemptDetail id={attemptId} />
         </>
       ) : (
-        <QueryView query={query} isEmpty={(attempts) => attempts.length === 0} empty={<EmptyState title="Chưa có lượt làm bài" />}>
+        <QueryView query={query} isEmpty={(attempts) => attempts.length === 0} empty={<EmptyState title={t('Chưa có lượt làm bài')} />}>
           {(attempts) => (
             <DataTable
-              caption="Các lượt làm ôn tập"
+              caption={t('Các lượt làm ôn tập')}
               rows={attempts}
               rowKey={({ id }) => id}
               columns={[
-                { key: 'submittedAt', header: 'Nộp lúc', render: ({ submittedAt }) => formatDateTime(submittedAt) },
-                { key: 'score', header: 'Điểm', render: (attempt) => <AttemptScore attempt={attempt} /> },
-                { key: 'correct', header: 'Số câu đúng', render: ({ correctCount, totalCount }) => `${correctCount}/${totalCount}` },
+                { key: 'submittedAt', header: t('Nộp lúc'), render: ({ submittedAt }) => formatDateTime(submittedAt) },
+                { key: 'score', header: t('Điểm', { context: 'score' }), render: (attempt) => <AttemptScore attempt={attempt} /> },
+                { key: 'correct', header: t('Số câu đúng'), render: ({ correctCount, totalCount }) => `${correctCount}/${totalCount}` },
                 {
                   key: 'actions',
-                  header: 'Thao tác',
+                  header: t('Thao tác'),
                   hideHeader: true,
                   align: 'right',
                   render: ({ id, submittedAt }) => (
-                    <Button onClick={() => setAttemptId(id)} aria-label={`Xem lượt nộp ${formatDateTime(submittedAt)}`}>
-                      Xem bài làm
+                    <Button onClick={() => setAttemptId(id)} aria-label={t('Xem lượt nộp {submittedAt}', { submittedAt: formatDateTime(submittedAt) })}>
+                      {t('Xem bài làm')}
                     </Button>
                   ),
                 },

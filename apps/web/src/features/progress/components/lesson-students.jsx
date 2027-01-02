@@ -9,6 +9,7 @@ import { Pagination } from '../../../components/pagination.jsx';
 import { Section } from '../../../components/section.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
 import { useListQuery } from '../../../hooks/use-list-query.js';
+import { t } from '../../../i18n/i18n.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { identityOf, PROGRESS_LABELS, toOptions } from '../../../utils/labels.js';
 import { AttemptsDialog } from '../../quiz/components/attempts-dialog.jsx';
@@ -18,10 +19,10 @@ import { SubmissionsDialog } from '../../submissions/components/submissions-dial
 import { listLessonStudents } from '../api/progress-api.js';
 
 const STATES = {
-  locked: { label: 'Chưa mở bài', tone: 'neutral' },
-  not_started: { label: 'Chưa vào học', tone: 'warm' },
-  in_progress: { label: 'Đang học', tone: 'cool' },
-  completed: { label: 'Đã xong', tone: 'success' },
+  locked: { label: t('Chưa mở bài'), tone: 'neutral' },
+  not_started: { label: t('Chưa vào học'), tone: 'warm' },
+  in_progress: { label: t('Đang học'), tone: 'cool' },
+  completed: { label: t('Đã xong'), tone: 'success' },
 };
 
 function stateOf({ isOpen, firstViewedAt, completedAt }) {
@@ -39,29 +40,29 @@ export function LessonStudents({ lesson }) {
   const isFiltered = Boolean(params.q || params.classId || params.state);
 
   return (
-    <Section title="Kết quả học sinh" description="Từng học sinh đang học bài này tới đâu và làm ôn tập được bao nhiêu điểm, đã nộp sản phẩm chưa.">
-      <FilterBar label="Lọc kết quả học sinh">
-        <SearchField label="Tìm học sinh" placeholder="Tên, email, tên tài khoản" value={params.q} onChange={(value) => setParam('q', value)} />
-        <FilterSelect label="Lớp" allLabel="Mọi lớp" options={(lesson.classes ?? []).map(({ id, name }) => [id, name])} value={params.classId} onChange={(value) => setParam('classId', value)} />
-        <FilterSelect label="Tiến trình" allLabel="Mọi tiến trình" options={toOptions(PROGRESS_LABELS)} value={params.state} onChange={(value) => setParam('state', value)} />
+    <Section title={t('Kết quả học sinh')} description={t('Từng học sinh đang học bài này tới đâu và làm ôn tập được bao nhiêu điểm, đã nộp sản phẩm chưa.')}>
+      <FilterBar label={t('Lọc kết quả học sinh')}>
+        <SearchField label={t('Tìm học sinh')} placeholder={t('Tên, email, tên tài khoản')} value={params.q} onChange={(value) => setParam('q', value)} />
+        <FilterSelect label={t('Lớp')} allLabel={t('Mọi lớp')} options={(lesson.classes ?? []).map(({ id, name }) => [id, name])} value={params.classId} onChange={(value) => setParam('classId', value)} />
+        <FilterSelect label={t('Tiến trình')} allLabel={t('Mọi tiến trình')} options={toOptions(PROGRESS_LABELS)} value={params.state} onChange={(value) => setParam('state', value)} />
       </FilterBar>
       <QueryView
         query={query}
         isEmpty={({ data }) => data.length === 0}
-        empty={<EmptyState title={isFiltered ? 'Không có học sinh phù hợp' : 'Khóa học chưa có học sinh'}>{isFiltered ? 'Thử đổi từ khóa hoặc bộ lọc.' : 'Học sinh hiện ở đây sau khi được cấp quyền vào khóa.'}</EmptyState>}
+        empty={<EmptyState title={isFiltered ? t('Không có học sinh phù hợp') : t('Khóa học chưa có học sinh')}>{isFiltered ? t('Thử đổi từ khóa hoặc bộ lọc.') : t('Học sinh hiện ở đây sau khi được cấp quyền vào khóa.')}</EmptyState>}
       >
         {({ data, meta }) => (
           <>
             <DataTable
               isWide
-              caption="Kết quả học sinh của bài"
+              caption={t('Kết quả học sinh của bài')}
               busy={query.isPlaceholderData}
               rows={data}
               rowKey={({ student }) => student.id}
               columns={[
                 {
                   key: 'student',
-                  header: 'Học sinh',
+                  header: t('Học sinh'),
                   render: ({ student }) => (
                     <>
                       <Link to={`/admin/courses/${lesson.courseId}/students/${student.id}`} className={formStyles.strong}>
@@ -71,18 +72,18 @@ export function LessonStudents({ lesson }) {
                     </>
                   ),
                 },
-                { key: 'class', header: 'Lớp', render: ({ class: courseClass }) => courseClass?.name ?? <Badge tone="warm">Chưa xếp lớp</Badge> },
-                { key: 'state', header: 'Tiến trình', nowrap: true, render: (row) => <StatusBadge map={STATES} value={stateOf(row)} /> },
-                { key: 'completed', header: 'Hoàn thành', render: ({ completedAt }) => formatDateTime(completedAt) },
-                { key: 'best', header: 'Điểm cao nhất', align: 'right', render: ({ best }) => <AttemptScore attempt={best} /> },
+                { key: 'class', header: t('Lớp'), render: ({ class: courseClass }) => courseClass?.name ?? <Badge tone="warm">{t('Chưa xếp lớp')}</Badge> },
+                { key: 'state', header: t('Tiến trình'), nowrap: true, render: (row) => <StatusBadge map={STATES} value={stateOf(row)} /> },
+                { key: 'completed', header: t('Hoàn thành'), render: ({ completedAt }) => formatDateTime(completedAt) },
+                { key: 'best', header: t('Điểm cao nhất'), align: 'right', render: ({ best }) => <AttemptScore attempt={best} /> },
                 {
                   key: 'attempts',
-                  header: 'Lượt làm',
+                  header: t('Lượt làm'),
                   nowrap: true,
                   render: ({ student, attemptCount }) =>
                     attemptCount > 0 ? (
-                      <Button onClick={() => setViewing(student)} aria-label={`Xem ${attemptCount} lượt làm của ${student.fullName}`}>
-                        Xem {attemptCount} lượt
+                      <Button onClick={() => setViewing(student)} aria-label={t('Xem {attemptCount} lượt làm của {fullName}', { attemptCount, fullName: student.fullName })}>
+                        {t('Xem {attemptCount} lượt', { attemptCount })}
                       </Button>
                     ) : (
                       '0'
@@ -90,12 +91,12 @@ export function LessonStudents({ lesson }) {
                 },
                 lesson.hasSubmission && {
                   key: 'submission',
-                  header: 'Sản phẩm',
-                  render: ({ student, submission }) => <SubmissionCell submission={submission} label={`Xem sản phẩm của ${student.fullName}`} onOpen={() => setViewingWork(student)} />,
+                  header: t('Sản phẩm'),
+                  render: ({ student, submission }) => <SubmissionCell submission={submission} label={t('Xem sản phẩm của {fullName}', { fullName: student.fullName })} onOpen={() => setViewingWork(student)} />,
                 },
               ].filter(Boolean)}
             />
-            <Pagination meta={meta} unit="học sinh" onChange={(page) => setParam('page', page)} />
+            <Pagination meta={meta} unit={t('học sinh')} onChange={(page) => setParam('page', page)} />
           </>
         )}
       </QueryView>

@@ -25,17 +25,18 @@ import { AdminRoadmap } from '../../features/lessons/components/admin-roadmap.js
 import { exportLessonStats } from '../../features/progress/api/progress-api.js';
 import { LessonStatsTable } from '../../features/progress/components/lesson-stats-table.jsx';
 import { StudentProgressList } from '../../features/progress/components/student-progress-list.jsx';
+import { t } from '../../i18n/i18n.js';
 import { formatGrades, formatLength } from '../../utils/format.js';
 import { COURSE_LEVEL, COURSE_STATUS } from '../../utils/labels.js';
 import styles from './course-detail-page.module.css';
 
 const tabsOf = ({ classCount, lessonCount, studentCount }) => [
-  { id: 'classes', text: 'Lớp học', count: classCount },
-  { id: 'lessons', text: 'Lộ trình', count: lessonCount },
-  { id: 'students', text: 'Học sinh', count: studentCount },
-  { id: 'teachers', text: 'Giáo viên' },
-  { id: 'stats', text: 'Thống kê' },
-  { id: 'intro', text: 'Giới thiệu' },
+  { id: 'classes', text: t('Lớp học'), count: classCount },
+  { id: 'lessons', text: t('Lộ trình'), count: lessonCount },
+  { id: 'students', text: t('Học sinh', { context: 'many' }), count: studentCount },
+  { id: 'teachers', text: t('Giáo viên', { context: 'many' }) },
+  { id: 'stats', text: t('Thống kê') },
+  { id: 'intro', text: t('Giới thiệu') },
 ];
 
 function CourseMeta({ course }) {
@@ -49,7 +50,7 @@ function CourseMeta({ course }) {
       {grades && <span>{grades}</span>}
       {length && <span>{length}</span>}
       {course.program && <span>{course.program.name}</span>}
-      {course.previous && <span>Học sau: {course.previous.name}</span>}
+      {course.previous && <span>{t('Học sau: {name}', { name: course.previous.name })}</span>}
     </>
   );
 }
@@ -59,16 +60,16 @@ function StudentsTab({ course }) {
   return (
     <>
       <Section
-        title="Học sinh đang học"
+        title={t('Học sinh đang học')}
         actions={
           <Button variant="primary" icon={UserPlus} onClick={() => setIsCreating(true)}>
-            Thêm học sinh
+            {t('Thêm học sinh')}
           </Button>
         }
       >
         <StudentProgressList courseId={course.id} basePath={`/admin/courses/${course.id}/students`} isAdmin renderActions={(row) => <StudentRowActions row={row} course={course} />} />
       </Section>
-      <Section title="Đăng ký và cấp quyền" description="Gồm cả đăng ký đang chờ, đã hủy và đã thu hồi quyền.">
+      <Section title={t('Đăng ký và cấp quyền')} description={t('Gồm cả đăng ký đang chờ, đã hủy và đã thu hồi quyền.')}>
         <EnrollmentList courseId={course.id} prefix="dk_" />
       </Section>
       {isCreating && <CreateEnrollmentDialog course={course} onClose={() => setIsCreating(false)} />}
@@ -80,8 +81,8 @@ function IntroTab({ course }) {
   const parts = partsOf(course);
   const isStructured = hasCurriculum(course);
   return (
-    <Section title="Giới thiệu khóa học" description={course.isPublic ? 'Đang công khai trên trang giới thiệu khi khóa hoạt động.' : 'Chưa công khai trên trang giới thiệu.'}>
-      {parts.length === 0 && !isStructured && <EmptyState title="Chưa có phần giới thiệu">Bấm Sửa thông tin để viết mô tả, mục tiêu và khung chương trình.</EmptyState>}
+    <Section title={t('Giới thiệu khóa học')} description={course.isPublic ? t('Đang công khai trên trang giới thiệu khi khóa hoạt động.') : t('Chưa công khai trên trang giới thiệu.')}>
+      {parts.length === 0 && !isStructured && <EmptyState title={t('Chưa có phần giới thiệu')}>{t('Bấm Sửa thông tin để viết mô tả, mục tiêu và khung chương trình.')}</EmptyState>}
       <div className={styles.intro}>
         {parts.length > 0 && <DetailList items={parts} />}
         {isStructured && <CourseCurriculum course={course} />}
@@ -105,22 +106,22 @@ export function CourseDetailPage() {
         const tab = tabs.find(({ id }) => id === searchParams.get('tab'))?.id ?? 'classes';
         return (
           <>
-            <PageHeader title={course.name} backTo="/admin/courses" backLabel="Khóa học" meta={<CourseMeta course={course} />}>
+            <PageHeader title={course.name} backTo="/admin/courses" backLabel={t('Khóa học')} meta={<CourseMeta course={course} />}>
               <ButtonLink to={`/admin/courses/${courseId}/edit`} icon={Pencil}>
-                Sửa thông tin
+                {t('Sửa thông tin')}
               </ButtonLink>
               <ActionMenu
-                label={`Thao tác: ${course.name}`}
+                label={t('Thao tác: {name}', { name: course.name })}
                 items={[
-                  { label: 'Xem nhanh', icon: Eye, onSelect: () => setDialog('view') },
-                  { label: 'Xóa khóa học', icon: Trash2, danger: true, onSelect: () => setDialog('delete') },
+                  { label: t('Xem nhanh'), icon: Eye, onSelect: () => setDialog('view') },
+                  { label: t('Xóa khóa học'), icon: Trash2, danger: true, onSelect: () => setDialog('delete') },
                 ]}
               />
             </PageHeader>
-            <TabNav label="Nội dung khóa học" tabs={tabs} current={tab} />
+            <TabNav label={t('Nội dung khóa học')} tabs={tabs} current={tab} />
             {tab === 'classes' && course.status !== 'active' && (
               <Alert tone="warning" className={styles.notice}>
-                Khóa {COURSE_STATUS[course.status].label.toLowerCase()} nên học sinh không vào học được.
+                {t('Khóa {label} nên học sinh không vào học được.', { label: COURSE_STATUS[course.status].label.toLowerCase() })}
               </Alert>
             )}
             {tab === 'classes' && <CourseClasses course={course} />}
@@ -129,8 +130,8 @@ export function CourseDetailPage() {
             {tab === 'students' && <StudentsTab course={course} />}
             {tab === 'stats' && (
               <Section
-                title="Kết quả theo bài học"
-                description="Tính trên học sinh đang có quyền vào khóa."
+                title={t('Kết quả theo bài học')}
+                description={t('Tính trên học sinh đang có quyền vào khóa.')}
                 actions={<ExportButton fallbackName="ket-qua-theo-bai.csv" fetchFile={() => exportLessonStats(courseId)} />}
               >
                 <LessonStatsTable courseId={courseId} />

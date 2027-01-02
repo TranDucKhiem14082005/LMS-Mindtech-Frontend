@@ -1,0 +1,79 @@
+.switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.languages {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-cool);
+}
+
+.language {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.language:hover {
+  color: var(--color-heading);
+}
+
+.language[aria-pressed='true'] {
+  background: var(--color-switch-on);
+  color: var(--color-on-brand);
+}
+
+.theme {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-cool);
+  color: var(--color-heading);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.theme:hover {
+  border-color: var(--color-link);
+  color: var(--color-link);
+}
+
+.theme svg {
+  grid-area: 1 / 1;
+}
+
+/* Thanh nhiều nút trên điện thoại nhỏ: chỉ giữ ngôn ngữ sẽ chuyển sang. */
+@media (max-width: 389px) {
+  .narrow .language[aria-pressed='true'] {
+    display: none;
+  }
+
+  .narrow .language {
+    padding: 0;
+  }
+}
+
+/* Cả hai biểu tượng luôn có sẵn, CSS chọn theo giao diện để không lệch lúc tải trang. */
+:global(:root[data-theme='dark']) .moon,
+:global(:root:not([data-theme='dark'])) .sun {
+  display: none;
+}

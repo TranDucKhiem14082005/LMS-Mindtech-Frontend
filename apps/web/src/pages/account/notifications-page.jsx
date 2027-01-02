@@ -11,6 +11,7 @@ import { NotificationList } from '../../features/notifications/components/notifi
 import { useMarkAllRead } from '../../features/notifications/hooks/use-notifications.js';
 import { useListParams } from '../../hooks/use-list-params.js';
 import { useListQuery } from '../../hooks/use-list-query.js';
+import { t } from '../../i18n/i18n.js';
 
 export function NotificationsPage() {
   const { params, setParam } = useListParams({ unread: '' });
@@ -19,32 +20,32 @@ export function NotificationsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   return (
     <>
-      <PageHeader title="Thông báo">
+      <PageHeader title={t('Thông báo')}>
         <Button icon={CheckCheck} loading={readAll.isPending} onClick={() => readAll.mutate()}>
-          Đọc tất cả
+          {t('Đọc tất cả')}
         </Button>
         <Button icon={Trash2} onClick={() => setIsDeleting(true)}>
-          Xóa thông báo đã đọc
+          {t('Xóa thông báo đã đọc')}
         </Button>
       </PageHeader>
-      <FilterBar label="Lọc thông báo">
-        <FilterSelect label="Hiển thị" allLabel="Tất cả" options={[['true', 'Chưa đọc']]} value={params.unread} onChange={(value) => setParam('unread', value)} />
+      <FilterBar label={t('Lọc thông báo')}>
+        <FilterSelect label={t('Hiển thị')} allLabel={t('Tất cả')} options={[['true', t('Chưa đọc')]]} value={params.unread} onChange={(value) => setParam('unread', value)} />
       </FilterBar>
       <QueryView
         query={query}
         isEmpty={({ data }) => data.length === 0}
-        empty={<EmptyState icon={Bell} title={params.unread ? 'Không còn thông báo chưa đọc' : 'Chưa có thông báo'} />}
+        empty={<EmptyState icon={Bell} title={params.unread ? t('Không còn thông báo chưa đọc') : t('Chưa có thông báo')} />}
       >
         {({ data, meta }) => (
           <>
             <NotificationList items={data} />
-            <Pagination meta={meta} unit="thông báo" onChange={(page) => setParam('page', page)} />
+            <Pagination meta={meta} unit={t('thông báo')} onChange={(page) => setParam('page', page)} />
           </>
         )}
       </QueryView>
       {isDeleting && (
-        <DeleteDialog title="Xóa thông báo đã đọc?" remove={deleteReadNotifications} invalidate={['notifications']} successMessage="Đã xóa thông báo đã đọc." onClose={() => setIsDeleting(false)}>
-          <p>Thông báo chưa đọc vẫn được giữ lại.</p>
+        <DeleteDialog title={t('Xóa thông báo đã đọc?')} remove={deleteReadNotifications} invalidate={['notifications']} successMessage={t('Đã xóa thông báo đã đọc.')} onClose={() => setIsDeleting(false)}>
+          <p>{t('Thông báo chưa đọc vẫn được giữ lại.')}</p>
         </DeleteDialog>
       )}
     </>

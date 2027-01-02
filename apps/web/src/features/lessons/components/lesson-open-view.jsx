@@ -1,5 +1,6 @@
 import { ButtonLink } from '../../../components/button.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { useLessonStats } from '../../progress/hooks/use-progress.js';
 import { useLessons } from '../hooks/use-lessons.js';
 import { LessonOpenList } from './lesson-open-list.jsx';
@@ -12,8 +13,8 @@ export function LessonOpenView({ courseId, courseClass, classes, emptyAction }) 
       query={query}
       isEmpty={(lessons) => lessons.length === 0}
       empty={
-        <EmptyState title="Lộ trình chưa có bài học" action={emptyAction ?? <ButtonLink to={`/admin/courses/${courseId}?tab=lessons`}>Soạn lộ trình của khóa</ButtonLink>}>
-          Lộ trình dùng chung cho mọi lớp của khóa.
+        <EmptyState title={t('Lộ trình chưa có bài học')} action={emptyAction ?? <ButtonLink to={`/admin/courses/${courseId}?tab=lessons`}>{t('Soạn lộ trình của khóa')}</ButtonLink>}>
+          {t('Lộ trình dùng chung cho mọi lớp của khóa.')}
         </EmptyState>
       }
     >

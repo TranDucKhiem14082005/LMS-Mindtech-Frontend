@@ -115,7 +115,7 @@ test('trang bài học: mở riêng cho từng lớp, lớp đã kết thúc kh�
   expect(screen.queryByRole('button', { name: 'Mở bài cho Lớp 2' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Mở bài cho Lớp 1' }));
   const dialog = within(screen.getByRole('alertdialog'));
-  expect(await dialog.findByText('12')).toBeInTheDocument();
+  expect(await dialog.findByText('12 học sinh')).toBeInTheDocument();
   await user.click(dialog.getByRole('button', { name: 'Mở bài' }));
   expect(await screen.findByText(/^Mở lúc .* bởi Cô Hoa$/)).toBeInTheDocument();
   expect(opens()).toHaveLength(1);

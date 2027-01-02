@@ -9,6 +9,7 @@ import formStyles from '../../../components/form.module.css';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
+import { t } from '../../../i18n/i18n.js';
 import { countBlanks } from '../../../utils/blanks.js';
 import { createQuestion, updateQuestion } from '../api/questions-api.js';
 import { createDrafts, draftOf, fitOptions, syncBlanks } from '../option-drafts.js';
@@ -33,7 +34,7 @@ export function QuestionDialog({ lessonId, question, onAddImage, onClose }) {
   const mutation = useApiMutation(({ body }) => (question ? updateQuestion(question.id, body) : createQuestion(lessonId, body)), {
     invalidate: ['questions', 'lessons', 'lesson', 'lesson-stats'],
     toastError: false,
-    successMessage: 'Đã lưu câu hỏi.',
+    successMessage: t('Đã lưu câu hỏi.'),
     onSuccess: (saved, { withImage }) => (withImage ? onAddImage(saved) : onClose()),
   });
   const errors = useFormErrors(mutation.error, ['type', 'prompt', 'points', 'options', 'explanation']);
@@ -67,7 +68,7 @@ export function QuestionDialog({ lessonId, question, onAddImage, onClose }) {
   };
 
   return (
-    <Dialog title={question ? 'Sửa câu hỏi' : 'Thêm câu hỏi'} onClose={onClose} busy={mutation.isPending} wide>
+    <Dialog title={question ? t('Sửa câu hỏi') : t('Thêm câu hỏi')} onClose={onClose} busy={mutation.isPending} wide>
       <Form onSubmit={() => submit()} errors={errors.fields}>
         <Alert tone="error">{errors.form}</Alert>
         <QuestionTypePicker value={type} onChange={changeType} error={errors.fields.type} startClosed={Boolean(question)} />
@@ -75,27 +76,27 @@ export function QuestionDialog({ lessonId, question, onAddImage, onClose }) {
         <AnswerFields type={type} options={options} onChange={setOptions} error={errors.fields.options} />
         <TextareaField
           label={explanationLabel(type)}
-          hint={type === 'essay' ? 'Người chấm dùng để tham khảo, học sinh thấy sau khi nộp bài. Có thể để trống.' : 'Học sinh thấy sau khi nộp bài. Có thể để trống.'}
+          hint={type === 'essay' ? t('Người chấm dùng để tham khảo, học sinh thấy sau khi nộp bài. Có thể để trống.') : t('Học sinh thấy sau khi nộp bài. Có thể để trống.')}
           rows={3}
           maxLength={MAX_EXPLANATION}
           error={errors.fields.explanation}
           {...bind('explanation')}
         />
         <div className={formStyles.grid}>
-          <TextField label={type === 'essay' ? 'Điểm tối đa' : 'Điểm'} type="number" min={1} max={100} step={1} inputMode="numeric" required error={errors.fields.points} {...bind('points')} />
-          <CheckboxField label="Đang sử dụng" hint="Bỏ chọn thì học sinh không gặp câu này, kết quả cũ vẫn giữ nguyên" {...bindCheckbox('isActive')} />
+          <TextField label={type === 'essay' ? t('Điểm tối đa') : t('Điểm')} type="number" min={1} max={100} step={1} inputMode="numeric" required error={errors.fields.points} {...bind('points')} />
+          <CheckboxField label={t('Đang sử dụng')} hint={t('Bỏ chọn thì học sinh không gặp câu này, kết quả cũ vẫn giữ nguyên')} {...bindCheckbox('isActive')} />
         </div>
         <DialogActions>
           <Button onClick={onClose} disabled={mutation.isPending}>
-            Hủy
+            {t('Hủy')}
           </Button>
           {!question && (
             <Button icon={Image} disabled={mutation.isPending} onClick={() => submit(true)}>
-              Lưu và thêm ảnh
+              {t('Lưu và thêm ảnh')}
             </Button>
           )}
           <Button type="submit" variant="primary" loading={mutation.isPending}>
-            Lưu câu hỏi
+            {t('Lưu câu hỏi')}
           </Button>
         </DialogActions>
       </Form>

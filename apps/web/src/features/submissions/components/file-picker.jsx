@@ -7,6 +7,7 @@ import { FieldError } from '../../../components/fields.jsx';
 import { checkFile } from '../../../components/file-upload.jsx';
 import { ProgressBar } from '../../../components/progress-bar.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { formatSize } from '../../../utils/format.js';
 import { deleteSubmissionFile, submissionFileUrl, uploadSubmissionFile } from '../api/submissions-api.js';
@@ -45,13 +46,13 @@ export function FilePicker({ lessonId, item, label, files, error, disabled, onBu
   const [uploading, setUploading] = useState(null);
   const [problems, setProblems] = useState([]);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['submission', lessonId] });
-  const removal = useApiMutation((file) => deleteSubmissionFile(file.id), { invalidate: ['submission'], successMessage: 'Đã xóa tệp.' });
+  const removal = useApiMutation((file) => deleteSubmissionFile(file.id), { invalidate: ['submission'], successMessage: t('Đã xóa tệp.') });
 
   // Gửi lần lượt từng tệp: mạng yếu thì các tệp đã xong vẫn được giữ.
   const upload = async (picked) => {
     const found = [];
     const room = MAX_FILES - files.length;
-    if (picked.length > room) found.push(`Mỗi mục nộp tối đa ${MAX_FILES} tệp. ${picked.length - room} tệp sau cùng chưa được thêm.`);
+    if (picked.length > room) found.push(t('Mỗi mục nộp tối đa {MAX_FILES} tệp. {count} tệp sau cùng chưa được thêm.', { MAX_FILES, count: picked.length - room }));
     const valid = picked.slice(0, room).filter((file) => {
       const problem = checkFile(file, FILE_RULES);
       if (problem) found.push(`${file.name}: ${problem}`);
@@ -82,7 +83,7 @@ export function FilePicker({ lessonId, item, label, files, error, disabled, onBu
     <div role="group" aria-labelledby={`${id}-label`} className={styles.picker}>
       <p id={`${id}-label`} className={styles.prompt}>
         {label}
-        {item.isRequired && <span className={styles.required}> (bắt buộc)</span>}
+        {item.isRequired && <span className={styles.required}> {t('(bắt buộc)')}</span>}
       </p>
       {files.length > 0 && (
         <ul className={styles.picked}>
@@ -93,7 +94,7 @@ export function FilePicker({ lessonId, item, label, files, error, disabled, onBu
                 {file.name}
                 <span className={styles.detail}>{formatSize(file.size)}</span>
               </a>
-              <IconButton icon={Trash2} label={`Xóa tệp ${file.name}`} disabled={disabled || removal.isPending} onClick={() => removal.mutate(file)} />
+              <IconButton icon={Trash2} label={t('Xóa tệp {name}', { name: file.name })} disabled={disabled || removal.isPending} onClick={() => removal.mutate(file)} />
             </li>
           ))}
         </ul>
@@ -101,22 +102,22 @@ export function FilePicker({ lessonId, item, label, files, error, disabled, onBu
       {!isFull && (
         <div className={styles.pickers}>
           <PickButton icon={Upload} multiple accept={ACCEPT} disabled={isBlocked} onPick={upload} {...described}>
-            {files.length > 0 ? 'Thêm tệp' : 'Chọn tệp'}
+            {files.length > 0 ? t('Thêm tệp') : t('Chọn tệp')}
           </PickButton>
           <PickButton icon={Camera} accept="image/jpeg" capture="environment" disabled={isBlocked} onPick={upload} className={styles.camera} {...described}>
-            Chụp ảnh
+            {t('Chụp ảnh')}
           </PickButton>
         </div>
       )}
       <p id={`${id}-hint`} className={styles.detail}>
-        Ảnh, video, PDF, Word, PowerPoint hoặc zip. Tối đa {MAX_FILES} tệp.
+        {t('Ảnh, video, PDF, Word, PowerPoint hoặc zip. Tối đa {MAX_FILES} tệp.', { MAX_FILES })}
       </p>
       {uploading && (
         <ProgressBar
-          label={`Đang tải ${uploading.name}`}
+          label={t('Đang tải {name}', { name: uploading.name })}
           value={uploading.progress}
           max={100}
-          text={`${uploading.count > 1 ? `Tệp ${uploading.number}/${uploading.count}: ` : ''}${uploading.progress < 100 ? `đang tải ${uploading.progress}%` : 'đang xử lý...'}`}
+          text={`${uploading.count > 1 ? t('Tệp {number}/{count}: ', { number: uploading.number, count: uploading.count }) : ''}${uploading.progress < 100 ? t('đang tải {progress}%', { progress: uploading.progress }) : t('đang xử lý...')}`}
         />
       )}
       <FieldError id={`${id}-error`}>{message}</FieldError>

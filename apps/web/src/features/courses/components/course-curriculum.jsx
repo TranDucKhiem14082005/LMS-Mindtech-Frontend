@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { CircleCheck, Clock, PackageCheck, Rocket, Star, Target, Users } from 'lucide-react';
+import { t } from '../../../i18n/i18n.js';
 import { formatLength, formatSessions } from '../../../utils/format.js';
 import styles from './course-curriculum.module.css';
 
@@ -52,7 +53,7 @@ function ModuleCard({ item, index }) {
         <p className={styles.output}>
           <PackageCheck size={20} aria-hidden="true" />
           <span>
-            <strong>Đầu ra:</strong> {item.output}
+            <strong>{t('Đầu ra:')}</strong> {item.output}
           </span>
         </p>
       )}
@@ -70,13 +71,13 @@ export function CourseCurriculum({ course, showModules = true }) {
       <IconList
         className={styles.facts}
         items={[
-          [Users, 'Đối tượng', course.audience],
-          [Clock, 'Thời lượng', formatLength(course)],
-          [Target, 'Mục tiêu', course.objectives],
+          [Users, t('Đối tượng', { context: 'course' }), course.audience],
+          [Clock, t('Thời lượng'), formatLength(course)],
+          [Target, t('Mục tiêu'), course.objectives],
         ]}
       />
       {outcomes.length > 0 && (
-        <Block title="Chuẩn đầu ra cuối khóa">
+        <Block title={t('Chuẩn đầu ra cuối khóa')}>
           <ul className={styles.outcomes}>
             {outcomes.map((text) => (
               <li key={text}>
@@ -88,7 +89,7 @@ export function CourseCurriculum({ course, showModules = true }) {
         </Block>
       )}
       {showModules && modules.length > 0 && (
-        <Block title="Nội dung theo nhóm buổi">
+        <Block title={t('Nội dung theo nhóm buổi')}>
           <ol className={styles.modules}>
             {modules.map((item, index) => (
               <ModuleCard key={`${item.fromSession}-${item.title}`} item={item} index={index} />
@@ -97,12 +98,12 @@ export function CourseCurriculum({ course, showModules = true }) {
         </Block>
       )}
       {(foundation || nextSteps) && (
-        <Block title="Sau khóa học">
+        <Block title={t('Sau khóa học')}>
           <IconList
             className={styles.after}
             items={[
-              [Star, 'Nền tảng chính', foundation],
-              [Rocket, 'Gợi ý học tiếp', nextSteps],
+              [Star, t('Nền tảng chính'), foundation],
+              [Rocket, t('Gợi ý học tiếp'), nextSteps],
             ]}
           />
         </Block>

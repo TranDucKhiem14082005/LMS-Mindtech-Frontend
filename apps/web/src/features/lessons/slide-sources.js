@@ -1,3 +1,5 @@
+import { t } from '../../i18n/i18n.js';
+
 const MB = 1024 * 1024;
 const IMAGES = ['jpg', 'jpeg', 'png', 'webp'];
 const DOCUMENTS = ['pptx', 'pdf'];
@@ -21,10 +23,10 @@ const toItem = (file) => ({ id: `tep-${(sequence += 1)}`, file, kind: kindOf(fil
 function problemOf(file) {
   const extension = extensionOf(file);
   if (!DOCUMENTS.includes(extension) && !IMAGES.includes(extension)) {
-    return `Không dùng được tệp "${file.name}". Chọn PowerPoint (.pptx), PDF hoặc ảnh jpg, png, webp.`;
+    return t('Không dùng được tệp "{name}". Chọn PowerPoint (.pptx), PDF hoặc ảnh jpg, png, webp.', { name: file.name });
   }
   const maxMb = DOCUMENTS.includes(extension) ? MAX_DOCUMENT_MB : MAX_IMAGE_MB;
-  if (file.size > maxMb * MB) return `Tệp "${file.name}" quá lớn. Tối đa ${maxMb} MB.`;
+  if (file.size > maxMb * MB) return t('Tệp "{name}" quá lớn. Tối đa {maxMb} MB.', { name: file.name, maxMb });
   return null;
 }
 
@@ -36,15 +38,15 @@ export function addFiles(current, files) {
 
   const hasImages = current.some(({ kind }) => kind === 'images');
   if (files.some((file) => kindOf(file) !== 'images')) {
-    if (files.length > 1 || hasImages) return fail('PowerPoint và PDF chỉ tải từng tệp một. Chỉ ảnh mới ghép được nhiều tệp.');
+    if (files.length > 1 || hasImages) return fail(t('PowerPoint và PDF chỉ tải từng tệp một. Chỉ ảnh mới ghép được nhiều tệp.'));
     return { items: [toItem(files[0])], error: null };
   }
 
   // Ảnh chọn cùng lúc xếp theo tên: "2.jpg" đứng trước "10.jpg".
   const added = files.toSorted((a, b) => collator.compare(a.name, b.name)).map(toItem);
   const items = hasImages ? [...current, ...added] : added;
-  if (items.length > MAX_IMAGES) return fail(`Mỗi bài tối đa ${MAX_IMAGES} ảnh.`);
-  if (items.reduce((total, { file }) => total + file.size, 0) > MAX_TOTAL_MB * MB) return fail(`Tổng dung lượng ảnh tối đa ${MAX_TOTAL_MB} MB.`);
+  if (items.length > MAX_IMAGES) return fail(t('Mỗi bài tối đa {MAX_IMAGES} ảnh.', { MAX_IMAGES }));
+  if (items.reduce((total, { file }) => total + file.size, 0) > MAX_TOTAL_MB * MB) return fail(t('Tổng dung lượng ảnh tối đa {MAX_TOTAL_MB} MB.', { MAX_TOTAL_MB }));
   return { items, error: null };
 }
 

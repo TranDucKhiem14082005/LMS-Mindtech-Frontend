@@ -1,3 +1,5 @@
+import { t } from '../../i18n/i18n.js';
+
 const fold = (text) =>
   text
     .normalize('NFD')
@@ -5,7 +7,7 @@ const fold = (text) =>
     .replace(/đ/gi, 'd')
     .toLowerCase();
 
-export const COURSE_NEEDS = { teacher: 'Lớp chưa có giáo viên', class: 'Học sinh chưa xếp lớp' };
+export const COURSE_NEEDS = { teacher: t('Lớp chưa có giáo viên'), class: t('Học sinh chưa xếp lớp') };
 const NEED_COUNTS = { teacher: 'classesWithoutTeacher', class: 'unassignedCount' };
 export const needsOf = (courses) => Object.entries(COURSE_NEEDS).filter(([need]) => courses.some((course) => course[NEED_COUNTS[need]] > 0));
 
@@ -25,10 +27,10 @@ export function gradeOptions(courses) {
   const grades = courses.flatMap(({ gradeFrom, gradeTo }) => [gradeFrom, gradeTo]).filter(Boolean);
   if (grades.length === 0) return [];
   const first = Math.min(...grades);
-  return Array.from({ length: Math.max(...grades) - first + 1 }, (_, index) => [String(first + index), `Lớp ${first + index}`]);
+  return Array.from({ length: Math.max(...grades) - first + 1 }, (_, index) => [String(first + index), t('Lớp {first}', { first: first + index })]);
 }
 
-export const NO_PROGRAM = { id: null, name: 'Chưa xếp chương trình', description: 'Chọn chương trình ở trang sửa khóa học để xếp thứ tự học.' };
+export const NO_PROGRAM = { id: null, name: t('Chưa xếp chương trình'), description: t('Chọn chương trình ở trang sửa khóa học để xếp thứ tự học.') };
 
 // Landing chỉ hiện khóa đang hoạt động và công khai.
 export const isOnLanding = ({ status, isPublic }) => status === 'active' && isPublic;

@@ -7,7 +7,10 @@
     "./*.css": "./*.css",
     "./images/*": "./images/*",
     "./course-image-name.js": "./course-image-name.js",
-    "./site-content.js": "./site-content.js"
+    "./site-content.js": "./site-content.js",
+    "./display.js": "./display.js",
+    "./i18n.js": "./i18n.js",
+    "./site-content-en.js": "./site-content-en.js"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.0.0",

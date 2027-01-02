@@ -289,6 +289,13 @@ function mapTexts(value, change, field) {
   return value;
 }
 
+// Các câu cần dịch của một trang, mỗi câu một lần, theo thứ tự trên trang.
+export function siteTextsOf(content) {
+  const texts = new Set();
+  mapTexts(content, (text) => texts.add(text));
+  return [...texts];
+}
+
 export const translationKey = (page) => `${page}:en`;
 
 // Bản dịch gắn với chính câu tiếng Việt, nên đổi thứ tự hay thêm mục không làm lệch; câu chưa dịch thì giữ tiếng Việt.

@@ -1,13 +1,14 @@
 import { ChevronDown } from 'lucide-react';
 import { CourseCurriculum, hasCurriculum } from './course-curriculum.jsx';
 import styles from './course-info.module.css';
+import { t } from '../../../i18n/i18n.js';
 
 export const COURSE_PARTS = [
-  ['description', 'Mô tả'],
-  ['objectives', 'Mục tiêu'],
-  ['audience', 'Đối tượng phù hợp'],
-  ['prerequisites', 'Yêu cầu đầu vào'],
-  ['overview', 'Nội dung tổng quan'],
+  ['description', t('Mô tả')],
+  ['objectives', t('Mục tiêu')],
+  ['audience', t('Đối tượng phù hợp')],
+  ['prerequisites', t('Yêu cầu đầu vào')],
+  ['overview', t('Nội dung tổng quan')],
 ];
 const IN_CURRICULUM = ['objectives', 'audience'];
 
@@ -22,7 +23,7 @@ export function CourseInfo({ course }) {
   return (
     <details className={styles.info}>
       <summary className={styles.summary}>
-        Giới thiệu khóa học
+        {t('Giới thiệu khóa học')}
         <ChevronDown size={24} aria-hidden="true" />
       </summary>
       <div className={styles.parts}>

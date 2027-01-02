@@ -1,6 +1,7 @@
 import { Clock, Facebook, Instagram, Mail, MapPin, MessageCircle, MessagesSquare, Music2, Phone, Youtube } from 'lucide-react';
 import { phoneHref } from '../lib/content.js';
 import { iconOf } from '../lib/icons.js';
+import { t } from '../lib/language.js';
 import { splitSocial } from '../lib/social.js';
 import { Picture } from './picture.jsx';
 import { SiteLink } from './site-link.jsx';
@@ -46,7 +47,7 @@ export function SiteFooter({ general, layout }) {
           </span>
           {slogan && <p className={styles.preLine}>{slogan}</p>}
           {social.length > 0 && (
-            <nav aria-label="Mạng xã hội" className={styles.social}>
+            <nav aria-label={t('Mạng xã hội')} className={styles.social}>
               <Title>{socialTitle}</Title>
               <ul className={styles.socialList}>
                 {social.map((item, index) => <SocialLink key={index} {...item} />)}

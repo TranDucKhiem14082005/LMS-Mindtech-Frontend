@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { useApiMutation } from '../hooks/use-api-mutation.js';
+import { t } from '../i18n/i18n.js';
 import { cx } from '../utils/class-names.js';
 import { FieldError } from './fields.jsx';
 import { ProgressBar } from './progress-bar.jsx';
@@ -18,8 +19,8 @@ export const ASSET_RULES = [
 export function checkFile(file, rules) {
   const extension = file.name.split('.').pop().toLowerCase();
   const rule = rules.find(({ extensions }) => extensions.includes(extension));
-  if (!rule) return `Không hỗ trợ loại tệp này. Chọn: ${rules.flatMap(({ extensions }) => extensions).join(', ')}.`;
-  if (file.size > rule.maxMb * MB) return `Tệp quá lớn. Tối đa ${rule.maxMb} MB.`;
+  if (!rule) return t('Không hỗ trợ loại tệp này. Chọn: {rules}.', { rules: rules.flatMap(({ extensions }) => extensions).join(', ') });
+  if (file.size > rule.maxMb * MB) return t('Tệp quá lớn. Tối đa {maxMb} MB.', { maxMb: rule.maxMb });
   return null;
 }
 
@@ -54,7 +55,7 @@ export function FileUpload({ label, hint, rules, upload, invalidate, successMess
     event.preventDefault();
     setIsOver(false);
     if (event.dataTransfer.files.length > 1) {
-      setLocalError('Mỗi lần chỉ thả một tệp.');
+      setLocalError(t('Mỗi lần chỉ thả một tệp.'));
       return;
     }
     start(event.dataTransfer.files[0]);
@@ -88,12 +89,12 @@ export function FileUpload({ label, hint, rules, upload, invalidate, successMess
         <Upload size={20} aria-hidden="true" />
         {label}
       </label>
-      <p className={styles.drop}>hoặc kéo tệp thả vào đây</p>
+      <p className={styles.drop}>{t('hoặc kéo tệp thả vào đây')}</p>
       <p id={`${id}-hint`} className={styles.hint}>
         {hint}
       </p>
       {mutation.isPending && (
-        <ProgressBar label="Đang tải tệp lên" value={progress} max={100} text={progress < 100 ? `Đang tải ${progress}%` : 'Đang xử lý...'} />
+        <ProgressBar label={t('Đang tải tệp lên')} value={progress} max={100} text={progress < 100 ? t('Đang tải {progress}%', { progress }) : t('Đang xử lý...')} />
       )}
       <FieldError id={`${id}-error`}>{error}</FieldError>
     </div>

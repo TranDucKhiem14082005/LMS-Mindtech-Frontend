@@ -2,16 +2,9 @@ import '@mindtech/design-tokens/fonts.css';
 import '@mindtech/design-tokens/tokens.css';
 import '@mindtech/design-tokens/base.css';
 import './styles/global.css';
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { createBrowserRouter } from 'react-router-dom';
-import { App } from './app.jsx';
-import { routes } from './routes/routes.jsx';
+import { loadLanguage } from './i18n/i18n.js';
 
-const router = createBrowserRouter(routes, { basename: '/app' });
+const start = () => import('./start.jsx');
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App router={router} />
-  </StrictMode>,
-);
+// Không tải được từ điển thì vẫn mở app bằng tiếng Việt.
+loadLanguage().then(start, start);

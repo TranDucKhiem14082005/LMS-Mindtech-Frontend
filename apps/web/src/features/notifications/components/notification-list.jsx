@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { IconButton } from '../../../components/button.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { useAuth } from '../../auth/hooks/auth-provider.jsx';
@@ -34,13 +35,13 @@ export function NotificationList({ items, onNavigate }) {
               <span className={styles.text}>
                 <span className={styles.title}>
                   {title}
-                  {isUnread && <span className={styles.new}>Mới</span>}
+                  {isUnread && <span className={styles.new}>{t('Mới')}</span>}
                 </span>
                 <span>{detail}</span>
                 <span className={styles.time}>{formatDateTime(item.createdAt)}</span>
               </span>
             </Link>
-            <IconButton icon={Trash2} label={`Xóa thông báo: ${title}, ${detail}`} disabled={remove.isPending} onClick={() => remove.mutate(item.id)} />
+            <IconButton icon={Trash2} label={t('Xóa thông báo: {title}, {detail}', { title, detail })} disabled={remove.isPending} onClick={() => remove.mutate(item.id)} />
           </li>
         );
       })}

@@ -8,6 +8,7 @@ import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { useListQuery } from '../../../hooks/use-list-query.js';
+import { t } from '../../../i18n/i18n.js';
 import { listCourses } from '../../courses/api/courses-api.js';
 import { createConsultation, updateConsultation } from '../api/consultations-api.js';
 
@@ -26,10 +27,10 @@ const FIELDS = Object.keys(toValues());
 
 function problems({ parentName, studentName, phone, email }) {
   return {
-    parentName: !parentName.trim() && 'Nhập tên phụ huynh.',
-    studentName: !studentName.trim() && 'Nhập tên học sinh.',
-    phone: phone.trim() ? !PHONE.test(phone.trim()) && 'Số điện thoại không hợp lệ.' : 'Nhập số điện thoại.',
-    email: email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim()) && 'Email không đúng định dạng.',
+    parentName: !parentName.trim() && t('Nhập tên phụ huynh.'),
+    studentName: !studentName.trim() && t('Nhập tên học sinh.'),
+    phone: phone.trim() ? !PHONE.test(phone.trim()) && t('Số điện thoại không hợp lệ.') : t('Nhập số điện thoại.'),
+    email: email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim()) && t('Email không đúng định dạng.'),
   };
 }
 
@@ -40,7 +41,7 @@ export function ConsultationFormDialog({ request, onClose }) {
   const mutation = useApiMutation((body) => (isNew ? createConsultation(body) : updateConsultation(request.id, body)), {
     invalidate: ['consultations', 'dashboard'],
     toastError: false,
-    successMessage: (saved) => (isNew ? `Đã thêm đăng ký học thử của ${saved.parentName}.` : `Đã lưu đăng ký học thử của ${saved.parentName}.`),
+    successMessage: (saved) => (isNew ? t('Đã thêm đăng ký học thử của {parentName}.', { parentName: saved.parentName }) : t('Đã lưu đăng ký học thử của {parentName}.', { parentName: saved.parentName })),
     onSuccess: onClose,
   });
   const errors = useFormErrors(mutation.error, FIELDS);
@@ -56,24 +57,24 @@ export function ConsultationFormDialog({ request, onClose }) {
   };
 
   return (
-    <Dialog title={isNew ? 'Thêm đăng ký học thử' : 'Sửa đăng ký học thử'} onClose={onClose} busy={mutation.isPending} wide>
+    <Dialog title={isNew ? t('Thêm đăng ký học thử') : t('Sửa đăng ký học thử')} onClose={onClose} busy={mutation.isPending} wide>
       <Form onSubmit={submit} errors={errors.fields}>
         <Alert tone="error">{errors.form}</Alert>
         <div className={formStyles.grid}>
-          <TextField label="Tên phụ huynh" required maxLength={100} autoComplete="off" error={errors.fields.parentName} {...bind('parentName')} />
-          <TextField label="Tên học sinh" required maxLength={100} autoComplete="off" error={errors.fields.studentName} {...bind('studentName')} />
-          <TextField label="Số điện thoại" type="tel" required autoComplete="off" error={errors.fields.phone} {...bind('phone')} />
-          <TextField label="Email" type="email" autoComplete="off" error={errors.fields.email} {...bind('email')} />
+          <TextField label={t('Tên phụ huynh')} required maxLength={100} autoComplete="off" error={errors.fields.parentName} {...bind('parentName')} />
+          <TextField label={t('Tên học sinh')} required maxLength={100} autoComplete="off" error={errors.fields.studentName} {...bind('studentName')} />
+          <TextField label={t('Số điện thoại')} type="tel" required autoComplete="off" error={errors.fields.phone} {...bind('phone')} />
+          <TextField label={t('Email')} type="email" autoComplete="off" error={errors.fields.email} {...bind('email')} />
         </div>
-        <SelectField label="Khóa quan tâm" options={[['', 'Cần tư vấn'], ...options]} error={errors.fields.courseId} {...bind('courseId')} />
-        <TextareaField label="Lời nhắn" maxLength={2000} error={errors.fields.message} {...bind('message')} />
-        <TextareaField label="Ghi chú của trung tâm" maxLength={2000} error={errors.fields.note} {...bind('note')} />
+        <SelectField label={t('Khóa quan tâm')} options={[['', t('Cần tư vấn')], ...options]} error={errors.fields.courseId} {...bind('courseId')} />
+        <TextareaField label={t('Lời nhắn')} maxLength={2000} error={errors.fields.message} {...bind('message')} />
+        <TextareaField label={t('Ghi chú của trung tâm')} maxLength={2000} error={errors.fields.note} {...bind('note')} />
         <DialogActions>
           <Button onClick={onClose} disabled={mutation.isPending}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button type="submit" variant="primary" loading={mutation.isPending} disabled={!isNew && !isDirty}>
-            {isNew ? 'Thêm đăng ký' : 'Lưu thay đổi'}
+            {isNew ? t('Thêm đăng ký') : t('Lưu thay đổi')}
           </Button>
         </DialogActions>
       </Form>

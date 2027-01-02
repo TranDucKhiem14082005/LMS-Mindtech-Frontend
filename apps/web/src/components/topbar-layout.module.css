@@ -90,11 +90,20 @@
 
 /* Logo và nhóm tài khoản nằm chung một hàng trên điện thoại. */
 @media (max-width: 480px) {
-  .home img {
-    height: 40px;
+  .inner {
+    column-gap: 4px;
+    padding-inline: 8px;
+  }
+}
+
+/* Máy rất nhỏ: menu đã có Trang chủ nên bỏ logo để các nút vừa một hàng. */
+@media (max-width: 343px) {
+  .home {
+    display: none;
   }
 
-  .home img + span {
-    display: none;
+  .inner > :last-child {
+    flex: 1;
+    justify-content: space-between;
   }
 }

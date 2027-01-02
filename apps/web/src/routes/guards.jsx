@@ -1,12 +1,13 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { ErrorState, Loading } from '../components/states.jsx';
 import { useAuth } from '../features/auth/hooks/auth-provider.jsx';
+import { t } from '../i18n/i18n.js';
 import { NoAccessPage } from '../pages/no-access-page.jsx';
 import { homeOf } from '../utils/role-paths.js';
 
 function useSessionGate() {
   const { status, user, error, refresh } = useAuth();
-  if (status === 'loading') return { user, pending: <Loading label="Đang mở MindTech LMS..." /> };
+  if (status === 'loading') return { user, pending: <Loading label={t('Đang mở MindTech LMS...')} /> };
   if (status === 'error') return { user, pending: <ErrorState error={error} onRetry={refresh} /> };
   return { user, pending: null };
 }

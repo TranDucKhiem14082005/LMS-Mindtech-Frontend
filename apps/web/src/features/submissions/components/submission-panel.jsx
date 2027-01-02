@@ -8,6 +8,7 @@ import { Form } from '../../../components/form.jsx';
 import { QueryView } from '../../../components/states.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
+import { t } from '../../../i18n/i18n.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { saveDraft, submitWork } from '../api/submissions-api.js';
 import { useDraftSaver } from '../hooks/use-draft-saver.js';
@@ -21,7 +22,7 @@ import styles from './submissions.module.css';
 
 export const SUBMISSION_ANCHOR = 'nop-san-pham';
 const SUBMITTED = ['submission', 'lesson', 'lessons', 'course', 'courses', 'progress', 'dashboard'];
-const DRAFT_NOTES = { idle: 'Phần em đang làm được tự lưu.', saving: 'Đang lưu...', saved: 'Đã lưu phần đang làm.', failed: 'Chưa lưu được, hệ thống sẽ thử lại khi em gõ tiếp hoặc nộp bài.' };
+const DRAFT_NOTES = { idle: t('Phần em đang làm được tự lưu.'), saving: t('Đang lưu...'), saved: t('Đã lưu phần đang làm.'), failed: t('Chưa lưu được, hệ thống sẽ thử lại khi em gõ tiếp hoặc nộp bài.') };
 
 function SubmissionForm({ lessonId, items, draft }) {
   const answerOf = new Map(draft?.answers.map((answer) => [answer.itemId, answer]));
@@ -35,14 +36,14 @@ function SubmissionForm({ lessonId, items, draft }) {
       await saver.settle();
       return submitWork(lessonId, items.filter(({ type }) => type === 'text').map(({ id }) => ({ itemId: id, text: textOf(id) })));
     },
-    { invalidate: SUBMITTED, toastError: false, successMessage: 'Em đã nộp sản phẩm.' },
+    { invalidate: SUBMITTED, toastError: false, successMessage: t('Em đã nộp sản phẩm.') },
   );
   const errors = useFormErrors(mutation.error, items.map(({ id }) => id));
   const isUploading = busyItems.length > 0;
   const submit = () => {
     const problems = items.map(({ id, type, isRequired }) => {
       if (!isRequired) return [id, false];
-      return [id, type === 'text' ? !textOf(id).trim() && 'Em chưa trả lời câu này.' : filesOf(id).length === 0 && 'Em chưa nộp tệp cho mục này.'];
+      return [id, type === 'text' ? !textOf(id).trim() && t('Em chưa trả lời câu này.') : filesOf(id).length === 0 && t('Em chưa nộp tệp cho mục này.')];
     });
     if (errors.check(Object.fromEntries(problems))) mutation.mutate();
   };
@@ -85,10 +86,10 @@ function SubmissionForm({ lessonId, items, draft }) {
       <Alert tone="error">{errors.form}</Alert>
       <div className={styles.submit}>
         <Button type="submit" variant="primary" size="large" icon={Send} loading={mutation.isPending} disabled={isUploading}>
-          Nộp sản phẩm
+          {t('Nộp sản phẩm')}
         </Button>
         <p className={styles.detail} role="status">
-          {isUploading ? 'Đợi tệp tải xong rồi nộp nhé.' : DRAFT_NOTES[saver.status]}
+          {isUploading ? t('Đợi tệp tải xong rồi nộp nhé.') : DRAFT_NOTES[saver.status]}
         </p>
       </div>
     </Form>
@@ -102,13 +103,13 @@ function Submitted({ lessonId, submission }) {
     <>
       <div className={styles.state}>
         <SubmissionBadge submission={submission} />
-        <span className={styles.detail}>Nộp {formatDateTime(submission.submittedAt)}</span>
+        <span className={styles.detail}>{t('Nộp {submittedAt}', { submittedAt: formatDateTime(submission.submittedAt) })}</span>
       </div>
       <SubmissionComment submission={submission} />
       <SubmissionAnswers answers={submission.answers} />
       <div>
         <Button variant={isRedo ? 'primary' : 'secondary'} size="large" icon={RotateCcw} loading={restart.isPending} onClick={() => restart.mutate()}>
-          {isRedo ? 'Sửa và nộp lại' : 'Nộp lại bài khác'}
+          {isRedo ? t('Sửa và nộp lại') : t('Nộp lại bài khác')}
         </Button>
       </div>
     </>
@@ -123,9 +124,9 @@ function PanelBody({ lessonId, data: { isEnabled, items, draft, submissions } })
     <>
       {isEditing ? (
         <>
-          {latest?.status === 'redo' && <Alert tone="warning">Giáo viên muốn em làm lại. Em xem nhận xét, sửa rồi nộp lại nhé.</Alert>}
+          {latest?.status === 'redo' && <Alert tone="warning">{t('Giáo viên muốn em làm lại. Em xem nhận xét, sửa rồi nộp lại nhé.')}</Alert>}
           {latest && <SubmissionComment submission={latest} />}
-          {latest && <p className={styles.detail}>Bài em đã nộp vẫn được giữ cho tới khi em nộp bài mới.</p>}
+          {latest && <p className={styles.detail}>{t('Bài em đã nộp vẫn được giữ cho tới khi em nộp bài mới.')}</p>}
           <SubmissionForm key={latest?.id ?? 'first'} lessonId={lessonId} items={items} draft={draft} />
         </>
       ) : (
@@ -133,7 +134,7 @@ function PanelBody({ lessonId, data: { isEnabled, items, draft, submissions } })
       )}
       {past.length > 0 && (
         <div>
-          <h3 className={styles.subheading}>Các lần đã nộp</h3>
+          <h3 className={styles.subheading}>{t('Các lần đã nộp')}</h3>
           <SubmissionHistory submissions={past} />
         </div>
       )}
@@ -159,7 +160,7 @@ export function SubmissionPanel({ lessonId }) {
         <span className={styles.circle}>
           <PackageCheck size={24} aria-hidden="true" />
         </span>
-        Nộp sản phẩm
+        {t('Nộp sản phẩm')}
       </h2>
       <QueryView query={query}>{(data) => <PanelBody lessonId={lessonId} data={data} />}</QueryView>
     </section>

@@ -5,6 +5,7 @@ import { Alert } from '../../../components/alert.jsx';
 import { Button } from '../../../components/button.jsx';
 import { Section } from '../../../components/section.jsx';
 import { QueryView } from '../../../components/states.jsx';
+import { rich, t } from '../../../i18n/i18n.js';
 import { formatPeriod } from '../../../utils/format.js';
 import { ClassFormDialog } from '../../classes/components/class-form-dialog.jsx';
 import { formatFullDay } from '../calendar-dates.js';
@@ -16,7 +17,7 @@ import { WeeklySlots } from './weekly-slots.jsx';
 import { WeeklyScheduleDialog } from './weekly-schedule-dialog.jsx';
 import styles from './class-schedule.module.css';
 
-const describe = ({ course, teachers }) => ({ title: course.name, lines: [teachers.length > 0 ? `Giáo viên: ${teachers.join(', ')}` : 'Chưa có giáo viên'] });
+const describe = ({ course, teachers }) => ({ title: course.name, lines: [teachers.length > 0 ? t('Giáo viên: {teachers}', { teachers: teachers.join(', ') }) : t('Chưa có giáo viên')] });
 
 function Viewers({ teachers, onEdit }) {
   if (teachers.length > 0) {
@@ -24,16 +25,16 @@ function Viewers({ teachers, onEdit }) {
       <p className={styles.viewers}>
         <UserCheck size={20} aria-hidden="true" />
         <span>
-          Lịch hiện cho giáo viên <strong>{teachers.map(({ fullName }) => fullName).join(', ')}</strong> và học sinh của lớp.
+          {rich('Lịch hiện cho giáo viên {names} và học sinh của lớp.', { names: <strong>{teachers.map(({ fullName }) => fullName).join(', ')}</strong> })}
         </span>
       </p>
     );
   }
   return (
     <Alert tone="warning">
-      <strong>Lớp chưa có giáo viên nên chưa ai thấy lịch dạy.</strong> Chọn giáo viên cho lớp, lịch sẽ hiện ngay ở tài khoản của họ.
+      <strong>{t('Lớp chưa có giáo viên nên chưa ai thấy lịch dạy.')}</strong> {t('Chọn giáo viên cho lớp, lịch sẽ hiện ngay ở tài khoản của họ.')}
       <div className={styles.alertAction}>
-        <Button onClick={onEdit}>Chọn giáo viên</Button>
+        <Button onClick={onEdit}>{t('Chọn giáo viên')}</Button>
       </div>
     </Alert>
   );
@@ -59,17 +60,17 @@ export function ClassSchedule({ courseClass }) {
 
   const renderActions = (session) => (
     <ActionMenu
-      label={`Thao tác: buổi ${formatFullDay(session.date)}, ${session.startTime}`}
+      label={t('Thao tác: buổi {date}, {startTime}', { date: formatFullDay(session.date), startTime: session.startTime })}
       items={
         session.status === 'extra'
           ? [
-              { label: 'Sửa buổi bù', icon: Pencil, onSelect: () => open('edit', session) },
-              { label: 'Xóa buổi bù', icon: Trash2, danger: true, onSelect: () => open('remove', session) },
+              { label: t('Sửa buổi bù'), icon: Pencil, onSelect: () => open('edit', session) },
+              { label: t('Xóa buổi bù'), icon: Trash2, danger: true, onSelect: () => open('remove', session) },
             ]
           : [
-              { label: session.status === 'cancelled' ? 'Dời sang ngày khác' : 'Đổi buổi', icon: CalendarClock, onSelect: () => open('move', session) },
-              session.status !== 'cancelled' && { label: 'Cho nghỉ', icon: Ban, onSelect: () => open('cancel', session) },
-              session.status !== 'scheduled' && { label: 'Về lịch cũ', icon: RotateCcw, onSelect: () => open('remove', session) },
+              { label: session.status === 'cancelled' ? t('Dời sang ngày khác') : t('Đổi buổi'), icon: CalendarClock, onSelect: () => open('move', session) },
+              session.status !== 'cancelled' && { label: t('Cho nghỉ'), icon: Ban, onSelect: () => open('cancel', session) },
+              session.status !== 'scheduled' && { label: t('Về lịch cũ'), icon: RotateCcw, onSelect: () => open('remove', session) },
             ]
       }
     />
@@ -80,36 +81,36 @@ export function ClassSchedule({ courseClass }) {
       {({ slots }) => (
         <>
           <Section
-            title="Giờ học mỗi tuần"
-            description={isFinished ? 'Lớp đã kết thúc nên không đổi được lịch.' : formatPeriod(courseClass)}
+            title={t('Giờ học mỗi tuần')}
+            description={isFinished ? t('Lớp đã kết thúc nên không đổi được lịch.') : formatPeriod(courseClass)}
             actions={
               !isFinished &&
               startDate && (
                 <Button variant={slots.length ? 'secondary' : 'primary'} icon={Pencil} onClick={() => open('weekly')}>
-                  {slots.length ? 'Sửa giờ học' : 'Đặt giờ học'}
+                  {slots.length ? t('Sửa giờ học') : t('Đặt giờ học')}
                 </Button>
               )
             }
           >
             {!startDate && !isFinished ? (
               <Alert tone="warning">
-                <strong>Lớp chưa có ngày khai giảng.</strong> Nhập ngày khai giảng rồi mới đặt được giờ học.
+                <strong>{t('Lớp chưa có ngày khai giảng.')}</strong> {t('Nhập ngày khai giảng rồi mới đặt được giờ học.')}
                 <div className={styles.alertAction}>
-                  <Button onClick={() => setIsEditingClass(true)}>Nhập ngày khai giảng</Button>
+                  <Button onClick={() => setIsEditingClass(true)}>{t('Nhập ngày khai giảng')}</Button>
                 </div>
               </Alert>
             ) : (
-              <WeeklySlots slots={slots} emptyText="Chưa đặt giờ học. Đặt xong, lịch tự hiện các buổi cho giáo viên và học sinh của lớp." />
+              <WeeklySlots slots={slots} emptyText={t('Chưa đặt giờ học. Đặt xong, lịch tự hiện các buổi cho giáo viên và học sinh của lớp.')} />
             )}
             {!isFinished && <Viewers teachers={teachers} onEdit={() => setIsEditingClass(true)} />}
           </Section>
           <Section
-            title="Lịch các buổi"
-            description={isFinished ? undefined : 'Chọn ngày, rồi mở menu của buổi học để đổi buổi hoặc cho nghỉ.'}
+            title={t('Lịch các buổi')}
+            description={isFinished ? undefined : t('Chọn ngày, rồi mở menu của buổi học để đổi buổi hoặc cho nghỉ.')}
             actions={
               !isFinished && (
                 <Button icon={CalendarPlus} onClick={() => open('add', { date: state.date, startTime: slots[0]?.startTime ?? '', endTime: slots[0]?.endTime ?? '', note: '' })}>
-                  Thêm buổi bù
+                  {t('Thêm buổi bù')}
                 </Button>
               )
             }

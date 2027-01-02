@@ -9,6 +9,20 @@
   height: 48px;
 }
 
+/* Điện thoại nhường chỗ cho nút ngôn ngữ và sáng, tối: chỉ giữ biểu tượng ở đầu logo. */
+@media (max-width: 480px) {
+  .markOnPhone .logo {
+    width: 42px;
+    height: 44px;
+    object-fit: cover;
+    object-position: left;
+  }
+
+  .markOnPhone .suffix {
+    display: none;
+  }
+}
+
 .suffix {
   padding: 2px 8px;
   border-radius: var(--radius-control);

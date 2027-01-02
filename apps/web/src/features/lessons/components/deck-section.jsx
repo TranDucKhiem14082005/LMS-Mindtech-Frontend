@@ -15,6 +15,7 @@ import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
 import { useReorder } from '../../../hooks/use-reorder.js';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { addDeck, deckPdfUrl, deleteDeck, orderDecks, renameDeck, replaceDeck, retryDeck } from '../api/lessons-api.js';
 import styles from './deck-section.module.css';
@@ -23,20 +24,20 @@ import rowStyles from './lesson-rows.module.css';
 import { SlideUploadForm } from './slide-upload-form.jsx';
 
 const KINDS = {
-  pptx: { icon: Presentation, label: 'PowerPoint' },
-  pdf: { icon: FileText, label: 'PDF' },
-  images: { icon: Images, label: 'Ảnh' },
+  pptx: { icon: Presentation, label: t('PowerPoint') },
+  pdf: { icon: FileText, label: t('PDF') },
+  images: { icon: Images, label: t('Ảnh') },
 };
 const SECTIONS = {
   content: {
-    title: 'Tệp nội dung học',
-    description: 'Học sinh xem từng trang ngay trong bài để học. Nằm ở đầu bài học.',
-    empty: 'Chưa có tệp. Thêm PowerPoint, PDF hoặc ảnh làm bài giảng.',
+    title: t('Tệp nội dung học'),
+    description: t('Học sinh xem từng trang ngay trong bài để học. Nằm ở đầu bài học.'),
+    empty: t('Chưa có tệp. Thêm PowerPoint, PDF hoặc ảnh làm bài giảng.'),
   },
   practice: {
-    title: 'Tệp thực hành',
-    description: 'Học sinh xem, in hoặc tải về để làm theo. Nằm ở phần Thực hành của bài học.',
-    empty: 'Chưa có tệp. Thêm hướng dẫn lắp ráp, phiếu bài tập dạng PDF, PowerPoint hoặc ảnh.',
+    title: t('Tệp thực hành'),
+    description: t('Học sinh xem, in hoặc tải về để làm theo. Nằm ở phần Thực hành của bài học.'),
+    empty: t('Chưa có tệp. Thêm hướng dẫn lắp ráp, phiếu bài tập dạng PDF, PowerPoint hoặc ảnh.'),
   },
 };
 const CHANGED = ['lesson', 'lessons'];
@@ -45,13 +46,13 @@ const nameOf = ({ name }) => name;
 function AddDialog({ lessonId, section, onClose }) {
   const [isBusy, setIsBusy] = useState(false);
   return (
-    <Dialog title={`Thêm ${SECTIONS[section].title.toLowerCase()}`} onClose={onClose} busy={isBusy} wide>
+    <Dialog title={t('Thêm {name}', { name: SECTIONS[section].title.toLowerCase() })} onClose={onClose} busy={isBusy} wide>
       <SlideUploadForm
-        nameField={{ label: 'Tên hiển thị', hint: 'Học sinh thấy tên này trong bài học.' }}
-        submitLabel="Thêm vào bài"
+        nameField={{ label: t('Tên hiển thị'), hint: t('Học sinh thấy tên này trong bài học.') }}
+        submitLabel={t('Thêm vào bài')}
         upload={(files, options) => addDeck(lessonId, section, files, options)}
         invalidate={CHANGED}
-        successMessage="Đã thêm tệp, đang chuyển đổi."
+        successMessage={t('Đã thêm tệp, đang chuyển đổi.')}
         onBusyChange={setIsBusy}
         onDone={onClose}
         onCancel={onClose}
@@ -63,13 +64,13 @@ function AddDialog({ lessonId, section, onClose }) {
 function ReplaceDialog({ deck, onClose }) {
   const [isBusy, setIsBusy] = useState(false);
   return (
-    <Dialog title={`Thay tệp: ${deck.name}`} onClose={onClose} busy={isBusy} wide>
-      {deck.count > 0 && <Alert>Học sinh vẫn xem được bản cũ cho tới khi bản mới chuyển đổi xong.</Alert>}
+    <Dialog title={t('Thay tệp: {name}', { name: deck.name })} onClose={onClose} busy={isBusy} wide>
+      {deck.count > 0 && <Alert>{t('Học sinh vẫn xem được bản cũ cho tới khi bản mới chuyển đổi xong.')}</Alert>}
       <SlideUploadForm
-        submitLabel="Thay tệp"
+        submitLabel={t('Thay tệp')}
         upload={(files, options) => replaceDeck(deck.id, files, options)}
         invalidate={CHANGED}
-        successMessage="Đã thay tệp, đang chuyển đổi."
+        successMessage={t('Đã thay tệp, đang chuyển đổi.')}
         onBusyChange={setIsBusy}
         onDone={onClose}
         onCancel={onClose}
@@ -83,21 +84,21 @@ function RenameDialog({ deck, onClose }) {
   const mutation = useApiMutation(() => renameDeck(deck.id, values.name.trim()), {
     invalidate: CHANGED,
     toastError: false,
-    successMessage: 'Đã đổi tên tệp.',
+    successMessage: t('Đã đổi tên tệp.'),
     onSuccess: onClose,
   });
   const errors = useFormErrors(mutation.error, ['name']);
   return (
-    <Dialog title="Đổi tên tệp" onClose={onClose} busy={mutation.isPending}>
-      <Form errors={errors.fields} onSubmit={() => errors.check({ name: !values.name.trim() && 'Nhập tên tệp.' }) && mutation.mutate()}>
+    <Dialog title={t('Đổi tên tệp')} onClose={onClose} busy={mutation.isPending}>
+      <Form errors={errors.fields} onSubmit={() => errors.check({ name: !values.name.trim() && t('Nhập tên tệp.') }) && mutation.mutate()}>
         <Alert tone="error">{errors.form}</Alert>
-        <TextField label="Tên hiển thị" required maxLength={200} error={errors.fields.name} {...bind('name')} />
+        <TextField label={t('Tên hiển thị')} required maxLength={200} error={errors.fields.name} {...bind('name')} />
         <DialogActions>
           <Button onClick={onClose} disabled={mutation.isPending}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button type="submit" variant="primary" loading={mutation.isPending}>
-            Lưu
+            {t('Lưu')}
           </Button>
         </DialogActions>
       </Form>
@@ -106,11 +107,11 @@ function RenameDialog({ deck, onClose }) {
 }
 
 function DeckStatus({ deck }) {
-  if (deck.status === 'processing') return <Badge icon={LoaderCircle}>Đang chuyển đổi</Badge>;
+  if (deck.status === 'processing') return <Badge icon={LoaderCircle}>{t('Đang chuyển đổi')}</Badge>;
   if (deck.status === 'failed') {
     return (
       <Badge tone="error" icon={CircleAlert}>
-        Lỗi chuyển đổi
+        {t('Lỗi chuyển đổi')}
       </Badge>
     );
   }
@@ -127,7 +128,7 @@ function DeckList({ lesson, section, decks }) {
     nameOf,
     merge: (current, ordered) => ({ ...current, slideDecks: [...current.slideDecks.filter((deck) => deck.section !== section), ...ordered] }),
   });
-  const retry = useApiMutation((deck) => retryDeck(deck.id), { invalidate: CHANGED, successMessage: 'Đang chuyển đổi lại.' });
+  const retry = useApiMutation((deck) => retryDeck(deck.id), { invalidate: CHANGED, successMessage: t('Đang chuyển đổi lại.') });
   return (
     <>
       <p className="sr-only" aria-live="polite">
@@ -148,7 +149,7 @@ function DeckList({ lesson, section, decks }) {
                   <p className={styles.name}>{deck.name}</p>
                   <p className={rowStyles.detail}>
                     {label}
-                    {deck.count > 0 && `, ${deck.count} trang`}. Tệp gốc: {deck.sourceName}
+                    {deck.count > 0 && t(', {count} trang', { count: deck.count })}{t('. Tệp gốc: {sourceName}', { sourceName: deck.sourceName })}
                   </p>
                 </div>
                 <div className={rowStyles.tags} aria-live="polite">
@@ -158,13 +159,13 @@ function DeckList({ lesson, section, decks }) {
               <div className={cx(rowStyles.side, rowStyles.flush)}>
                 <ReorderButtons id={deck.id} name={deck.name} index={index} count={decks.length} onMove={move} />
                 <ActionMenu
-                  label={`Thao tác: ${deck.name}`}
+                  label={t('Thao tác: {name}', { name: deck.name })}
                   items={[
-                    deck.count > 0 && { label: 'Xem trước', icon: Eye, onSelect: open('view') },
-                    deck.canPrint && { label: 'Mở để in', icon: Printer, onSelect: () => window.open(deckPdfUrl(deck.id), '_blank', 'noopener') },
-                    { label: 'Đổi tên', icon: Pencil, onSelect: open('rename') },
-                    { label: 'Thay tệp', icon: Replace, onSelect: open('replace') },
-                    { label: 'Xóa', icon: Trash2, danger: true, onSelect: open('delete') },
+                    deck.count > 0 && { label: t('Xem trước'), icon: Eye, onSelect: open('view') },
+                    deck.canPrint && { label: t('Mở để in'), icon: Printer, onSelect: () => window.open(deckPdfUrl(deck.id), '_blank', 'noopener') },
+                    { label: t('Đổi tên'), icon: Pencil, onSelect: open('rename') },
+                    { label: t('Thay tệp'), icon: Replace, onSelect: open('replace') },
+                    { label: t('Xóa'), icon: Trash2, danger: true, onSelect: open('delete') },
                   ]}
                 />
               </div>
@@ -173,10 +174,10 @@ function DeckList({ lesson, section, decks }) {
                   <p>{deck.errorMessage}</p>
                   <div className={styles.fixes}>
                     <Button icon={RotateCw} loading={retry.isPending} onClick={() => retry.mutate(deck)}>
-                      Thử lại
+                      {t('Thử lại')}
                     </Button>
                     <Button icon={Replace} onClick={open('replace')}>
-                      Thay tệp khác
+                      {t('Thay tệp khác')}
                     </Button>
                   </div>
                 </Alert>
@@ -193,8 +194,8 @@ function DeckList({ lesson, section, decks }) {
       {dialog === 'rename' && <RenameDialog deck={target} onClose={close} />}
       {dialog === 'replace' && <ReplaceDialog deck={target} onClose={close} />}
       {dialog === 'delete' && (
-        <DeleteDialog title="Xóa tệp?" name={target.name} confirmLabel="Xóa tệp" remove={() => deleteDeck(target.id)} invalidate={CHANGED} successMessage="Đã xóa tệp." onClose={close}>
-          <p>Tệp bị xóa khỏi bài học và không khôi phục được. Các tệp khác giữ nguyên.</p>
+        <DeleteDialog title={t('Xóa tệp?')} name={target.name} confirmLabel={t('Xóa tệp')} remove={() => deleteDeck(target.id)} invalidate={CHANGED} successMessage={t('Đã xóa tệp.')} onClose={close}>
+          <p>{t('Tệp bị xóa khỏi bài học và không khôi phục được. Các tệp khác giữ nguyên.')}</p>
         </DeleteDialog>
       )}
     </>
@@ -210,8 +211,8 @@ export function DeckSection({ lesson, section }) {
       title={title}
       description={description}
       actions={
-        <Button icon={Plus} onClick={() => setIsAdding(true)} aria-label={`Thêm tệp vào ${title.toLowerCase()}`}>
-          Thêm tệp
+        <Button icon={Plus} onClick={() => setIsAdding(true)} aria-label={t('Thêm tệp vào {title}', { title: title.toLowerCase() })}>
+          {t('Thêm tệp')}
         </Button>
       }
     >

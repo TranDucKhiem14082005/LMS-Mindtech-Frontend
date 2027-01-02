@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react';
 import { useAuth } from '../features/auth/hooks/auth-provider.jsx';
 import { Button } from './button.jsx';
 import { useToast } from './toast.jsx';
+import { t } from '../i18n/i18n.js';
 
 export function LogoutButton({ className }) {
   const { logout } = useAuth();
@@ -21,7 +22,7 @@ export function LogoutButton({ className }) {
 
   return (
     <Button variant="ghost" icon={LogOut} className={className} loading={isBusy} onClick={handleClick}>
-      <span>Đăng xuất</span>
+      <span>{t('Đăng xuất')}</span>
     </Button>
   );
 }

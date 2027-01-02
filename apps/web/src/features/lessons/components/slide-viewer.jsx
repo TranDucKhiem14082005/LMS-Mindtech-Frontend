@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize, Minimize, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button, IconButton } from '../../../components/button.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { slideUrl } from '../api/lessons-api.js';
 import styles from './slide-viewer.module.css';
@@ -8,7 +9,7 @@ import styles from './slide-viewer.module.css';
 const WIDESCREEN = 16 / 9;
 const MOVES = { ArrowLeft: -1, PageUp: -1, ArrowRight: 1, PageDown: 1 };
 
-export function SlideViewer({ deckId, name, count, unit = 'Slide' }) {
+export function SlideViewer({ deckId, name, count, unit = t('Slide') }) {
   const ref = useRef(null);
   const stageRef = useRef(null);
   const [number, setNumber] = useState(1);
@@ -51,30 +52,30 @@ export function SlideViewer({ deckId, name, count, unit = 'Slide' }) {
         style={{ '--slide-ratio': ratio }}
         tabIndex={isZoomed ? 0 : undefined}
         role={isZoomed ? 'group' : undefined}
-        aria-label={isZoomed ? `${unit} đang phóng to, cuộn để xem` : undefined}
+        aria-label={isZoomed ? t('{unit} đang phóng to, cuộn để xem', { unit }) : undefined}
       >
         {failedNumber === number ? (
           <div className={styles.failed} role="alert">
-            <p>Không tải được trang này.</p>
-            <Button onClick={() => setFailedNumber(null)}>Tải lại</Button>
+            <p>{t('Không tải được trang này.')}</p>
+            <Button onClick={() => setFailedNumber(null)}>{t('Tải lại')}</Button>
           </div>
         ) : (
-          <img key={number} className={styles.image} src={slideUrl(deckId, number)} loading="lazy" alt={`${unit} ${number} trên ${count}`} onLoad={fitStage} onError={() => setFailedNumber(number)} />
+          <img key={number} className={styles.image} src={slideUrl(deckId, number)} loading="lazy" alt={t('{unit} {number} trên {count}', { unit, number, count })} onLoad={fitStage} onError={() => setFailedNumber(number)} />
         )}
       </div>
       <div className={styles.controls}>
         <Button icon={ChevronLeft} aria-disabled={number === 1} className={styles.step} onClick={() => go(number - 1)}>
-          Trước
+          {t('Trước')}
         </Button>
         <p className={styles.count} aria-live="polite">
           {unit} {number}/{count}
         </p>
         <Button icon={ChevronRight} aria-disabled={number === count} className={cx(styles.step, styles.next)} onClick={() => go(number + 1)}>
-          Tiếp
+          {t('Tiếp')}
         </Button>
         <div className={styles.tools}>
-          <IconButton icon={isZoomed ? ZoomOut : ZoomIn} label={isZoomed ? 'Thu nhỏ' : 'Phóng to'} onClick={() => setIsZoomed(!isZoomed)} />
-          {canFullscreen && <IconButton icon={isFullscreen ? Minimize : Maximize} label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'} onClick={toggleFullscreen} />}
+          <IconButton icon={isZoomed ? ZoomOut : ZoomIn} label={isZoomed ? t('Thu nhỏ') : t('Phóng to')} onClick={() => setIsZoomed(!isZoomed)} />
+          {canFullscreen && <IconButton icon={isFullscreen ? Minimize : Maximize} label={isFullscreen ? t('Thoát toàn màn hình') : t('Toàn màn hình')} onClick={toggleFullscreen} />}
         </div>
       </div>
     </section>

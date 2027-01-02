@@ -3,6 +3,7 @@ import { BookOpen, CalendarDays, Clock, Star, Users } from 'lucide-react';
 import { StatusBadge } from '../../components/badge.jsx';
 import { ProgressBar } from '../../components/progress-bar.jsx';
 import { formatSlots } from '../../features/schedule/calendar-dates.js';
+import { t } from '../../i18n/i18n.js';
 import { formatPercent, formatPeriod } from '../../utils/format.js';
 import { CLASS_STATUS } from '../../utils/labels.js';
 import styles from './teacher-pages.module.css';
@@ -30,22 +31,22 @@ function ClassCard({ item, showCourse }) {
       </div>
       {showCourse && <p className={styles.course}>{course.name}</p>}
       <ul className={styles.lines}>
-        <Line icon={Users}>{studentCount} học sinh</Line>
+        <Line icon={Users}>{t('{studentCount} học sinh', { studentCount })}</Line>
         <Line icon={CalendarDays}>{formatPeriod(item)}</Line>
-        {status !== 'finished' && <Line icon={Clock}>{weeklySlots.length > 0 ? formatSlots(weeklySlots) : 'Admin chưa đặt giờ học'}</Line>}
+        {status !== 'finished' && <Line icon={Clock}>{weeklySlots.length > 0 ? formatSlots(weeklySlots) : t('Admin chưa đặt giờ học')}</Line>}
         {status !== 'upcoming' && (
           <>
             <Line icon={BookOpen}>
-              Đã mở {openedLessonCount}/{lessonCount} bài
+              {t('Đã mở {openedLessonCount}/{lessonCount} bài', { openedLessonCount, lessonCount })}
             </Line>
-            <Line icon={Star}>{averageBestPercent === null ? 'Chưa có điểm ôn tập' : `Điểm ôn tập trung bình ${formatPercent(averageBestPercent)}`}</Line>
+            <Line icon={Star}>{averageBestPercent === null ? t('Chưa có điểm ôn tập') : t('Điểm ôn tập trung bình {averageBestPercent}', { averageBestPercent: formatPercent(averageBestPercent) })}</Line>
           </>
         )}
       </ul>
       {status !== 'upcoming' && (
         <div className={styles.progress}>
-          <p className={styles.label}>Tiến độ trung bình</p>
-          <ProgressBar label={`Tiến độ trung bình ${name}`} percent={averageCompletionPercent ?? 0} text={formatPercent(averageCompletionPercent)} />
+          <p className={styles.label}>{t('Tiến độ trung bình')}</p>
+          <ProgressBar label={t('Tiến độ trung bình {name}', { name })} percent={averageCompletionPercent ?? 0} text={formatPercent(averageCompletionPercent)} />
         </div>
       )}
     </li>

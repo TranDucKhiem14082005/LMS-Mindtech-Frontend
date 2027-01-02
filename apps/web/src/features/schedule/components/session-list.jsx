@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Badge } from '../../../components/badge.jsx';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { formatFullDay } from '../calendar-dates.js';
 import { SESSION_STATUS } from '../session-status.js';
@@ -13,7 +14,7 @@ function SessionItem({ session, describe, renderActions }) {
     <li className={cx(styles.item, styles[status])}>
       <p className={styles.time}>
         <strong>{startTime}</strong>
-        <span className="sr-only"> đến </span>
+        <span className="sr-only"> {t('đến')} </span>
         <span>{endTime}</span>
       </p>
       <div className={styles.body}>
@@ -32,7 +33,7 @@ function SessionItem({ session, describe, renderActions }) {
         ))}
         {status === 'moved' && (
           <p className={styles.line}>
-            Lịch cũ: {formatFullDay(originalDate)}, {originalStartTime}
+            {t('Lịch cũ: {originalDate}, {originalStartTime}', { originalDate: formatFullDay(originalDate), originalStartTime })}
           </p>
         )}
         {note && <p className={styles.note}>{note}</p>}

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
+import { t } from '../i18n/i18n.js';
 import { cx } from '../utils/class-names.js';
 import styles from './toast.module.css';
 
@@ -49,7 +50,7 @@ export function ToastProvider({ children }) {
               <div key={id} className={cx(styles.toast, styles[tone])}>
                 <Icon size={22} aria-hidden="true" />
                 <p>{message}</p>
-                <button type="button" className={styles.close} aria-label="Đóng thông báo" onClick={() => dismiss(id)}>
+                <button type="button" className={styles.close} aria-label={t('Đóng thông báo')} onClick={() => dismiss(id)}>
                   <X size={20} aria-hidden="true" />
                 </button>
               </div>

@@ -7,6 +7,7 @@ import { Form } from '../../../components/form.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
+import { t } from '../../../i18n/i18n.js';
 import { CLASS_STATUS, classTitle, toOptions } from '../../../utils/labels.js';
 import { useAllCourses } from '../../courses/hooks/use-course.js';
 import { FieldRow } from '../../courses/components/form-panel.jsx';
@@ -24,7 +25,7 @@ function toBody(values) {
 
 function CourseField(props) {
   const courses = useAllCourses().data;
-  return <SelectField label="Khóa học" required options={[['', courses ? 'Chọn khóa học' : 'Đang tải khóa học...'], ...(courses ?? []).map(({ id, name }) => [id, name])]} {...props} />;
+  return <SelectField label={t('Khóa học')} required options={[['', courses ? t('Chọn khóa học') : t('Đang tải khóa học...')], ...(courses ?? []).map(({ id, name }) => [id, name])]} {...props} />;
 }
 
 // Không có courseId: tạo lớp từ danh sách chung, nên phải chọn khóa.
@@ -43,7 +44,7 @@ export function ClassFormDialog({ courseId, courseClass, onClose }) {
   const mutation = useApiMutation((body) => (isNew ? createClass(courseId ?? chosenCourseId, body) : updateClass(courseClass.id, body)), {
     invalidate: CLASS_QUERIES,
     toastError: false,
-    successMessage: ({ name }) => (isNew ? `Đã tạo ${classTitle(name)}.` : `Đã lưu ${classTitle(name)}.`),
+    successMessage: ({ name }) => (isNew ? t('Đã tạo {name}.', { name: classTitle(name) }) : t('Đã lưu {name}.', { name: classTitle(name) })),
     onSuccess: onClose,
   });
   const errors = useFormErrors(mutation.error, FIELDS);
@@ -51,9 +52,9 @@ export function ClassFormDialog({ courseId, courseClass, onClose }) {
 
   const submit = () => {
     const isValid = errors.check({
-      courseId: isNew && !courseId && !chosenCourseId && 'Chọn khóa học.',
-      name: !values.name.trim() && 'Nhập tên lớp.',
-      endDate: values.startDate && values.endDate && values.endDate < values.startDate && 'Ngày kết thúc phải sau hoặc trùng ngày khai giảng.',
+      courseId: isNew && !courseId && !chosenCourseId && t('Chọn khóa học.'),
+      name: !values.name.trim() && t('Nhập tên lớp.'),
+      endDate: values.startDate && values.endDate && values.endDate < values.startDate && t('Ngày kết thúc phải sau hoặc trùng ngày khai giảng.'),
     });
     if (!isValid) return;
     const body = toBody(isNew ? values : changes);
@@ -62,26 +63,26 @@ export function ClassFormDialog({ courseId, courseClass, onClose }) {
   };
 
   return (
-    <Dialog title={isNew ? 'Tạo lớp học' : `Sửa ${classTitle(courseClass.name)}`} onClose={onClose} busy={mutation.isPending} wide>
+    <Dialog title={isNew ? t('Tạo lớp học') : t('Sửa {name}', { name: classTitle(courseClass.name) })} onClose={onClose} busy={mutation.isPending} wide>
       <Form onSubmit={submit} errors={errors.fields}>
         <Alert tone="error">{errors.form}</Alert>
         {isNew && !courseId && <CourseField error={errors.fields.courseId} value={chosenCourseId} onChange={(event) => setChosenCourseId(event.target.value)} />}
         <FieldRow>
-          <TextField label="Tên lớp" required maxLength={100} placeholder="Ví dụ: Robotics T7 sáng" error={errors.fields.name} {...bind('name')} />
-          <SelectField label="Trạng thái" options={toOptions(CLASS_STATUS)} error={errors.fields.status} {...bind('status')} />
-          <TextField label="Ngày khai giảng" type="date" error={errors.fields.startDate} {...bind('startDate')} />
-          <TextField label="Ngày kết thúc" type="date" error={errors.fields.endDate} {...bind('endDate')} />
+          <TextField label={t('Tên lớp')} required maxLength={100} placeholder={t('Ví dụ: Robotics T7 sáng')} error={errors.fields.name} {...bind('name')} />
+          <SelectField label={t('Trạng thái')} options={toOptions(CLASS_STATUS)} error={errors.fields.status} {...bind('status')} />
+          <TextField label={t('Ngày khai giảng')} type="date" error={errors.fields.startDate} {...bind('startDate')} />
+          <TextField label={t('Ngày kết thúc')} type="date" error={errors.fields.endDate} {...bind('endDate')} />
         </FieldRow>
-        {values.status === 'upcoming' && <Alert>Chỉ mở bài được khi lớp chuyển sang Đang học.</Alert>}
-        {values.status === 'finished' && <Alert tone="warning">Lớp đã kết thúc không nhận thêm học sinh và không mở thêm bài.</Alert>}
+        {values.status === 'upcoming' && <Alert>{t('Chỉ mở bài được khi lớp chuyển sang Đang học.')}</Alert>}
+        {values.status === 'finished' && <Alert tone="warning">{t('Lớp đã kết thúc không nhận thêm học sinh và không mở thêm bài.')}</Alert>}
         <TeacherPicker value={teachers} onChange={setTeachers} error={errors.fields.teacherIds} />
-        <TextareaField label="Ghi chú" hint="Ví dụ: phòng học, dụng cụ cần mang" rows={3} maxLength={2000} error={errors.fields.note} {...bind('note')} />
+        <TextareaField label={t('Ghi chú')} hint={t('Ví dụ: phòng học, dụng cụ cần mang')} rows={3} maxLength={2000} error={errors.fields.note} {...bind('note')} />
         <DialogActions>
           <Button onClick={onClose} disabled={mutation.isPending}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button type="submit" variant="primary" loading={mutation.isPending} disabled={!isNew && !isDirty && !hasNewTeachers}>
-            {isNew ? 'Tạo lớp' : 'Lưu lớp'}
+            {isNew ? t('Tạo lớp') : t('Lưu lớp')}
           </Button>
         </DialogActions>
       </Form>

@@ -1,3 +1,5 @@
+import { t } from '../../i18n/i18n.js';
+
 export const TRANSITIONS = {
   pending: ['granted', 'confirmed', 'rejected', 'cancelled'],
   confirmed: ['granted', 'cancelled'],
@@ -8,4 +10,4 @@ export const TRANSITIONS = {
 };
 export const TRANSFERABLE = ['pending', 'confirmed', 'granted'];
 
-export const classNote = (enrollment) => (enrollment.class ? `Đã xếp vào "${enrollment.class.name}".` : 'Chưa xếp lớp.');
+export const classNote = (enrollment) => (enrollment.class ? t('Đã xếp vào "{name}".', { name: enrollment.class.name }) : t('Chưa xếp lớp.'));

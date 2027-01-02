@@ -22,6 +22,7 @@ import { ResetPasswordDialog } from '../../features/users/components/reset-passw
 import { UserForm } from '../../features/users/components/user-form.jsx';
 import { UserStatusDialog } from '../../features/users/components/user-status-dialog.jsx';
 import { useApiMutation } from '../../hooks/use-api-mutation.js';
+import { rich, t } from '../../i18n/i18n.js';
 import { formatDateTime } from '../../utils/format.js';
 import { ROLE_LABELS, USER_STATUS } from '../../utils/labels.js';
 import styles from './user-detail-page.module.css';
@@ -34,21 +35,21 @@ function StudentCourses({ student }) {
   const query = useStudentEnrollments(student.id);
   const add = (
     <Button variant="primary" icon={BookPlus} disabled={student.status !== 'active'} onClick={() => setIsAdding(true)}>
-      Bổ sung khóa
+      {t('Bổ sung khóa')}
     </Button>
   );
   return (
-    <Section title="Khóa học và lớp" actions={add}>
-      <QueryView query={query} isEmpty={({ data }) => data.length === 0} empty={<EmptyState title="Học sinh chưa có khóa nào">Bổ sung khóa để học sinh vào học.</EmptyState>}>
+    <Section title={t('Khóa học và lớp')} actions={add}>
+      <QueryView query={query} isEmpty={({ data }) => data.length === 0} empty={<EmptyState title={t('Học sinh chưa có khóa nào')}>{t('Bổ sung khóa để học sinh vào học.')}</EmptyState>}>
         {({ data }) => (
           <DataTable
-            caption="Khóa học và lớp"
+            caption={t('Khóa học và lớp')}
             rows={data.toSorted(byStatus)}
             rowKey={({ id }) => id}
             columns={[
-              { key: 'course', header: 'Khóa và lớp', render: (row) => <CourseAndClass enrollment={row} /> },
-              { key: 'status', header: 'Trạng thái', render: (row) => <EnrollmentStatus enrollment={row} /> },
-              { key: 'actions', header: 'Thao tác', hideHeader: true, sticky: true, render: (row) => <EnrollmentActions enrollment={row} byCourse /> },
+              { key: 'course', header: t('Khóa và lớp'), render: (row) => <CourseAndClass enrollment={row} /> },
+              { key: 'status', header: t('Trạng thái'), render: (row) => <EnrollmentStatus enrollment={row} /> },
+              { key: 'actions', header: t('Thao tác'), hideHeader: true, sticky: true, render: (row) => <EnrollmentActions enrollment={row} byCourse /> },
             ]}
           />
         )}
@@ -66,7 +67,7 @@ function UserDetail({ user }) {
   const mutation = useApiMutation((body) => updateUser(user.id, body), {
     invalidate: ['users', 'user', 'dashboard'],
     toastError: false,
-    successMessage: 'Đã lưu thay đổi.',
+    successMessage: t('Đã lưu thay đổi.'),
     onSuccess: refreshSelf,
   });
   const close = () => setDialog(null);
@@ -76,13 +77,13 @@ function UserDetail({ user }) {
       <PageHeader
         title={user.fullName}
         backTo="/admin/users"
-        backLabel="Tài khoản"
+        backLabel={t('Tài khoản')}
         meta={
           <>
             <span>{ROLE_LABELS[user.role]}</span>
             <StatusBadge map={USER_STATUS} value={user.status} />
             <span>
-              Tạo {formatDateTime(user.createdAt)}, cập nhật {formatDateTime(user.updatedAt)}
+              {t('Tạo {createdAt}, cập nhật {updatedAt}', { createdAt: formatDateTime(user.createdAt), updatedAt: formatDateTime(user.updatedAt) })}
             </span>
           </>
         }
@@ -90,43 +91,43 @@ function UserDetail({ user }) {
       <div className={styles.layout}>
         <div className={styles.main}>
           {user.role === 'student' && <StudentCourses student={user} />}
-          <Section title="Thông tin tài khoản">
+          <Section title={t('Thông tin tài khoản')}>
             <UserForm user={user} mutation={mutation} />
           </Section>
         </div>
         <div className={styles.aside}>
-          <Section title="Ảnh đại diện">
+          <Section title={t('Ảnh đại diện')}>
             <div className={styles.card}>
               <div className={styles.avatar}>
                 <Avatar user={user} large />
               </div>
               <FileUpload
-                label="Tải ảnh lên"
-                hint="jpg, png, webp hoặc gif, tối đa 5 MB"
+                label={t('Tải ảnh lên')}
+                hint={t('jpg, png, webp hoặc gif, tối đa 5 MB')}
                 rules={IMAGE_RULES}
                 upload={(file, options) => uploadAvatar(user.id, file, options)}
                 invalidate={['users', 'user']}
-                successMessage="Đã cập nhật ảnh đại diện."
+                successMessage={t('Đã cập nhật ảnh đại diện.')}
                 onUploaded={refreshSelf}
               />
               {user.hasAvatar && (
                 <Button icon={Trash2} block onClick={() => setDialog('avatar')}>
-                  Xóa ảnh
+                  {t('Xóa ảnh')}
                 </Button>
               )}
             </div>
           </Section>
-          <Section title="Đăng nhập">
+          <Section title={t('Đăng nhập')}>
             <div className={styles.card}>
               <Button icon={KeyRound} block onClick={() => setDialog('password')}>
-                Đặt lại mật khẩu
+                {t('Đặt lại mật khẩu')}
               </Button>
               <Button icon={user.status === 'active' ? Lock : LockOpen} block onClick={() => setDialog('status')}>
-                {user.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa'}
+                {user.status === 'active' ? t('Khóa tài khoản') : t('Mở khóa')}
               </Button>
               {me.id !== user.id && (
                 <Button icon={Trash2} block onClick={() => setDialog('delete')}>
-                  Xóa tài khoản
+                  {t('Xóa tài khoản')}
                 </Button>
               )}
             </div>
@@ -138,16 +139,16 @@ function UserDetail({ user }) {
       {dialog === 'delete' && <DeleteUserDialog user={user} onDeleted={() => navigate('/admin/users', { replace: true })} onClose={close} />}
       {dialog === 'avatar' && (
         <DeleteDialog
-          title="Xóa ảnh đại diện?"
-          confirmLabel="Xóa ảnh"
+          title={t('Xóa ảnh đại diện?')}
+          confirmLabel={t('Xóa ảnh')}
           remove={() => deleteAvatar(user.id)}
           invalidate={['users', 'user']}
-          successMessage="Đã xóa ảnh đại diện."
+          successMessage={t('Đã xóa ảnh đại diện.')}
           onDeleted={refreshSelf}
           onClose={close}
         >
           <p>
-            <strong>{user.fullName}</strong> sẽ hiện bằng chữ cái đầu của tên.
+            {rich('{name} sẽ hiện bằng chữ cái đầu của tên.', { name: <strong>{user.fullName}</strong> })}
           </p>
         </DeleteDialog>
       )}

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { LESSON_STATUS, studentLessonState } from '../lesson-status.js';
 import styles from './student-roadmap.module.css';
@@ -12,7 +13,7 @@ function LessonRow({ lesson }) {
         {lesson.position}
       </span>
       <span className={styles.title}>
-        <span className="sr-only">Bài {lesson.position}: </span>
+        <span className="sr-only">{t('Bài {position}:', { position: lesson.position })} </span>
         {lesson.title}
       </span>
       <span className={styles.status}>

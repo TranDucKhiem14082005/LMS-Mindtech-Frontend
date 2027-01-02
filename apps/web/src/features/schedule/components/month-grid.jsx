@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { t } from '../../../i18n/i18n.js';
 import { cx } from '../../../utils/class-names.js';
 import { addDays, dayNumber, formatFullDay, formatMonth, monthOf, monthWeeks, WEEKDAYS, WEEKDAYS_SHORT } from '../calendar-dates.js';
 import { SESSION_STATUS } from '../session-status.js';
@@ -10,7 +11,7 @@ const STEPS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 function dayLabel(day, sessions) {
   const studied = sessions.filter(({ status }) => status !== 'cancelled').length;
   const cancelled = sessions.length - studied;
-  return [formatFullDay(day), studied ? `${studied} buổi` : !cancelled && 'không có buổi', cancelled > 0 && `${cancelled} buổi nghỉ`].filter(Boolean).join(', ');
+  return [formatFullDay(day), studied ? t('{studied} buổi', { studied }) : !cancelled && t('không có buổi'), cancelled > 0 && t('{cancelled} buổi nghỉ', { cancelled })].filter(Boolean).join(', ');
 }
 
 function Chip({ session, name }) {
@@ -43,7 +44,7 @@ export function MonthGrid({ date, today, sessionsOf, nameOf, onSelect }) {
   };
 
   return (
-    <table ref={ref} role="grid" aria-label={`Lịch ${formatMonth(date).toLowerCase()}`} className={styles.grid} onKeyDown={onKeyDown}>
+    <table ref={ref} role="grid" aria-label={t('Lịch {date}', { date: formatMonth(date).toLowerCase() })} className={styles.grid} onKeyDown={onKeyDown}>
       <thead>
         <tr>
           {WEEKDAYS.map((name, index) => (

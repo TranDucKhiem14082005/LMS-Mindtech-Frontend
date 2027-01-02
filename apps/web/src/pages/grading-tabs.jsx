@@ -6,6 +6,7 @@ import { EssaysView } from '../features/grading/components/grading-view.jsx';
 import { listSubmissions } from '../features/submissions/api/submissions-api.js';
 import { SubmissionsView } from '../features/submissions/components/submissions-view.jsx';
 import { useListQuery } from '../hooks/use-list-query.js';
+import { t } from '../i18n/i18n.js';
 
 const PENDING_ONLY = { status: 'pending', pageSize: 1 };
 
@@ -17,13 +18,13 @@ export function GradingTabs({ classes = [] }) {
   const [View, pendingCount] = current === 'products' ? [SubmissionsView, productCount] : [EssaysView, essayCount];
   return (
     <>
-      <PageHeader title="Chấm bài" lead="Chấm câu tự luận và đánh giá sản phẩm học sinh nộp. Các dạng câu khác được chấm tự động." />
+      <PageHeader title={t('Chấm bài')} lead={t('Chấm câu tự luận và đánh giá sản phẩm học sinh nộp. Các dạng câu khác được chấm tự động.')} />
       <TabNav
-        label="Loại bài cần chấm"
+        label={t('Loại bài cần chấm')}
         current={current}
         tabs={[
-          { id: 'essays', text: 'Câu tự luận', count: essayCount || undefined },
-          { id: 'products', text: 'Sản phẩm', count: productCount || undefined },
+          { id: 'essays', text: t('Câu tự luận'), count: essayCount || undefined },
+          { id: 'products', text: t('Sản phẩm'), count: productCount || undefined },
         ]}
       />
       <View classes={classes} pendingCount={pendingCount} />

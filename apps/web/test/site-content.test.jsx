@@ -246,3 +246,22 @@ test('Admin tắt ô email trong biểu mẫu đăng ký và để trống đi�
   expect(await screen.findByText(/^Đã lưu Thông tin chung/)).toBeInTheDocument();
   expect(lastBody(calls)).toEqual({ ...SITE_DEFAULTS.general, phone: '' });
 });
+
+test('Admin sửa bản tiếng Anh: điền sẵn bản có sẵn, lọc câu chưa dịch, chỉ lưu câu đã đổi', async () => {
+  const general = { ...SITE_DEFAULTS.general, slogan: 'Học là mê' };
+  const savedEnglish = ({ body }) => data({ key: 'general:en', content: body, updatedAt: '2027-01-02T03:00:00.000Z', updatedBy: null });
+  const calls = mockApi({
+    ...admin,
+    'GET /site-content': data([{ key: 'general', content: general, updatedAt: '2026-12-29T03:00:00.000Z', updatedBy: null }]),
+    'PUT /site-content/general/translations/en': savedEnglish,
+  });
+  const { user } = renderApp('/admin/site');
+  await user.click(await screen.findByRole('link', { name: /^English, chưa dịch/ }));
+  expect(await screen.findByLabelText('Thứ 2 - Thứ 6: 14h - 21h')).toHaveValue('Mon - Fri: 2 pm - 9 pm');
+  await user.click(screen.getByRole('checkbox', { name: 'Chỉ hiện 1 câu chưa dịch' }));
+  expect(screen.queryByLabelText('Thứ 2 - Thứ 6: 14h - 21h')).not.toBeInTheDocument();
+  await user.type(screen.getByLabelText('Học là mê'), 'Learning is fun');
+  await user.click(screen.getByRole('button', { name: 'Lưu bản tiếng Anh' }));
+  expect(await screen.findByText(/^Đã lưu bản tiếng Anh/)).toBeInTheDocument();
+  expect(calls.find(({ method }) => method === 'PUT').body).toEqual({ 'Học là mê': 'Learning is fun' });
+});
