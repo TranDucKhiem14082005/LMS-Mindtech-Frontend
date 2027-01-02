@@ -4,12 +4,14 @@ import { History } from 'lucide-react';
 import { Button, ButtonLink } from '../../components/button.jsx';
 import formStyles from '../../components/form.module.css';
 import { PageHeader } from '../../components/page-header.jsx';
+import { Section } from '../../components/section.jsx';
 import { QueryView } from '../../components/states.jsx';
 import { LessonBody } from '../../features/lessons/components/lesson-body.jsx';
 import { LessonHistoryDialog } from '../../features/lessons/components/lesson-history-dialog.jsx';
 import { useLesson } from '../../features/lessons/hooks/use-lessons.js';
 import { QuestionManager } from '../../features/questions/components/question-manager.jsx';
 import { useQuestions } from '../../features/questions/hooks/use-questions.js';
+import { SubmissionOutline } from '../../features/submissions/components/submission-outline.jsx';
 import { LessonClasses } from './lesson-classes.jsx';
 
 function LessonQuestions({ lesson }) {
@@ -48,6 +50,13 @@ export function LessonPage() {
             <div className={formStyles.sectionGap}>
               <LessonBody lesson={lesson} />
             </div>
+            {lesson.hasSubmission && (
+              <div className={formStyles.sectionGap}>
+                <Section title="Nộp sản phẩm" description="Học sinh nộp ngay trong bài. Bạn xem và đánh giá ở trang Chấm bài.">
+                  <SubmissionOutline lesson={lesson} />
+                </Section>
+              </div>
+            )}
             {lesson.canManageQuestions && (
               <div className={formStyles.sectionGap}>
                 <LessonQuestions lesson={lesson} />

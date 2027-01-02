@@ -85,7 +85,7 @@ function LessonList({ courseId, classCount, lessons }) {
                 {needsCompletionWarning(lesson) && (
                   <p className={styles.warning}>
                     <TriangleAlert size={16} aria-hidden="true" />
-                    Chưa có câu hỏi ôn tập, học sinh không hoàn thành được
+                    Chưa có ôn tập hoặc nộp sản phẩm, học sinh không hoàn thành được
                   </p>
                 )}
               </div>

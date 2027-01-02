@@ -7,7 +7,13 @@ import { QueryView } from '../../components/states.jsx';
 import { LessonBody } from '../../features/lessons/components/lesson-body.jsx';
 import { StudentLessonBadge } from '../../features/lessons/components/lesson-status-badge.jsx';
 import { useLesson } from '../../features/lessons/hooks/use-lessons.js';
+import { SubmissionPanel } from '../../features/submissions/components/submission-panel.jsx';
 import styles from './student-pages.module.css';
+
+const TODO = {
+  quiz: 'Học xong rồi? Làm ôn tập để hoàn thành bài học nhé.',
+  both: 'Em nộp sản phẩm và làm ôn tập xong là hoàn thành bài học.',
+};
 
 function LessonEnd({ lesson }) {
   const isDone = lesson.status === 'completed';
@@ -25,7 +31,7 @@ function LessonEnd({ lesson }) {
   }
   return (
     <section className={styles.lessonEnd} aria-label="Ôn tập">
-      <p>{isDone ? 'Em đã học xong bài này. Em có thể làm lại ôn tập bao nhiêu lần cũng được.' : 'Học xong rồi? Làm ôn tập để hoàn thành bài học nhé.'}</p>
+      <p>{isDone ? 'Em đã học xong bài này. Em có thể làm lại ôn tập bao nhiêu lần cũng được.' : TODO[lesson.hasSubmission ? 'both' : 'quiz']}</p>
       <div className={styles.actions}>
         <ButtonLink variant="primary" size="large" icon={CircleCheck} to={`/student/lessons/${lesson.id}/quiz`}>
           {isDone ? 'Làm lại ôn tập' : 'Làm ôn tập'}
@@ -57,6 +63,7 @@ export function LessonPage() {
             }
           />
           <LessonBody lesson={lesson} />
+          {lesson.hasSubmission && <SubmissionPanel lessonId={lesson.id} />}
           <LessonEnd lesson={lesson} />
         </>
       )}

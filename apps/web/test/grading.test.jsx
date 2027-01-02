@@ -14,9 +14,10 @@ function setup(path, role = 'teacher') {
   const classes = [{ id: 'k1', name: 'T7 sáng', status: 'active', course: { id: 'c1', name: 'Robotics' }, teachers: [], weeklySlots: [], studentCount: 2, lessonCount: 1, openedLessonCount: 1, averageCompletionPercent: 0 }];
   const calls = mockApi({
     'GET /auth/session': data(USERS[role]),
-    'GET /dashboard': () => data({ role, classes, coursesWithoutClass: [], pendingEssays: essays.filter(({ gradedAt }) => !gradedAt).length }),
+    'GET /dashboard': () => data({ role, classes, coursesWithoutClass: [], pendingEssays: essays.filter(({ gradedAt }) => !gradedAt).length, pendingSubmissions: 0 }),
     'GET /calendar': data([]),
     'GET /classes': list(classes),
+    'GET /submissions': list([]),
     'GET /essays': ({ query }) => list(essays.filter(({ gradedAt }) => Boolean(gradedAt) === (query.get('status') === 'graded'))),
     'PUT /attempts/a1/answers/1/grade': grade(0),
     'PUT /attempts/a2/answers/1/grade': grade(1),

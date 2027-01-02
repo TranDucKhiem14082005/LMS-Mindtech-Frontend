@@ -9,6 +9,8 @@ import { useCourseProgress } from '../../features/progress/hooks/use-progress.js
 import { AnswerReview } from '../../features/quiz/components/attempt-review.jsx';
 import { AttemptScore } from '../../features/quiz/components/pending-badge.jsx';
 import { useAttempt, useAttempts } from '../../features/quiz/hooks/use-quiz.js';
+import { SUBMISSION_ANCHOR } from '../../features/submissions/components/submission-panel.jsx';
+import { SubmissionBadge } from '../../features/submissions/components/submission-badge.jsx';
 import { formatScore } from '../../utils/format.js';
 import { AttemptList } from './attempt-list.jsx';
 import styles from './student-pages.module.css';
@@ -51,6 +53,17 @@ function LessonAttempts({ lesson }) {
         </>
       )}
     </QueryView>
+  );
+}
+
+function SubmissionLine({ lesson }) {
+  return (
+    <Section title="Sản phẩm">
+      <div className={styles.actions}>
+        <SubmissionBadge submission={lesson.submission} />
+        <ButtonLink to={`/student/lessons/${lesson.lessonId}#${SUBMISSION_ANCHOR}`}>{lesson.submission ? 'Xem sản phẩm đã nộp' : 'Nộp sản phẩm'}</ButtonLink>
+      </div>
+    </Section>
   );
 }
 
@@ -125,6 +138,7 @@ export function LessonResultPage() {
                 </>
               )}
             </PageHeader>
+            {lesson.hasSubmission && lesson.isOpen && <SubmissionLine lesson={lesson} />}
             <LessonResult lesson={lesson} />
           </>
         );

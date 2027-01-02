@@ -56,11 +56,12 @@ function toResult(status, text, retryAfter) {
   throw error;
 }
 
-async function send(method, path, { body, signal, read = (response) => response.text() } = {}) {
+async function send(method, path, { body, signal, keepalive, read = (response) => response.text() } = {}) {
   try {
     const response = await fetch(`${BASE}${path}`, {
       method,
       signal,
+      keepalive,
       credentials: 'same-origin',
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),

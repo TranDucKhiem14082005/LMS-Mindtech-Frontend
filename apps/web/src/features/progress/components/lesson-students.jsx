@@ -13,6 +13,8 @@ import { formatDateTime } from '../../../utils/format.js';
 import { identityOf, PROGRESS_LABELS, toOptions } from '../../../utils/labels.js';
 import { AttemptsDialog } from '../../quiz/components/attempts-dialog.jsx';
 import { AttemptScore } from '../../quiz/components/pending-badge.jsx';
+import { SubmissionCell } from '../../submissions/components/submission-cell.jsx';
+import { SubmissionsDialog } from '../../submissions/components/submissions-dialog.jsx';
 import { listLessonStudents } from '../api/progress-api.js';
 
 const STATES = {
@@ -31,12 +33,13 @@ function stateOf({ isOpen, firstViewedAt, completedAt }) {
 export function LessonStudents({ lesson }) {
   const [params, setParams] = useState({ page: 1, q: '', classId: '', state: '' });
   const [viewing, setViewing] = useState(null);
+  const [viewingWork, setViewingWork] = useState(null);
   const setParam = (key, value) => setParams((current) => ({ ...current, page: 1, [key]: value }));
   const query = useListQuery(['students', 'lesson', lesson.id], params, (page, signal) => listLessonStudents(lesson.id, page, signal));
   const isFiltered = Boolean(params.q || params.classId || params.state);
 
   return (
-    <Section title="Kết quả học sinh" description="Từng học sinh đang học bài này tới đâu và làm ôn tập được bao nhiêu điểm.">
+    <Section title="Kết quả học sinh" description="Từng học sinh đang học bài này tới đâu và làm ôn tập được bao nhiêu điểm, đã nộp sản phẩm chưa.">
       <FilterBar label="Lọc kết quả học sinh">
         <SearchField label="Tìm học sinh" placeholder="Tên, email, tên tài khoản" value={params.q} onChange={(value) => setParam('q', value)} />
         <FilterSelect label="Lớp" allLabel="Mọi lớp" options={(lesson.classes ?? []).map(({ id, name }) => [id, name])} value={params.classId} onChange={(value) => setParam('classId', value)} />
@@ -85,12 +88,18 @@ export function LessonStudents({ lesson }) {
                       '0'
                     ),
                 },
-              ]}
+                lesson.hasSubmission && {
+                  key: 'submission',
+                  header: 'Sản phẩm',
+                  render: ({ student, submission }) => <SubmissionCell submission={submission} label={`Xem sản phẩm của ${student.fullName}`} onOpen={() => setViewingWork(student)} />,
+                },
+              ].filter(Boolean)}
             />
             <Pagination meta={meta} unit="học sinh" onChange={(page) => setParam('page', page)} />
           </>
         )}
       </QueryView>
+      {viewingWork && <SubmissionsDialog lesson={{ lessonId: lesson.id, title: lesson.title }} student={viewingWork} onClose={() => setViewingWork(null)} />}
       {viewing && <AttemptsDialog lesson={{ lessonId: lesson.id, title: lesson.title }} student={viewing} onClose={() => setViewing(null)} />}
     </Section>
   );

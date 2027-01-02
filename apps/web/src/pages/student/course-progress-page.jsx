@@ -7,12 +7,18 @@ import { StudentLessonBadge } from '../../features/lessons/components/lesson-sta
 import { ProgressSummaryCard } from '../../features/progress/components/progress-detail.jsx';
 import { useCourseProgress } from '../../features/progress/hooks/use-progress.js';
 import { PendingBadge } from '../../features/quiz/components/pending-badge.jsx';
+import { SUBMISSION_STATUS } from '../../features/submissions/submission-rules.js';
 import { cx } from '../../utils/class-names.js';
 import styles from './student-pages.module.css';
 
-function hintOf({ attemptCount, hasQuiz }) {
+function quizHint({ attemptCount, hasQuiz }) {
   if (attemptCount > 0) return `Đã làm ${attemptCount} lượt. Bấm để xem kết quả và làm lại`;
   return hasQuiz ? 'Chưa làm ôn tập' : 'Không có câu hỏi ôn tập';
+}
+
+function hintOf(lesson) {
+  if (!lesson.hasSubmission) return quizHint(lesson);
+  return `${quizHint(lesson)}. Sản phẩm: ${(lesson.submission ? SUBMISSION_STATUS[lesson.submission.status].label : 'Chưa nộp').toLowerCase()}`;
 }
 
 export function CourseProgressPage() {

@@ -29,16 +29,16 @@ function CoursesWithoutClass({ courses }) {
   );
 }
 
-function ClassSections({ classes, coursesWithoutClass, pendingEssays }) {
+function ClassSections({ classes, coursesWithoutClass, pendingEssays, pendingSubmissions }) {
   const byStatus = (status) => classes.filter((item) => item.status === status);
   const active = byStatus('active');
   const upcoming = byStatus('upcoming');
   const finished = byStatus('finished');
   return (
     <>
-      {pendingEssays > 0 && (
+      {pendingEssays + pendingSubmissions > 0 && (
         <Section title="Việc cần làm">
-          <TodoList todo={{ pendingEssays }} types={TEACHER_TODO} />
+          <TodoList todo={{ pendingEssays, pendingSubmissions }} types={TEACHER_TODO} />
         </Section>
       )}
       <Section title="Lớp đang dạy">{active.length > 0 ? <ClassCards classes={active} showCourse /> : <p>Bạn chưa có lớp nào đang học.</p>}</Section>

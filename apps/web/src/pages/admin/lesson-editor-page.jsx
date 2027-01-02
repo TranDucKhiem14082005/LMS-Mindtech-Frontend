@@ -19,6 +19,7 @@ import { useLesson } from '../../features/lessons/hooks/use-lessons.js';
 import { LessonStudents } from '../../features/progress/components/lesson-students.jsx';
 import { QuestionManager } from '../../features/questions/components/question-manager.jsx';
 import { useQuestions } from '../../features/questions/hooks/use-questions.js';
+import { SubmissionFormSection } from '../../features/submissions/components/submission-form-section.jsx';
 import styles from './lesson-editor-page.module.css';
 
 function goToPart(id) {
@@ -67,6 +68,7 @@ function LessonEditor({ lessonId, onDeleted }) {
           { id: 'tep-noi-dung', text: 'Tệp nội dung học', count: countDecks('content'), body: <DeckSection lesson={lesson} section="content" /> },
           { id: 'tep-thuc-hanh', text: 'Tệp thực hành', count: countDecks('practice'), body: <DeckSection lesson={lesson} section="practice" /> },
           { id: 'tep', text: 'Video và tệp khác', count: lesson.assets.length, body: <AssetManager lesson={lesson} /> },
+          { id: 'nop-san-pham', text: 'Nộp sản phẩm', body: <SubmissionFormSection lessonId={lessonId} /> },
           { id: 'cau-hoi', text: 'Câu hỏi', count: questions.data?.length, body: <QuestionManager lessonId={lessonId} query={questions} quizQuestionCount={lesson.quizQuestionCount} /> },
           { id: 'lop', text: 'Mở theo lớp', count: classes.length > 0 ? `${openCount}/${classes.length}` : undefined, body: <LessonClasses lesson={lesson} /> },
           { id: 'hoc-sinh', text: 'Kết quả học sinh', body: <LessonStudents lesson={lesson} /> },

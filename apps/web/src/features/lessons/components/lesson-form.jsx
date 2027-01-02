@@ -44,9 +44,9 @@ export function LessonForm({ lesson, activeQuestionCount }) {
     <Form onSubmit={() => errors.check({ title: !values.title.trim() && 'Nhập tên bài học.', quizQuestionCount: countProblem(values.quizQuestionCount) }) && mutation.mutate(changes)} errors={errors.fields}>
       <UnsavedGuard isDirty={isDirty} />
       <Alert tone="error">{errors.form}</Alert>
-      {activeQuestionCount === 0 && !values.completeOnView && (
+      {activeQuestionCount === 0 && !lesson.hasSubmission && !values.completeOnView && (
         <Alert tone="warning">
-          <strong>Học sinh chưa hoàn thành được bài này.</strong> Bài chưa có câu hỏi ôn tập đang dùng. Thêm câu hỏi, hoặc bật "Hoàn thành khi đã xem".
+          <strong>Học sinh chưa hoàn thành được bài này.</strong> Bài chưa có câu hỏi ôn tập đang dùng. Thêm câu hỏi, yêu cầu nộp sản phẩm, hoặc bật "Hoàn thành khi đã xem".
         </Alert>
       )}
       <div className={styles.columns}>
@@ -57,7 +57,7 @@ export function LessonForm({ lesson, activeQuestionCount }) {
         </FormPanel>
         <FormPanel title="Cài đặt bài học">
           <CheckboxField label="Đang sử dụng" hint="Bỏ chọn để ẩn bài: giáo viên và học sinh không thấy, dù bài đã mở" {...bindCheckbox('isActive')} />
-          <CheckboxField label="Hoàn thành khi đã xem" hint="Chỉ áp dụng khi bài không có câu hỏi ôn tập đang dùng" {...bindCheckbox('completeOnView')} />
+          <CheckboxField label="Hoàn thành khi đã xem" hint="Chỉ áp dụng khi bài không có câu hỏi ôn tập đang dùng và không yêu cầu nộp sản phẩm" {...bindCheckbox('completeOnView')} />
           <TextField
             label="Số câu mỗi lượt"
             type="number"

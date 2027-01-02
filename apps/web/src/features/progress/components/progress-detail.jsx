@@ -6,6 +6,8 @@ import { formatDateTime } from '../../../utils/format.js';
 import { StudentLessonBadge } from '../../lessons/components/lesson-status-badge.jsx';
 import { AttemptsDialog } from '../../quiz/components/attempts-dialog.jsx';
 import { AttemptScore } from '../../quiz/components/pending-badge.jsx';
+import { SubmissionCell } from '../../submissions/components/submission-cell.jsx';
+import { SubmissionsDialog } from '../../submissions/components/submissions-dialog.jsx';
 import styles from './progress-detail.module.css';
 
 export function ProgressSummaryCard({ summary }) {
@@ -21,6 +23,8 @@ export function ProgressSummaryCard({ summary }) {
 
 export function StudentProgressDetail({ progress }) {
   const [lesson, setLesson] = useState(null);
+  const [work, setWork] = useState(null);
+  const hasWork = progress.lessons.some(({ hasSubmission, submission }) => hasSubmission || submission);
   return (
     <>
       <ProgressSummaryCard summary={progress.summary} />
@@ -48,8 +52,14 @@ export function StudentProgressDetail({ progress }) {
                 '0'
               ),
           },
-        ]}
+          hasWork && {
+            key: 'submission',
+            header: 'Sản phẩm',
+            render: (row) => <SubmissionCell {...row} label={`Xem sản phẩm bài ${row.title}`} onOpen={() => setWork(row)} />,
+          },
+        ].filter(Boolean)}
       />
+      {work && <SubmissionsDialog lesson={work} student={progress.student} onClose={() => setWork(null)} />}
       {lesson && <AttemptsDialog lesson={lesson} student={progress.student} onClose={() => setLesson(null)} />}
     </>
   );

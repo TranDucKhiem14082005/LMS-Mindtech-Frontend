@@ -13,6 +13,6 @@ export function studentLessonState({ status, isOpen }) {
   return status === 'completed' ? 'relocked' : 'locked';
 }
 
-export const needsCompletionWarning = (lesson) => !lesson.hasQuiz && !lesson.completeOnView;
+export const needsCompletionWarning = (lesson) => !lesson.hasQuiz && !lesson.hasSubmission && !lesson.completeOnView;
 
 export const describeOpening = ({ openedAt, openedBy }) => `Mở lúc ${formatDateTime(openedAt)}${openedBy ? ` bởi ${openedBy.fullName}` : ''}`;

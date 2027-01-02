@@ -3,7 +3,6 @@ import { Clock, PencilLine } from 'lucide-react';
 import { Badge } from '../../../components/badge.jsx';
 import { Button } from '../../../components/button.jsx';
 import { FilterBar, FilterSelect, SearchField } from '../../../components/filter-bar.jsx';
-import { PageHeader } from '../../../components/page-header.jsx';
 import { Pagination } from '../../../components/pagination.jsx';
 import { QuickViews } from '../../../components/quick-views.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
@@ -14,7 +13,6 @@ import { listEssays } from '../api/grading-api.js';
 import { GradeDialog } from './grade-dialog.jsx';
 import styles from './grading.module.css';
 
-const PENDING_ONLY = { status: 'pending', pageSize: 1 };
 const keyOf = ({ attemptId, position }) => `${attemptId} ${position}`;
 
 function EssayCard({ essay, onGrade }) {
@@ -43,10 +41,9 @@ function EssayCard({ essay, onGrade }) {
   );
 }
 
-export function GradingView({ classes = [] }) {
+export function EssaysView({ classes, pendingCount }) {
   const { params, setParam } = useListParams({ status: 'pending', q: '', classId: '' });
   const query = useListQuery(['essays', 'list'], params, listEssays);
-  const pendingCount = useListQuery(['essays', 'count'], PENDING_ONLY, listEssays).data?.meta.total;
   const [queue, setQueue] = useState([]);
   const isPending = params.status === 'pending';
   const hasFilter = Boolean(params.q || params.classId);
@@ -63,7 +60,6 @@ export function GradingView({ classes = [] }) {
 
   return (
     <>
-      <PageHeader title="Chấm bài" lead="Đọc câu tự luận, cho điểm và nhận xét. Các dạng câu khác được chấm tự động." />
       <QuickViews
         label="Xem theo trạng thái"
         current={params.status}
