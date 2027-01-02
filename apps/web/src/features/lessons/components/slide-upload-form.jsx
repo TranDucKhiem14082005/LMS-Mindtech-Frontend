@@ -18,7 +18,7 @@ import { ACCEPT, addFiles, IMAGE_ACCEPT, MAX_IMAGES, titleOf } from '../slide-so
 import styles from './slide-upload-form.module.css';
 
 const TYPES = [
-  { icon: Presentation, name: 'PowerPoint', detail: t('Tệp .pptx, tối đa 50 MB') },
+  { icon: Presentation, name: 'PowerPoint', detail: t('Tệp .pptx, tối đa 100 MB') },
   { icon: FileText, name: 'PDF', detail: t('Mỗi trang một slide, tối đa 50 MB') },
   { icon: Images, name: t('Ảnh'), detail: t('Ảnh jpg, png, webp, tối đa {MAX_IMAGES} ảnh', { MAX_IMAGES }) },
 ];

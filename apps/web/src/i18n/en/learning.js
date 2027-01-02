@@ -201,7 +201,7 @@ export default {
   'Mọi học sinh': 'All students',
   'Học sinh vào lớp sau này cũng học được. Lớp nào đã mở bài thì giữ nguyên.': 'Students who join the class later can also study it. Classes where it is already open stay the same.',
   'Mở cho {count} lớp': 'Open for {count} {count|class|classes}',
-  'Tệp .pptx, tối đa 50 MB': '.pptx file, up to 50 MB',
+  'Tệp .pptx, tối đa 100 MB': '.pptx file, up to 100 MB',
   'Mỗi trang một slide, tối đa 50 MB': 'One slide per page, up to 50 MB',
   'Ảnh jpg, png, webp, tối đa {MAX_IMAGES} ảnh': 'jpg, png or webp images, up to {MAX_IMAGES} {MAX_IMAGES|image|images}',
   '1 ảnh, thành 1 slide': '1 image, makes 1 slide',

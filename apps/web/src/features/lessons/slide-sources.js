@@ -3,8 +3,8 @@ import { t } from '../../i18n/i18n.js';
 const MB = 1024 * 1024;
 const IMAGES = ['jpg', 'jpeg', 'png', 'webp'];
 const DOCUMENTS = ['pptx', 'pdf'];
+const MAX_DOCUMENT_MB = { pptx: 100, pdf: 50 };
 export const MAX_IMAGES = 100;
-const MAX_DOCUMENT_MB = 50;
 const MAX_IMAGE_MB = 15;
 const MAX_TOTAL_MB = 200;
 const THUMBNAIL_WIDTH = 160;
@@ -25,7 +25,7 @@ function problemOf(file) {
   if (!DOCUMENTS.includes(extension) && !IMAGES.includes(extension)) {
     return t('Không dùng được tệp "{name}". Chọn PowerPoint (.pptx), PDF hoặc ảnh jpg, png, webp.', { name: file.name });
   }
-  const maxMb = DOCUMENTS.includes(extension) ? MAX_DOCUMENT_MB : MAX_IMAGE_MB;
+  const maxMb = MAX_DOCUMENT_MB[extension] ?? MAX_IMAGE_MB;
   if (file.size > maxMb * MB) return t('Tệp "{name}" quá lớn. Tối đa {maxMb} MB.', { name: file.name, maxMb });
   return null;
 }

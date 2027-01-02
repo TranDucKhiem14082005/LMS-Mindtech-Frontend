@@ -49,12 +49,12 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 test.each([
-  ['bai-5.pptx', 'bai-5'],
+  ['bai-5.pptx', 'bai-5', 99 * MB],
   ['Robot dò line.pdf', 'Robot dò line'],
-])('Admin tạo bài từ %s: tên điền sẵn theo tệp rồi tới trang soạn bài', async (name, title) => {
+])('Admin tạo bài từ %s: tên điền sẵn theo tệp rồi tới trang soạn bài', async (name, title, size) => {
   const { user, router, uploads, dialog, pick } = await openDialog();
   expect(dialog.queryByRole('button', { name: 'Tạo bài học' })).toBeNull();
-  await pick(file(name));
+  await pick(file(name, size));
   expect(dialog.getByLabelText(/Tên bài học/)).toHaveValue(title);
   expect(Boolean(dialog.queryByText(/Hiệu ứng, ảnh động/))).toBe(name.endsWith('.pptx'));
   await user.click(dialog.getByRole('button', { name: 'Tạo bài học' }));
@@ -85,7 +85,8 @@ test('ghép nhiều ảnh: xếp theo tên, đổi thứ tự, bỏ bớt, thêm
 
 test.each([
   ['sai loại', [file('bai.docx')], /Không dùng được tệp "bai.docx"/],
-  ['tài liệu quá lớn', [file('bai.pdf', 51 * MB)], 'Tệp "bai.pdf" quá lớn. Tối đa 50 MB.'],
+  ['PDF quá lớn', [file('bai.pdf', 51 * MB)], 'Tệp "bai.pdf" quá lớn. Tối đa 50 MB.'],
+  ['PowerPoint quá lớn', [file('bai.pptx', 101 * MB)], 'Tệp "bai.pptx" quá lớn. Tối đa 100 MB.'],
   ['ảnh quá lớn', [file('anh.jpg', 16 * MB)], 'Tệp "anh.jpg" quá lớn. Tối đa 15 MB.'],
   ['PDF lẫn ảnh', [file('bai.pdf'), file('anh.jpg')], /PowerPoint và PDF chỉ tải từng tệp một/],
   ['quá 100 ảnh', Array.from({ length: 101 }, (_, index) => file(`${index}.jpg`)), 'Mỗi bài tối đa 100 ảnh.'],
