@@ -136,90 +136,79 @@
 }
 
 .footerInner {
-  display: grid;
-  grid-template-columns: var(--footer-columns);
-  gap: var(--space-4) 32px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-5);
   max-width: calc(1160px + 2 * var(--space-4));
   margin-inline: auto;
-  padding: 28px var(--space-4);
+  padding: var(--space-5) var(--space-4);
   font-size: 15px;
   line-height: 1.5;
 }
 
+.footerInner > * {
+  flex: 1 1 260px;
+  max-width: 400px;
+}
+
 .footerLogo {
   display: inline-block;
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-2);
   padding: 4px 10px;
   border-radius: var(--radius-control);
-  background: var(--color-bg);
+  background: var(--color-logo-plate);
 }
 
 .footerLogo img {
   width: auto;
   max-width: 220px;
   object-fit: contain;
-  height: 36px;
+  height: 40px;
 }
 
 .footerTitle {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
   color: var(--color-on-brand);
   font-size: 16px;
+}
+
+.footerList {
+  display: grid;
+  gap: var(--space-1);
 }
 
 .footerList li {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding-block: 4px;
 }
 
-.footerHours {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-3);
+.footerLines > span {
+  display: block;
+}
+
+.social {
+  margin-top: var(--space-3);
 }
 
 .socialList {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .socialLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-}
-
-.socialLink strong,
-.socialLink small {
-  display: block;
-  line-height: 1.35;
-}
-
-.socialLink strong {
-  font-weight: 600;
-}
-
-.socialLink small {
-  color: var(--color-on-brand-muted);
-  font-size: 14px;
-}
-
-.socialIcon {
   display: grid;
-  flex: none;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border-radius: 50%;
   background: var(--color-brand-glow);
-  color: var(--color-on-brand);
   transition: background-color 150ms ease, color 150ms ease;
 }
 
-.socialLink:hover .socialIcon {
+.footer .socialLink:hover {
   background: var(--color-accent-gold);
   color: var(--color-on-gold);
 }
@@ -245,8 +234,9 @@
 }
 
 .copyright {
-  grid-column: 1 / -1;
-  padding-top: var(--space-2);
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-block: var(--space-2);
   border-top: 1px solid var(--color-brand-glow);
   font-size: 14px;
   white-space: pre-line;
@@ -325,12 +315,6 @@
   }
 }
 
-@media (max-width: 1180px) {
-  .footerInner {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  }
-}
-
 @media (min-width: 641px) {
   .toggle.onlyButtons {
     display: none;
@@ -339,11 +323,17 @@
 
 @media (max-width: 640px) {
   .footerInner {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 32px;
   }
 
-  .footerList li {
-    padding-block: 6px;
+  .footerInner > * {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .copyright {
+    margin-inline: var(--space-4);
   }
 
   .barActions {

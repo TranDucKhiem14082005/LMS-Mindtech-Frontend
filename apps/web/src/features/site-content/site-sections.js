@@ -88,7 +88,6 @@ export const SITE_SECTIONS = [
           externalLink('mapUrl', 'Liên kết bản đồ', { hint: EMPTY }),
           lines('hours', 'Giờ làm việc', 7, 'Mỗi dòng là một khung giờ. Để trống là ẩn'),
           externalLink('facebook', 'Trang Facebook', { hint: EMPTY }),
-          text('facebookName', 'Tên trang Facebook', { hint: 'Chữ hiện cạnh biểu tượng Facebook ở cuối trang' }),
         ],
       },
       {
@@ -100,7 +99,7 @@ export const SITE_SECTIONS = [
       {
         id: 'extras',
         title: 'Thông tin bổ sung',
-        description: 'Ví dụ số điện thoại thứ hai, Zalo, YouTube, mã số thuế. Hiện ở cuối mọi trang và trang Liên hệ. Liên kết Facebook, Messenger, Zalo, YouTube, TikTok, Instagram tự vào nhóm Mạng xã hội ở cuối trang.',
+        description: 'Ví dụ số điện thoại thứ hai, Zalo, YouTube, mã số thuế. Hiện ở cuối mọi trang và trang Liên hệ. Liên kết Facebook, Messenger, Zalo, YouTube, TikTok, Instagram tự thành biểu tượng mạng xã hội ở cuối trang.',
         fields: [list('extras', 'Các thông tin', 'thông tin', 20, [icon, required('title', 'Tên thông tin'), area('text', 'Nội dung', { rows: 2 }), externalLink('link', 'Liên kết')])],
       },
       {
@@ -128,10 +127,9 @@ export const SITE_SECTIONS = [
         title: 'Cuối trang',
         description: 'Địa chỉ, điện thoại, mạng xã hội và giới thiệu ngắn sửa ở tab Thông tin chung.',
         fields: [
-          text('footerTitle', 'Tiêu đề cột liên kết'),
-          links('footerLinks', 'Các liên kết cuối trang', 'liên kết', 12),
           text('contactTitle', 'Tiêu đề cột liên hệ'),
-          text('socialTitle', 'Tiêu đề cột mạng xã hội'),
+          text('addressTitle', 'Tiêu đề cột địa chỉ'),
+          text('socialTitle', 'Tiêu đề phần mạng xã hội'),
           area('copyright', 'Dòng bản quyền', { rows: 2, hint: `Hiện dưới cùng của mọi trang. ${EMPTY}` }),
         ],
       },

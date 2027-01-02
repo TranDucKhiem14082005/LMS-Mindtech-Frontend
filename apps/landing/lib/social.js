@@ -14,13 +14,14 @@ export function networkOf(link) {
   return found ? { id: found[0], name: found[1] } : null;
 }
 
-export function splitSocial({ facebook, facebookName, extras }) {
-  const social = facebook ? [{ id: 'facebook', name: 'Facebook', detail: facebookName, link: facebook }] : [];
+// Chân trang chỉ hiện biểu tượng, name là tên đọc cho trình đọc màn hình và chú thích khi rê chuột.
+export function splitSocial({ facebook, extras }) {
+  const social = facebook ? [{ id: 'facebook', name: 'Facebook', link: facebook }] : [];
   const others = [];
   for (const extra of extras) {
     const network = networkOf(extra.link);
-    if (!network) others.push(extra);
-    else social.push({ ...network, detail: extra.text || (extra.title.toLowerCase() === network.name.toLowerCase() ? '' : extra.title), link: extra.link });
+    if (network) social.push({ id: network.id, name: extra.title || network.name, link: extra.link });
+    else others.push(extra);
   }
   return { social, others };
 }

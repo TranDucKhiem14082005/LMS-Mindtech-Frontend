@@ -25,15 +25,9 @@ export const SITE_DEFAULTS = {
       { label: 'Liên hệ', link: '/lien-he' },
     ],
     buttons: [{ label: 'Đăng ký học thử', link: TRIAL_LINK }, { label: 'Đăng nhập', link: APP_LINK }],
-    footerTitle: 'Khám phá',
-    footerLinks: [
-      { label: 'Khóa học', link: '/khoa-hoc' },
-      { label: 'Lộ trình học', link: '/lo-trinh' },
-      { label: 'Đăng ký học thử', link: TRIAL_LINK },
-      { label: 'Đăng nhập hệ thống học tập', link: APP_LINK },
-    ],
     contactTitle: 'Liên hệ',
-    socialTitle: 'Mạng xã hội',
+    addressTitle: 'Địa chỉ',
+    socialTitle: 'Kết nối với MindTech',
     copyright: '',
   },
   general: {
@@ -46,7 +40,6 @@ export const SITE_DEFAULTS = {
     address: '16 Trịnh Hoài Đức, Phường Bắc Nha Trang, Tỉnh Khánh Hòa',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=16+Tr%E1%BB%8Bnh+Ho%C3%A0i+%C4%90%E1%BB%A9c+Nha+Trang',
     facebook: 'https://www.facebook.com/MindTechNhaTrang',
-    facebookName: 'MindTech Nha Trang',
     hours: ['Thứ 2 - Thứ 6: 14h - 21h', 'Thứ 7 và Chủ nhật: 8h - 21h'],
     branches: [],
     extras: [],
@@ -284,3 +277,31 @@ export function mergeSiteContent(saved = {}) {
 }
 
 export const siteImageUrl = (id) => `/api/v1/public/site-images/${id}`;
+
+// Các trường không phải chữ hiện cho người xem, không dịch.
+const PLAIN_FIELDS = ['image', 'logo', 'icon', 'link', 'ctaLink', 'mapUrl', 'facebook', 'phone', 'email', 'key', 'featured'];
+
+function mapTexts(value, change, field) {
+  if (PLAIN_FIELDS.includes(field)) return value;
+  if (typeof value === 'string') return value && change(value);
+  if (Array.isArray(value)) return value.map((item) => mapTexts(item, change, field));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, mapTexts(item, change, name)]));
+  return value;
+}
+
+export const translationKey = (page) => `${page}:en`;
+
+// Bản dịch gắn với chính câu tiếng Việt, nên đổi thứ tự hay thêm mục không làm lệch; câu chưa dịch thì giữ tiếng Việt.
+export function translateSiteContent(site, saved = {}, defaults = {}) {
+  // Liên kết lọc theo tên chương trình phải giữ tên gốc.
+  const programs = site.home.programs.map((item) => ({ ...item, link: item.link || programLink(item.name) }));
+  const source = { ...site, home: { ...site.home, programs } };
+  return Object.fromEntries(
+    Object.entries(source).map(([page, content]) => {
+      const texts = { ...defaults, ...saved[translationKey(page)] };
+      return [page, mapTexts(content, (text) => texts[text] || text)];
+    }),
+  );
+}
+
+export const programLink = (name) => `/khoa-hoc?nhom=${encodeURIComponent(name)}`;

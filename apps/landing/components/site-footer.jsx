@@ -18,16 +18,12 @@ function Extra({ icon, title, text, link }) {
   );
 }
 
-function SocialLink({ id, name, detail, link }) {
+function SocialLink({ id, name, link }) {
   const Icon = SOCIAL_ICONS[id];
   return (
     <li>
-      <SiteLink link={link} className={styles.socialLink}>
-        <span className={styles.socialIcon}><Icon size={18} aria-hidden="true" /></span>
-        <span>
-          <strong>{name}</strong>
-          {detail && <small>{detail}</small>}
-        </span>
+      <SiteLink link={link} className={styles.socialLink} aria-label={name} title={name}>
+        <Icon size={20} aria-hidden="true" />
       </SiteLink>
     </li>
   );
@@ -37,50 +33,49 @@ const Title = ({ children }) => children && <h2 className={styles.footerTitle}>{
 
 export function SiteFooter({ general, layout }) {
   const { siteName, logo, slogan, phone, email, address, branches, hours } = general;
-  const { footerTitle, footerLinks, contactTitle, socialTitle, copyright } = layout;
+  const { contactTitle, addressTitle, socialTitle, copyright } = layout;
   const { social, others } = splitSocial(general);
-  const hasContact = Boolean(phone || email || address || branches.length || hours.length || others.length);
-  const columns = ['minmax(0, 1fr)', footerLinks.length > 0 && 'fit-content(260px)', hasContact && 'minmax(0, 2.3fr)', social.length > 0 && 'fit-content(260px)'];
+  const hasContact = Boolean(phone || email || hours.length || others.length);
+  const hasAddress = Boolean(address || branches.length);
   return (
     <footer className={styles.footer}>
-      <div className={styles.footerInner} style={{ '--footer-columns': columns.filter(Boolean).join(' ') }}>
-        <div>
+      <div className={styles.footerInner}>
+        <div className={styles.footerBrand}>
           <span className={styles.footerLogo}>
             <Picture name={logo} alt={siteName} />
           </span>
-          {slogan && <p>{slogan}</p>}
+          {slogan && <p className={styles.preLine}>{slogan}</p>}
+          {social.length > 0 && (
+            <nav aria-label="Mạng xã hội" className={styles.social}>
+              <Title>{socialTitle}</Title>
+              <ul className={styles.socialList}>
+                {social.map((item, index) => <SocialLink key={index} {...item} />)}
+              </ul>
+            </nav>
+          )}
         </div>
-        {footerLinks.length > 0 && (
-          <nav aria-label="Liên kết cuối trang">
-            <Title>{footerTitle}</Title>
-            <ul className={styles.footerList}>
-              {footerLinks.map(({ label, link }, index) => <li key={index}><SiteLink link={link}>{label}</SiteLink></li>)}
-            </ul>
-          </nav>
-        )}
         {hasContact && (
           <div>
             <Title>{contactTitle}</Title>
             <ul className={styles.footerList}>
               {phone && <li><Phone size={18} aria-hidden="true" /><a href={phoneHref(phone)}>{phone}</a></li>}
               {email && <li><Mail size={18} aria-hidden="true" /><a href={`mailto:${email}`}>{email}</a></li>}
-              {address && <li><MapPin size={18} aria-hidden="true" /><span>{address}</span></li>}
-              {branches.map((branch, index) => <li key={index}><MapPin size={18} aria-hidden="true" /><span>{branch.name}: {branch.address}</span></li>)}
-              {hours.length > 0 && <li><Clock size={18} aria-hidden="true" /><span className={styles.footerHours}>{hours.map((line, index) => <span key={index}>{line}</span>)}</span></li>}
+              {hours.length > 0 && <li><Clock size={18} aria-hidden="true" /><span className={styles.footerLines}>{hours.map((line, index) => <span key={index}>{line}</span>)}</span></li>}
               {others.map((extra, index) => <Extra key={index} {...extra} />)}
             </ul>
           </div>
         )}
-        {social.length > 0 && (
-          <nav aria-label="Mạng xã hội">
-            <Title>{socialTitle}</Title>
-            <ul className={styles.socialList}>
-              {social.map((item, index) => <SocialLink key={index} {...item} />)}
+        {hasAddress && (
+          <div>
+            <Title>{addressTitle}</Title>
+            <ul className={styles.footerList}>
+              {address && <li><MapPin size={18} aria-hidden="true" /><span>{address}</span></li>}
+              {branches.map((branch, index) => <li key={index}><MapPin size={18} aria-hidden="true" /><span>{branch.name}: {branch.address}</span></li>)}
             </ul>
-          </nav>
+          </div>
         )}
-        {copyright && <p className={styles.copyright}>{copyright}</p>}
       </div>
+      {copyright && <p className={styles.copyright}>{copyright}</p>}
     </footer>
   );
 }

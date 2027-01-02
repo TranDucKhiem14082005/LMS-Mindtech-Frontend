@@ -76,11 +76,18 @@ test('đầu trang: nút đầu danh sách đứng cuối, đánh dấu đúng m
 
 test('chân trang: phần trống thì ẩn', () => {
   const general = { ...SITE_DEFAULTS.general, slogan: '', phone: '', email: '', address: '', facebook: '', hours: [] };
-  const empty = html(<SiteFooter general={general} layout={{ ...SITE_DEFAULTS.layout, footerLinks: [], copyright: '' }} />);
+  const empty = html(<SiteFooter general={general} layout={{ ...SITE_DEFAULTS.layout, copyright: '' }} />);
   expect(empty).not.toMatch(/<h2|<nav|<li|<p/);
   const full = html(<SiteFooter general={SITE_DEFAULTS.general} layout={{ ...SITE_DEFAULTS.layout, socialTitle: '', copyright: 'Bản quyền A' }} />);
   expect(full.match(/<h2/g)).toHaveLength(2);
   expect(full).toContain('Bản quyền A');
+});
+
+test('chân trang: mạng xã hội chỉ có biểu tượng, không còn cột liên kết của bản lưu cũ', () => {
+  const layout = mergeSiteContent({ layout: { ...SITE_DEFAULTS.layout, footerTitle: 'Khám phá', footerLinks: [{ label: 'Lộ trình học', link: '/lo-trinh' }] } }).layout;
+  const page = html(<SiteFooter general={SITE_DEFAULTS.general} layout={layout} />);
+  expect(page).toContain('aria-label="Facebook"');
+  expect(page).not.toMatch(/Khám phá|Lộ trình học|>Facebook</);
 });
 
 test('form học thử: nhãn, ô ẩn và thông báo lỗi theo nội dung', () => {
