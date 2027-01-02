@@ -1,5 +1,7 @@
-import { ArrowRight, Check, Lightbulb, X } from 'lucide-react';
+import { Fragment } from 'react';
+import { ArrowRight, Check, Clock, Lightbulb, MessageSquareText, X } from 'lucide-react';
 import { Badge } from '../../../components/badge.jsx';
+import { splitBlanks } from '../../../utils/blanks.js';
 import { cx } from '../../../utils/class-names.js';
 import { formatDateTime } from '../../../utils/format.js';
 import { QuestionImage } from '../../questions/components/question-image.jsx';
@@ -15,6 +17,12 @@ export function AttemptSummary({ attempt }) {
       <p>
         Đúng {attempt.correctCount}/{attempt.totalCount} câu
       </p>
+      {attempt.pendingCount > 0 && (
+        <p className={styles.pending}>
+          <Clock size={20} aria-hidden="true" />
+          Đây là điểm tạm tính. Còn {attempt.pendingCount} câu chờ giáo viên chấm.
+        </p>
+      )}
       <p className={styles.time}>Nộp lúc {formatDateTime(attempt.submittedAt)}</p>
     </div>
   );
@@ -63,7 +71,76 @@ function PairRows({ answer, who }) {
   });
 }
 
-const ROWS = { short_answer: TextRows, matching: PairRows };
+function BlankRows({ answer, who }) {
+  return answer.blanks.map(({ selected, accepted, isCorrect }, index) => (
+    <Row key={index} content={`Ô ${index + 1}: ${selected}`} isCorrect={isCorrect} isWrong={!isCorrect} mark={isCorrect ? `${who} điền đúng` : `Đáp án đúng: ${accepted.join(' hoặc ')}`} />
+  ));
+}
+
+function OrderRows({ answer, who }) {
+  return answer.ordering.map(({ selected, correct }, index) => {
+    const isCorrect = selected === correct;
+    return <Row key={index} content={`${index + 1}. ${selected}`} isCorrect={isCorrect} isWrong={!isCorrect} mark={isCorrect ? `${who} xếp đúng` : `Đúng ra là: ${correct}`} />;
+  });
+}
+
+const verdictOf = (isTrue) => (isTrue ? 'Đúng' : 'Sai');
+
+function StatementRows({ answer, who }) {
+  return answer.statements.map(({ content, selected, correct }, index) => {
+    const isCorrect = selected === correct;
+    return <Row key={index} content={content} isCorrect={isCorrect} isWrong={!isCorrect} mark={`${who} chọn ${verdictOf(selected)}${isCorrect ? '' : ` - Đáp án đúng: ${verdictOf(correct)}`}`} />;
+  });
+}
+
+function EssayRows({ answer, who }) {
+  return (
+    <li className={styles.essay}>
+      <span className={styles.marks}>{who} viết</span>
+      <p>{answer.text}</p>
+    </li>
+  );
+}
+
+const ROWS = { short_answer: TextRows, matching: PairRows, fill_blank: BlankRows, ordering: OrderRows, true_false_group: StatementRows, essay: EssayRows };
+
+function Prompt({ type, prompt }) {
+  if (type !== 'fill_blank') return prompt;
+  return splitBlanks(prompt).map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 && <span className={styles.blank}>Ô {index}</span>}
+      {part}
+    </Fragment>
+  ));
+}
+
+function ResultBadge({ answer: { type, isCorrect, points, earnedPoints } }) {
+  if (isCorrect === null) return <Badge icon={Clock}>Chờ chấm</Badge>;
+  if (type === 'essay') {
+    return (
+      <Badge tone={isCorrect ? 'success' : 'cool'} icon={isCorrect ? Check : undefined}>
+        {earnedPoints}/{points} điểm
+      </Badge>
+    );
+  }
+  return (
+    <Badge tone={isCorrect ? 'success' : 'error'} icon={isCorrect ? Check : X}>
+      {isCorrect ? `Đúng, +${points} điểm` : 'Chưa đúng'}
+    </Badge>
+  );
+}
+
+function Note({ icon: Icon, title, className, children }) {
+  return (
+    <div className={cx(styles.explanation, className)}>
+      <Icon size={24} aria-hidden="true" />
+      <div>
+        <strong>{title}</strong>
+        <p>{children}</p>
+      </div>
+    </div>
+  );
+}
 
 export function AnswerReview({ attempt, who }) {
   return (
@@ -74,24 +151,23 @@ export function AnswerReview({ attempt, who }) {
           <li key={answer.position} className={styles.review}>
             <div className={styles.head}>
               <p className={styles.prompt}>
-                Câu {answer.position}. {answer.prompt}
+                Câu {answer.position}. <Prompt {...answer} />
               </p>
-              <Badge tone={answer.isCorrect ? 'success' : 'error'} icon={answer.isCorrect ? Check : X}>
-                {answer.isCorrect ? `Đúng, +${answer.points} điểm` : 'Chưa đúng'}
-              </Badge>
+              <ResultBadge answer={answer} />
             </div>
             {answer.hasImage && <QuestionImage src={answerImageUrl(attempt.id, answer.position)} number={answer.position} />}
             <ul className={styles.options}>
               <Rows answer={answer} who={who} />
             </ul>
+            {answer.feedback && (
+              <Note icon={MessageSquareText} title="Nhận xét của giáo viên" className={styles.feedback}>
+                {answer.feedback}
+              </Note>
+            )}
             {answer.explanation && (
-              <div className={styles.explanation}>
-                <Lightbulb size={24} aria-hidden="true" />
-                <div>
-                  <strong>Giải thích</strong>
-                  <p>{answer.explanation}</p>
-                </div>
-              </div>
+              <Note icon={Lightbulb} title="Giải thích">
+                {answer.explanation}
+              </Note>
             )}
           </li>
         );

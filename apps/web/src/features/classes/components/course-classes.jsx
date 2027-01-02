@@ -52,7 +52,7 @@ export function CourseClasses({ course }) {
   return (
     <Section
       title="Lớp học"
-      description="Mỗi lớp có giáo viên, học sinh và lịch mở bài riêng."
+      description="Mỗi lớp có giáo viên, học sinh và tiến độ mở bài riêng."
       actions={
         <Button variant="primary" icon={Plus} onClick={() => setIsCreating(true)}>
           Tạo lớp

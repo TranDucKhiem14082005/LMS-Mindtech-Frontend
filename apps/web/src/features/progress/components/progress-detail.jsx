@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Button } from '../../../components/button.jsx';
 import { DataTable } from '../../../components/data-table.jsx';
 import { LessonProgressBar } from '../../../components/progress-bar.jsx';
-import { formatDateTime, formatScore } from '../../../utils/format.js';
+import { formatDateTime } from '../../../utils/format.js';
 import { StudentLessonBadge } from '../../lessons/components/lesson-status-badge.jsx';
 import { AttemptsDialog } from '../../quiz/components/attempts-dialog.jsx';
+import { AttemptScore } from '../../quiz/components/pending-badge.jsx';
 import styles from './progress-detail.module.css';
 
 export function ProgressSummaryCard({ summary }) {
@@ -33,7 +34,7 @@ export function StudentProgressDetail({ progress }) {
           { key: 'status', header: 'Trạng thái', render: (lesson) => <StudentLessonBadge lesson={lesson} /> },
           { key: 'viewed', header: 'Xem lần đầu', render: ({ firstViewedAt }) => formatDateTime(firstViewedAt) },
           { key: 'completed', header: 'Hoàn thành', render: ({ completedAt }) => formatDateTime(completedAt) },
-          { key: 'best', header: 'Điểm cao nhất', align: 'right', render: ({ hasQuiz, best }) => (hasQuiz || best ? formatScore(best) : 'Không có câu hỏi') },
+          { key: 'best', header: 'Điểm cao nhất', align: 'right', render: ({ hasQuiz, best }) => (hasQuiz || best ? <AttemptScore attempt={best} /> : 'Không có câu hỏi') },
           {
             key: 'attempts',
             header: 'Lượt làm',

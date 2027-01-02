@@ -205,7 +205,7 @@ test('soạn câu hỏi đúng/sai: thứ tự cố định', async () => {
   const { user } = renderApp('/admin/lessons/l1');
   await user.click(await screen.findByRole('button', { name: 'Thêm câu hỏi' }));
   const dialog = within(screen.getByRole('dialog', { name: 'Thêm câu hỏi' }));
-  await user.selectOptions(dialog.getByLabelText('Dạng câu hỏi'), 'true_false');
+  await user.click(dialog.getByRole('radio', { name: 'Đúng hoặc sai' }));
   expect(dialog.queryByRole('button', { name: /^Kéo để sắp xếp/ })).not.toBeInTheDocument();
   await user.type(dialog.getByLabelText(/^Câu hỏi/), 'Robot biết bay?');
   await user.click(dialog.getByLabelText('Lựa chọn 2 là đáp án đúng'));

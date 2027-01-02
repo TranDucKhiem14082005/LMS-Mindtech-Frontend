@@ -4,7 +4,7 @@ import { gradesOf, lengthOf, levelOf } from '../lib/group-courses.js';
 import { CourseImage } from './course-image.jsx';
 import styles from './course.module.css';
 
-export function CourseGrid({ courses, headingLevel: Heading = 'h3' }) {
+export function CourseGrid({ courses, moreLabel, headingLevel: Heading = 'h3' }) {
   return (
     <ul className={styles.grid}>
       {courses.map((course) => {
@@ -30,9 +30,7 @@ export function CourseGrid({ courses, headingLevel: Heading = 'h3' }) {
                 </p>
               )}
               {course.description && <p className={styles.excerpt}>{course.description}</p>}
-              <span className={styles.more} aria-hidden="true">
-                Xem chi tiết <ArrowRight size={18} />
-              </span>
+              {moreLabel && <span className={styles.more} aria-hidden="true">{moreLabel} <ArrowRight size={18} /></span>}
             </div>
           </li>
         );

@@ -11,9 +11,9 @@ import { CLASS_QUERIES } from '../invalidate.js';
 import { ClassFormDialog } from './class-form-dialog.jsx';
 
 const STEPS = {
-  upcoming: { to: 'active', icon: Play, label: 'Bắt đầu học', title: 'Bắt đầu lớp học?', done: 'đang học', text: 'Giáo viên của lớp mở bài được cho học sinh từ lúc này.' },
+  upcoming: { to: 'active', icon: Play, label: 'Bắt đầu học', title: 'Bắt đầu lớp học?', done: 'đang học', text: 'Admin và giáo viên của lớp mở bài được từ lúc này.' },
   active: { to: 'finished', icon: CircleStop, label: 'Kết thúc lớp', title: 'Kết thúc lớp học?', done: 'đã kết thúc', text: 'Lớp không nhận thêm học sinh và không mở thêm bài. Học sinh vẫn xem lại được bài đã mở.' },
-  finished: { to: 'active', icon: RotateCcw, label: 'Mở lại lớp', title: 'Mở lại lớp học?', done: 'đang học', text: 'Lớp nhận thêm học sinh và giáo viên mở tiếp được bài.' },
+  finished: { to: 'active', icon: RotateCcw, label: 'Mở lại lớp', title: 'Mở lại lớp học?', done: 'đang học', text: 'Lớp nhận thêm học sinh và mở tiếp được bài.' },
 };
 // Lớp vừa xóa không được tải lại, nên bỏ khóa truy vấn của riêng nó.
 const AFTER_DELETE = CLASS_QUERIES.filter((key) => key !== 'class');

@@ -4,9 +4,10 @@ import { Button } from '../../../components/button.jsx';
 import { DataTable } from '../../../components/data-table.jsx';
 import { Dialog } from '../../../components/dialog.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
-import { formatDateTime, formatScore } from '../../../utils/format.js';
+import { formatDateTime } from '../../../utils/format.js';
 import { useAttempt, useAttempts } from '../hooks/use-quiz.js';
 import { AnswerReview, AttemptSummary } from './attempt-review.jsx';
+import { AttemptScore } from './pending-badge.jsx';
 
 function AttemptDetail({ id }) {
   const query = useAttempt(id);
@@ -46,7 +47,7 @@ export function AttemptsDialog({ lesson, student, onClose }) {
               rowKey={({ id }) => id}
               columns={[
                 { key: 'submittedAt', header: 'Nộp lúc', render: ({ submittedAt }) => formatDateTime(submittedAt) },
-                { key: 'score', header: 'Điểm', render: formatScore },
+                { key: 'score', header: 'Điểm', render: (attempt) => <AttemptScore attempt={attempt} /> },
                 { key: 'correct', header: 'Số câu đúng', render: ({ correctCount, totalCount }) => `${correctCount}/${totalCount}` },
                 {
                   key: 'actions',

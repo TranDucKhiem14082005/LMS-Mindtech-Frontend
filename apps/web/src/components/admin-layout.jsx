@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardList, Globe, History, LayoutDashboard, PhoneCall, Users } from 'lucide-react';
+import { BookOpen, ClipboardList, Globe, History, LayoutDashboard, LockOpen, PencilLine, PhoneCall, School, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { AccountBar } from '../features/account/components/account-bar.jsx';
 import { cx } from '../utils/class-names.js';
@@ -19,7 +19,12 @@ const NAV_GROUPS = [
   {
     id: 'training',
     title: 'Đào tạo',
-    items: [{ to: '/admin/courses', label: 'Khóa học', icon: BookOpen, also: '/admin/lessons/' }],
+    items: [
+      { to: '/admin/courses', label: 'Khóa học', icon: BookOpen },
+      { to: '/admin/classes', label: 'Lớp học', icon: School },
+      { to: '/admin/lessons', label: 'Bài học', icon: LockOpen },
+      { to: '/admin/grading', label: 'Chấm bài', icon: PencilLine },
+    ],
   },
   {
     id: 'people',
@@ -37,7 +42,7 @@ const NAV_GROUPS = [
   },
 ];
 
-const isCurrent = (pathname, { to, end, also }) => pathname === to || (!end && pathname.startsWith(`${to}/`)) || Boolean(also && pathname.startsWith(also));
+const isCurrent = (pathname, { to, end }) => pathname === to || (!end && pathname.startsWith(`${to}/`));
 
 function AdminNav() {
   const { pathname } = useLocation();

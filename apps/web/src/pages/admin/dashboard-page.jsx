@@ -51,7 +51,7 @@ export function DashboardPage() {
                 <StatTile icon={GraduationCap} label="Học sinh" value={data.studentCount} to="/admin/users?role=student" />
                 <StatTile icon={Users} label="Giáo viên" value={data.teacherCount} to="/admin/users?role=teacher" />
                 <StatTile icon={BookOpen} label="Khóa đang hoạt động" value={`${data.activeCourseCount}/${data.courseCount}`} to="/admin/courses?status=active" />
-                <StatTile icon={School} label="Lớp đang học" value={data.activeClassCount} to="/admin/courses" />
+                <StatTile icon={School} label="Lớp đang học" value={data.activeClassCount} to="/admin/classes?status=active" />
                 <StatTile icon={KeyRound} label="Lượt cấp quyền" value={data.grantedCount} to="/admin/enrollments?status=granted" />
                 <StatTile icon={TrendingUp} label="Hoàn thành trung bình" value={formatPercent(data.averageCompletionPercent)} />
               </StatGrid>

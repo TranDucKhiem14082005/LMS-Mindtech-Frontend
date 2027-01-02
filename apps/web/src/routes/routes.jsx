@@ -33,6 +33,7 @@ const TEACHER_NAV = [
   { to: '/teacher', label: 'Tổng quan', end: true },
   { to: '/teacher/calendar', label: 'Lịch dạy' },
   { to: '/teacher/courses', label: 'Khóa học' },
+  { to: '/teacher/grading', label: 'Chấm bài' },
 ];
 const STUDENT_NAV = [
   { to: '/student', label: 'Trang chủ', end: true },
@@ -66,7 +67,10 @@ export const routes = [
           { path: 'courses/:courseId/edit', element: page(admin, 'CourseEditPage') },
           { path: 'courses/:courseId/classes/:classId', element: page(admin, 'ClassDetailPage') },
           { path: 'courses/:courseId/students/:studentId', element: page(admin, 'StudentProgressPage') },
+          { path: 'classes', element: page(admin, 'ClassesPage') },
+          { path: 'lessons', element: page(admin, 'LessonsPage') },
           { path: 'lessons/:lessonId', element: page(admin, 'LessonEditorPage') },
+          { path: 'grading', element: page(admin, 'GradingPage') },
           { path: 'enrollments', element: page(admin, 'EnrollmentsPage') },
           { path: 'consultations', element: page(admin, 'ConsultationsPage') },
           { path: 'site', element: page(admin, 'SiteContentPage') },
@@ -90,6 +94,7 @@ export const routes = [
           { path: 'courses/:courseId/students/:studentId', element: page(teacher, 'StudentProgressPage') },
           { path: 'classes/:classId', element: page(teacher, 'ClassPage') },
           { path: 'lessons/:lessonId', element: page(teacher, 'LessonPage') },
+          { path: 'grading', element: page(teacher, 'GradingPage') },
           ...ACCOUNT_ROUTES,
           { path: '*', element: <NotFoundPage /> },
         ],

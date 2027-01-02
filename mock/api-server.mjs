@@ -252,6 +252,7 @@ function toClass(item) {
     ...pick(item, ['id', 'name', 'status', 'startDate', 'endDate', 'note', 'createdAt']),
     course: pick(db.courses.find(({ id }) => id === item.courseId), ['id', 'code', 'name', 'status']),
     teachers: item.teacherIds.map(toPerson),
+    weeklySlots: item.slots,
     lessonCount: lessons.length,
     openedLessonCount: lessons.filter(({ id }) => item.openings.has(id)).length,
     studentCount: students.length,
@@ -264,9 +265,10 @@ function toLessonItem(lesson, user, classId) {
     const opening = openingFor(user.id, lesson);
     return { ...base, isOpen: Boolean(opening), openedAt: opening?.openedAt ?? null, status: statusOf(user.id, lesson), completedAt: completedAt(user.id, lesson) };
   }
-  const openings = visibleClasses(user, lesson.courseId).filter(({ id }) => !classId || id === classId).map((item) => item.openings.get(lesson.id)).filter(Boolean);
+  const openIn = visibleClasses(user, lesson.courseId).filter(({ id, openings: map }) => (!classId || id === classId) && map.has(lesson.id));
+  const openings = openIn.map((item) => item.openings.get(lesson.id));
   const { openedAt = null, openedBy = null } = (classId && openings[0]) || {};
-  return { ...base, isOpen: openings.length > 0, openedAt, openedBy, openClassCount: openings.length, ...pick(lesson, ['isActive', 'completeOnView', 'quizQuestionCount']) };
+  return { ...base, isOpen: openings.length > 0, openedAt, openedBy, openClassCount: openings.length, openActiveClassCount: openIn.filter(({ status }) => status === 'active').length, ...pick(lesson, ['isActive', 'completeOnView', 'quizQuestionCount']) };
 }
 const toAsset = ({ lessonId, ...asset }) => asset;
 const toLesson = (lesson, user) => ({
@@ -287,22 +289,62 @@ const nameRef = (rows, id, key) => {
 };
 const audit = (action, actor, { courseId, lessonId, classId, targetId }) =>
   db.audits.push({ id: randomUUID(), action, actor: pick(actor, ['id', 'fullName']), course: nameRef(db.courses, courseId, 'name'), lesson: nameRef(db.lessons, lessonId, 'title'), class: nameRef(db.classes, classId, 'name'), target: nameRef(db.users, targetId, 'fullName'), createdAt: now() });
-const toAttempt = (attempt) => attempt && pick(attempt, ['id', 'score', 'maxScore', 'correctCount', 'totalCount', 'submittedAt']);
+const toAttempt = (attempt) => attempt && pick(attempt, ['id', 'score', 'maxScore', 'correctCount', 'totalCount', 'pendingCount', 'submittedAt']);
 const toAttemptDetail = (attempt) => ({ ...toAttempt(attempt), lessonId: attempt.lessonId, lessonCompleted: Boolean(completedAt(attempt.studentId, db.lessons.find(({ id }) => id === attempt.lessonId))), answers: attempt.answers });
+
+const sameText = (accepted, text) => accepted.some((answer) => answer.trim().toLowerCase() === text.trim().toLowerCase());
+function gradeAnswer(type, options, answer) {
+  const plain = options.map((option) => pick(option, ['id', 'content']));
+  const correctOptionIds = options.filter(({ isCorrect }) => isCorrect).map(({ id }) => id);
+  if (type === 'essay') return { text: answer.text, isCorrect: null };
+  if (type === 'short_answer') return { text: answer.text, acceptedAnswers: options.map(({ content }) => content), isCorrect: sameText(options.map(({ content }) => content), answer.text) };
+  if (type === 'multiple_choice') return { options: plain, selectedOptionIds: answer.optionIds, correctOptionIds, isCorrect: answer.optionIds.length === correctOptionIds.length && correctOptionIds.every((id) => answer.optionIds.includes(id)) };
+  if (type === 'matching') {
+    const pairs = options.map(({ id, content, matchContent }) => ({ content, correct: matchContent, selected: options.find((option) => option.id === answer.pairs.find(({ optionId }) => optionId === id).matchId).matchContent }));
+    return { pairs, isCorrect: pairs.every(({ selected, correct }) => selected === correct) };
+  }
+  if (type === 'fill_blank') {
+    const blanks = options.map(({ id, content }) => {
+      const accepted = content.split('|').map((part) => part.trim());
+      const selected = answer.blanks.find(({ optionId }) => optionId === id).text;
+      return { selected, accepted, isCorrect: sameText(accepted, selected) };
+    });
+    return { blanks, isCorrect: blanks.every(({ isCorrect }) => isCorrect) };
+  }
+  if (type === 'ordering') {
+    const ordering = options.map(({ content }, index) => ({ correct: content, selected: options.find(({ id }) => id === answer.optionIds[index]).content }));
+    return { ordering, isCorrect: ordering.every(({ selected, correct }) => selected === correct) };
+  }
+  if (type === 'true_false_group') {
+    const statements = options.map(({ id, content, isCorrect }) => ({ content, correct: Boolean(isCorrect), selected: answer.statements.find(({ optionId }) => optionId === id).isTrue }));
+    return { statements, isCorrect: statements.every(({ selected, correct }) => selected === correct) };
+  }
+  return { options: plain, selectedOptionIds: [answer.optionId], correctOptionIds, isCorrect: answer.optionId === correctOptionIds[0] };
+}
+const essaysFor = (user) =>
+  db.attempts.flatMap((attempt) => attempt.answers.filter(({ type }) => type === 'essay').map((answer) => ({ attempt, answer, lesson: find(db.lessons, attempt.lessonId) })))
+    .filter(({ attempt, lesson }) => user.role === 'admin' || (lesson.isActive && visibleClasses(user).some(({ id }) => id === enrollmentOf(attempt.studentId, lesson.courseId)?.classId)));
+const pendingEssays = (user) => essaysFor(user).filter(({ answer }) => answer.isCorrect === null);
+const toEssay = ({ attempt, answer, lesson }) => {
+  const classId = enrollmentOf(attempt.studentId, lesson.courseId)?.classId;
+  return {
+    attemptId: attempt.id, ...pick(answer, ['position', 'prompt', 'explanation', 'hasImage', 'points', 'text', 'earnedPoints', 'feedback', 'gradedAt', 'gradedBy']), submittedAt: attempt.submittedAt,
+    student: pick(toPerson(attempt.studentId), ['id', 'fullName']), class: classId ? pick(classById(classId), ['id', 'name']) : null, course: pick(courseRef(lesson.courseId), ['id', 'name']), lesson: pick(lesson, ['id', 'title']),
+  };
+};
 
 function submit(user, lesson, answers, submittedAt = now()) {
   const questions = activeQuestions(lesson.id);
-  const byQuestion = new Map(answers?.map(({ questionId, optionId }) => [questionId, optionId]));
-  const isComplete = questions.length > 0 && answers.length === questions.length && questions.every(({ id, options }) => options.some((option) => option.id === byQuestion.get(id)));
+  const byQuestion = new Map(answers?.map((answer) => [answer.questionId, answer]));
+  const isComplete = questions.length > 0 && answers.length === questions.length && questions.every(({ id }) => byQuestion.has(id));
   if (!isComplete) throw new HttpError(422, 'QUIZ_INCOMPLETE', 'Em cần trả lời đủ các câu hỏi.');
   const graded = questions.map(({ id, type, prompt, explanation = '', options, points }, index) => {
-    const correctOptionId = options.find(({ isCorrect }) => isCorrect).id;
-    const selectedOptionId = byQuestion.get(id);
-    return { position: index + 1, type, prompt, explanation, hasImage: false, points, isCorrect: selectedOptionId === correctOptionId, options: options.map((option) => pick(option, ['id', 'content'])), selectedOptionIds: [selectedOptionId], correctOptionIds: [correctOptionId], text: null, acceptedAnswers: [], pairs: [] };
+    const result = gradeAnswer(type, options, byQuestion.get(id));
+    return { position: index + 1, type, prompt, explanation, hasImage: false, points, earnedPoints: result.isCorrect === null ? null : result.isCorrect ? points : 0, feedback: '', gradedAt: null, gradedBy: null, options: [], selectedOptionIds: [], correctOptionIds: [], text: null, acceptedAnswers: [], pairs: [], ...result };
   });
   const correct = graded.filter(({ isCorrect }) => isCorrect);
   const sum = (items) => items.reduce((total, { points }) => total + points, 0);
-  const attempt = { id: randomUUID(), studentId: user.id, lessonId: lesson.id, score: sum(correct), maxScore: sum(graded), correctCount: correct.length, totalCount: graded.length, submittedAt, answers: graded };
+  const attempt = { id: randomUUID(), studentId: user.id, lessonId: lesson.id, score: sum(correct), maxScore: sum(graded), correctCount: correct.length, totalCount: graded.length, pendingCount: graded.filter(({ isCorrect }) => isCorrect === null).length, submittedAt, answers: graded };
   db.attempts.push(attempt);
   const key = `${user.id}:${lesson.id}`;
   if (!db.completed.has(key)) db.completed.set(key, submittedAt);
@@ -374,8 +416,8 @@ function reorder(rows, ids, field) {
   if (ids?.length !== rows.length || !rows.every(({ id }) => ids.includes(id))) throw invalid(field, 'Danh sách phải gồm đủ mọi mục, không trùng.');
   ids.forEach((id, index) => { find(rows, id).position = index + 1; });
 }
-function checkQuestion({ options }) {
-  if (options && options.filter(({ isCorrect }) => isCorrect).length !== 1) throw invalid('options', 'Chọn đúng một đáp án đúng.');
+function checkQuestion({ type = 'single_choice', options }) {
+  if (['single_choice', 'true_false'].includes(type) && options && options.filter(({ isCorrect }) => isCorrect).length !== 1) throw invalid('options', 'Chọn đúng một đáp án đúng.');
 }
 
 const routes = [];
@@ -597,7 +639,7 @@ route('GET', '/public/courses/:id/thumbnail', ({ id }) => file(db.files.get(find
 const personIsTeacher = (id) => db.users.some((item) => item.id === id && item.role === 'teacher' && item.status === 'active');
 function assignTeacher(admin, courseId, teacherId) {
   if (db.teachers.some((item) => item.courseId === courseId && item.teacherId === teacherId)) return;
-  db.teachers.push({ courseId, teacherId, grantedAt: now(), canManageQuestions: false });
+  db.teachers.push({ courseId, teacherId, grantedAt: now(), canManageQuestions: true });
   notify('course_granted', [teacherId], courseRef(courseId));
   audit('teacher_assigned', admin, { courseId, targetId: teacherId });
 }
@@ -633,6 +675,16 @@ route('POST', '/courses/:id/classes', ({ user, id, body }) => {
   const item = addClass(course, body.name.trim(), givenKeys(body, CLASS_KEYS.slice(1)));
   setTeachers(user, item, body.teacherIds ?? []);
   return { status: 201, data: toClass(item) };
+});
+route('GET', '/classes', ({ user, query }) => {
+  need(user, 'admin');
+  const needs = { teacher: ({ teacherIds }) => !teacherIds.length, schedule: ({ slots }) => !slots.length }[query.get('needs')];
+  const order = ['active', 'upcoming', 'finished'];
+  const rows = db.classes
+    .filter((item) => matches(query, item.name, courseRef(item.courseId).name, ...item.teacherIds.map((id) => toPerson(id).fullName)) && same(query, 'status', item.status) && same(query, 'courseId', item.courseId) && (!needs || (item.status !== 'finished' && needs(item))))
+    .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+  const { data, meta } = paginate(rows, query, { defaultSort: 'program' });
+  return { data: data.map(toClass), meta };
 });
 route('GET', '/classes/:id', ({ user, id }) => (need(user, 'admin', 'teacher'), { data: toClass(classFor(user, id)) }));
 route('PATCH', '/classes/:id', ({ user, id, body }) => {
@@ -716,15 +768,29 @@ function classAndLesson(user, classId, lessonId) {
   if (lesson.courseId !== item.courseId) throw notFound();
   return { item, lesson };
 }
-route('POST', '/classes/:id/lessons/:lessonId/open', ({ user, id, lessonId }) => {
-  need(user, 'teacher');
-  const { item, lesson } = classAndLesson(user, id, lessonId);
+function checkOpening(item, lesson) {
   if (item.status !== 'active') throw new HttpError(409, 'CLASS_NOT_ACTIVE', 'Chỉ mở bài được cho lớp đang học.');
-  if (!item.openings.has(lessonId)) {
-    item.openings.set(lessonId, { openedAt: now(), openedBy: pick(user, ['id', 'fullName']) });
-    notify('lesson_opened', grantedStudents(item.courseId, [id]), courseRef(item.courseId), { lesson });
-    audit('lesson_opened', user, { courseId: item.courseId, lessonId, classId: id });
-  }
+  if (!lesson.isActive) throw new HttpError(409, 'LESSON_HIDDEN', 'Bài đang ẩn nên chưa mở được. Hãy hiện bài trước.');
+}
+function openFor(user, item, lesson) {
+  if (item.openings.has(lesson.id)) return 0;
+  item.openings.set(lesson.id, { openedAt: now(), openedBy: pick(user, ['id', 'fullName']) });
+  notify('lesson_opened', grantedStudents(item.courseId, [item.id]), courseRef(item.courseId), { lesson });
+  audit('lesson_opened', user, { courseId: item.courseId, lessonId: lesson.id, classId: item.id });
+  return 1;
+}
+route('POST', '/courses/:id/lessons/open', ({ user, id, body }) => {
+  need(user, 'admin');
+  const pairs = body.classIds.flatMap((classId) => body.lessonIds.map((lessonId) => classAndLesson(user, classId, lessonId)));
+  if (!pairs.length || pairs.some(({ item }) => item.courseId !== id)) throw invalid('lessonIds', 'Có bài học không thuộc khóa này.');
+  pairs.forEach(({ item, lesson }) => checkOpening(item, lesson));
+  return { data: { openedCount: pairs.reduce((sum, { item, lesson }) => sum + openFor(user, item, lesson), 0) } };
+});
+route('POST', '/classes/:id/lessons/:lessonId/open', ({ user, id, lessonId }) => {
+  need(user, 'admin', 'teacher');
+  const { item, lesson } = classAndLesson(user, id, lessonId);
+  checkOpening(item, lesson);
+  openFor(user, item, lesson);
   return { data: toLessonItem(lesson, user, id) };
 });
 route('POST', '/classes/:id/lessons/:lessonId/close', ({ user, id, lessonId }) => {
@@ -984,12 +1050,14 @@ route('POST', '/site-images', ({ user, upload }) => {
   return { status: 201, data: { id } };
 });
 
+const toQuestionOptions = (options) => options.map((option, index) => ({ id: randomUUID(), isCorrect: false, matchContent: null, ...option, position: index + 1 }));
+const HIDDEN_OPTIONS = { essay: () => [], short_answer: () => [], fill_blank: (options) => options.map(({ id }) => ({ id, content: '' })), ordering: (options) => [...options.slice(1), options[0]].map((option) => pick(option, ['id', 'content'])) };
 route('GET', '/lessons/:id/questions', ({ user, id }) => (needManager(user, find(db.lessons, id)), { data: db.questions.filter(({ lessonId }) => lessonId === id).sort((a, b) => a.position - b.position) }));
 route('POST', '/lessons/:id/questions', ({ user, id, body }) => {
   needManager(user, find(db.lessons, id));
   checkQuestion(body);
-  const correct = body.options.findIndex(({ isCorrect }) => isCorrect);
-  return { status: 201, data: addQuestion(find(db.lessons, id), body.type, body.prompt, body.points, body.options.map(({ content }) => content), correct, body.isActive ?? true) };
+  const question = addQuestion(find(db.lessons, id), body.type, body.prompt, body.points, [], -1, body.isActive ?? true);
+  return { status: 201, data: Object.assign(question, { explanation: body.explanation ?? '', options: toQuestionOptions(body.options) }) };
 });
 route('PUT', '/lessons/:id/questions/order', ({ user, id, body }) => {
   needManager(user, find(db.lessons, id));
@@ -1000,7 +1068,7 @@ route('PUT', '/lessons/:id/questions/order', ({ user, id, body }) => {
 route('PATCH', '/questions/:id', ({ user, id, body }) => {
   needManager(user, find(db.lessons, find(db.questions, id).lessonId));
   checkQuestion(body);
-  const options = body.options?.map((option, index) => ({ id: randomUUID(), ...option, position: index + 1 }));
+  const options = body.options && toQuestionOptions(body.options);
   return { data: Object.assign(find(db.questions, id), body, options && { options }) };
 });
 route('DELETE', '/questions/:id', ({ user, id }) => {
@@ -1010,7 +1078,7 @@ route('DELETE', '/questions/:id', ({ user, id }) => {
 route('GET', '/lessons/:id/quiz', ({ user, id }) => {
   need(user, 'student');
   const lesson = lessonFor(user, id);
-  return { data: { lessonId: id, lessonTitle: lesson.title, questions: activeQuestions(id).map((question) => ({ ...pick(question, ['id', 'type', 'prompt', 'points']), hasImage: false, matches: [], options: question.options.map((option) => pick(option, ['id', 'content'])) })) } };
+  return { data: { lessonId: id, lessonTitle: lesson.title, questions: activeQuestions(id).map((question) => ({ ...pick(question, ['id', 'type', 'prompt', 'points']), hasImage: false, matches: question.type === 'matching' ? question.options.map(({ id: matchId, matchContent }) => ({ id: matchId, content: matchContent })).reverse() : [], options: HIDDEN_OPTIONS[question.type]?.(question.options) ?? question.options.map((option) => pick(option, ['id', 'content'])) })) } };
 });
 route('POST', '/lessons/:id/attempts', ({ user, id, body }) => {
   need(user, 'student');
@@ -1025,6 +1093,25 @@ route('GET', '/lessons/:id/attempts', ({ user, id, query }) => {
   const { courseId } = lessonFor(user, id);
   return { data: attemptsOf(studentFor(user, courseId, query.get('studentId')), id).map(toAttempt) };
 });
+route('GET', '/essays', ({ user, query }) => {
+  need(user, 'admin', 'teacher');
+  const isGraded = query.get('status') === 'graded';
+  const rows = essaysFor(user).filter(({ answer }) => (answer.isCorrect !== null) === isGraded).map(toEssay)
+    .filter((essay) => (!query.get('classId') || essay.class?.id === query.get('classId')) && matches(query, essay.student.fullName, essay.lesson.title));
+  return paginate(rows, query, { defaultSort: 'program' });
+});
+route('PUT', '/attempts/:id/answers/:position/grade', ({ user, id, position, body }) => {
+  need(user, 'admin', 'teacher');
+  const row = essaysFor(user).find(({ attempt, answer }) => attempt.id === id && String(answer.position) === position);
+  if (!row) throw forbidden();
+  const { attempt, answer } = row;
+  if (!(Number.isInteger(body.points) && body.points >= 0 && body.points <= answer.points)) throw invalid('points', `Điểm từ 0 đến ${answer.points}.`);
+  const wasPending = answer.isCorrect === null;
+  Object.assign(answer, { earnedPoints: body.points, isCorrect: body.points === answer.points, feedback: body.feedback ?? answer.feedback, gradedAt: now(), gradedBy: pick(user, ['id', 'fullName']) });
+  Object.assign(attempt, { score: attempt.answers.reduce((total, item) => total + (item.earnedPoints ?? 0), 0), correctCount: attempt.answers.filter(({ isCorrect }) => isCorrect).length, pendingCount: attempt.answers.filter(({ isCorrect }) => isCorrect === null).length });
+  if (wasPending && !attempt.pendingCount) notify('essay_graded', [attempt.studentId], courseRef(row.lesson.courseId), { lesson: row.lesson });
+  return { data: toEssay(row) };
+});
 route('GET', '/attempts/:id', ({ user, id }) => {
   const attempt = find(db.attempts, id);
   if (user.role === 'student' && attempt.studentId !== user.id) throw forbidden();
@@ -1032,6 +1119,10 @@ route('GET', '/attempts/:id', ({ user, id }) => {
   return { data: toAttemptDetail(attempt) };
 });
 
+const latestLesson = (studentId, courseId) => {
+  const last = activeLessons(courseId).filter(({ id }) => db.views.has(`${studentId}:${id}`) || attemptsOf(studentId, id).length).at(-1);
+  return last ? pick(last, ['id', 'title', 'position']) : null;
+};
 route('GET', '/courses/:id/students', ({ user, id, query }) => {
   need(user, 'admin', 'teacher');
   const classIds = classIdsFor(user, id, query.get('classId'));
@@ -1046,7 +1137,20 @@ route('GET', '/courses/:id/students', ({ user, id, query }) => {
     return matches(query, student.fullName, student.email, student.username) && same(query, 'progress', state);
   });
   const { data, meta } = paginate(rows, query, { defaultSort: 'name', fieldOf: (row, key) => (key === 'name' ? toPerson(row.studentId).fullName : row[key]) });
-  return { data: data.map((item) => ({ student: toPerson(item.studentId), enrollmentId: item.id, enrollmentStatus: item.status, class: classRef(item.classId), progress: summaryOf(item.studentId, id), averageBestPercent: averageBest(item.studentId, id) })), meta };
+  return { data: data.map((item) => ({ student: toPerson(item.studentId), enrollmentId: item.id, enrollmentStatus: item.status, class: classRef(item.classId), progress: summaryOf(item.studentId, id), averageBestPercent: averageBest(item.studentId, id), latestLesson: latestLesson(item.studentId, id) })), meta };
+});
+route('GET', '/lessons/:id/students', ({ user, id, query }) => {
+  need(user, 'admin', 'teacher');
+  const lesson = lessonFor(user, id);
+  const classIds = classIdsFor(user, lesson.courseId, query.get('classId'));
+  const rows = db.enrollments
+    .filter((item) => item.courseId === lesson.courseId && item.status === 'granted' && (!classIds || classIds.includes(item.classId)))
+    .map(({ studentId, classId }) => ({
+      student: toPerson(studentId), class: classRef(classId), isOpen: Boolean(openingFor(studentId, lesson)), firstViewedAt: db.views.get(`${studentId}:${id}`) ?? null,
+      completedAt: completedAt(studentId, lesson), attemptCount: attemptsOf(studentId, id).length, best: toAttempt(bestOf(studentId, id)),
+    }))
+    .filter((row) => matches(query, row.student.fullName, row.student.username, row.student.email) && same(query, 'state', row.completedAt ? 'completed' : row.firstViewedAt ? 'in_progress' : 'not_started'));
+  return paginate(rows, query, { defaultSort: 'name', fieldOf: ({ student }) => student.fullName });
 });
 route('GET', '/courses/:id/progress', ({ user, id, query }) => {
   courseFor(user, id);
@@ -1079,6 +1183,7 @@ function adminDashboard() {
     todo: {
       pendingEnrollments: withStatus('pending').length, confirmedEnrollments: withStatus('confirmed').length, unassignedStudents: withStatus('granted').filter(({ classId }) => !classId).length,
       newConsultations: db.consultations.filter(({ status }) => status === 'new').length, classesWithoutTeacher: db.classes.filter(({ status, teacherIds }) => status !== 'finished' && !teacherIds.length).length,
+      pendingEssays: pendingEssays({ role: 'admin' }).length,
     },
     courses: active
       .map((course) => ({ ...courseRef(course.id), studentCount: grantedStudents(course.id).length, activeClassCount: db.classes.filter(({ courseId, status }) => courseId === course.id && status === 'active').length, averageCompletionPercent: averagesOf(course.id, grantedStudents(course.id)).averageCompletionPercent }))
@@ -1087,7 +1192,7 @@ function adminDashboard() {
 }
 function teacherDashboard(user) {
   const classes = visibleClasses(user);
-  return { role: 'teacher', classes: classes.map(toClass), coursesWithoutClass: orderedCourses().filter(({ id }) => isAssigned(user, id) && !classes.some(({ courseId }) => courseId === id)).map(({ id }) => courseRef(id)) };
+  return { role: 'teacher', pendingEssays: pendingEssays(user).length, classes: classes.map(toClass), coursesWithoutClass: orderedCourses().filter(({ id }) => isAssigned(user, id) && !classes.some(({ courseId }) => courseId === id)).map(({ id }) => courseRef(id)) };
 }
 function studentDashboard(user) {
   const courses = orderedCourses().filter(({ id, status }) => status === 'active' && grantedStudents(id).includes(user.id));

@@ -4,7 +4,7 @@ export function Notice({ title, children }) {
   return (
     <div className={styles.notice}>
       <p className={styles.noticeTitle}>{title}</p>
-      <p>{children}</p>
+      {children && <p>{children}</p>}
     </div>
   );
 }

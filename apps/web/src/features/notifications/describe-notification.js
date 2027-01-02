@@ -1,6 +1,6 @@
-import { BookOpen, CircleCheck, FilePlus2, LockOpen } from 'lucide-react';
+import { BookOpen, CircleCheck, FilePlus2, LockOpen, PencilLine } from 'lucide-react';
 
-const ICONS = { course_granted: BookOpen, lesson_opened: LockOpen, lesson_completed: CircleCheck, content_added: FilePlus2 };
+const ICONS = { course_granted: BookOpen, lesson_opened: LockOpen, lesson_completed: CircleCheck, content_added: FilePlus2, essay_graded: PencilLine };
 
 export const NOTIFICATION_TYPES = {
   teacher: [
@@ -9,8 +9,9 @@ export const NOTIFICATION_TYPES = {
   ],
   student: [
     ['course_granted', 'Khi được vào khóa học mới'],
-    ['lesson_opened', 'Khi giáo viên mở bài học'],
+    ['lesson_opened', 'Khi có bài học được mở'],
     ['content_added', 'Khi bài đã mở có nội dung mới'],
+    ['essay_graded', 'Khi giáo viên chấm xong bài tự luận'],
   ],
 };
 
@@ -22,6 +23,7 @@ export function describeNotification({ type, course, lesson, actor }, role) {
     lesson_opened: { title: 'Bài học mới đã mở', detail: `${lesson?.title} - ${course.name}`, to: lessonPath },
     lesson_completed: { title: `${actor?.fullName} đã hoàn thành bài học`, detail: `${lesson?.title} - ${course.name}`, to: `${coursePath}/students/${actor?.id}` },
     content_added: { title: 'Bài học có nội dung mới', detail: `${lesson?.title} - ${course.name}`, to: lessonPath },
+    essay_graded: { title: 'Bài tự luận của em đã được chấm', detail: `${lesson?.title} - ${course.name}`, to: `${coursePath}/progress/${lesson?.id}` },
   };
   return { icon: ICONS[type], ...texts[type] };
 }

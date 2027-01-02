@@ -80,9 +80,10 @@ export function StudentProgressList({ courseId, basePath, isAdmin = false, class
                 {
                   key: 'progress',
                   header: 'Bài đã xong',
-                  render: ({ student, progress }) => (
+                  render: ({ student, progress, latestLesson }) => (
                     <div className={styles.bar}>
                       <LessonProgressBar progress={progress} label={`Tiến trình của ${student.fullName}`} showPercent />
+                      {latestLesson !== undefined && <div className={formStyles.muted}>{latestLesson ? `Đang tới bài ${latestLesson.position}. ${latestLesson.title}` : 'Chưa vào học bài nào'}</div>}
                     </div>
                   ),
                 },

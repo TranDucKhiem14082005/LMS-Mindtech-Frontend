@@ -6,6 +6,7 @@ import { SortableList } from '../../../components/sortable-list.jsx';
 import { QueryView } from '../../../components/states.jsx';
 import { isOnLanding } from '../../courses/course-groups.js';
 import { useAllCourses } from '../../courses/hooks/use-course.js';
+import { moveItem } from '../move-item.js';
 import styles from './site-form.module.css';
 
 const nameOf = ({ name }) => name;
@@ -14,11 +15,7 @@ function Picker({ field: { label, max }, ids, courses, onChange }) {
   const byId = new Map(courses.map((course) => [course.id, course]));
   const items = ids.map((id) => byId.get(id) ?? { id, name: 'Khóa học đã bị xóa' });
   const options = courses.filter((course) => isOnLanding(course) && !ids.includes(course.id)).map(({ id, name, category }) => [id, category ? `${name} (${category})` : name]);
-  const moveTo = (from, to) => {
-    const next = [...ids];
-    next.splice(to, 0, ...next.splice(from, 1));
-    onChange(next);
-  };
+  const moveTo = (from, to) => onChange(moveItem(ids, from, to));
   return (
     <>
       <p className={styles.label} aria-hidden="true">

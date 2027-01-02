@@ -7,6 +7,7 @@ import { EmptyState, QueryView } from '../../components/states.jsx';
 import { StudentLessonBadge } from '../../features/lessons/components/lesson-status-badge.jsx';
 import { useCourseProgress } from '../../features/progress/hooks/use-progress.js';
 import { AnswerReview } from '../../features/quiz/components/attempt-review.jsx';
+import { AttemptScore } from '../../features/quiz/components/pending-badge.jsx';
 import { useAttempt, useAttempts } from '../../features/quiz/hooks/use-quiz.js';
 import { formatScore } from '../../utils/format.js';
 import { AttemptList } from './attempt-list.jsx';
@@ -26,11 +27,15 @@ function LessonAttempts({ lesson }) {
           <dl className={styles.stats}>
             <div>
               <dt>Điểm cao nhất</dt>
-              <dd>{formatScore(lesson.best)}</dd>
+              <dd>
+                <AttemptScore attempt={lesson.best} />
+              </dd>
             </div>
             <div>
               <dt>Lượt gần nhất</dt>
-              <dd>{formatScore(attempts[0])}</dd>
+              <dd>
+                <AttemptScore attempt={attempts[0]} />
+              </dd>
             </div>
             <div>
               <dt>Số lượt đã làm</dt>
@@ -54,7 +59,7 @@ function LessonResult({ lesson }) {
   if (!lesson.isOpen) {
     return (
       <EmptyState icon={Lock} title={lesson.best ? 'Bài học này đang khóa' : 'Bài học này chưa mở'}>
-        {lesson.best ? `Điểm cao nhất của em là ${formatScore(lesson.best)}. Em làm lại được khi giáo viên mở bài.` : 'Giáo viên sẽ mở bài khi đến lượt học.'}
+        {lesson.best ? `Điểm cao nhất của em là ${formatScore(lesson.best)}${lesson.best.pendingCount > 0 ? ' (chờ chấm)' : ''}. Em làm lại được khi giáo viên mở bài.` : 'Giáo viên sẽ mở bài khi đến lượt học.'}
       </EmptyState>
     );
   }

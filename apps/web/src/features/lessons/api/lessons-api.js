@@ -7,6 +7,7 @@ export const getLesson = (id, signal) => api.get(`/lessons/${id}`, { signal }).t
 export const updateLesson = (id, body) => api.patch(`/lessons/${id}`, body).then(unwrap);
 export const deleteLesson = (id) => api.delete(`/lessons/${id}`);
 export const openLesson = (classId, lessonId) => api.post(`/classes/${classId}/lessons/${lessonId}/open`).then(unwrap);
+export const openLessons = (courseId, body) => api.post(`/courses/${courseId}/lessons/open`, body).then(unwrap);
 export const closeLesson = (classId, lessonId) => api.post(`/classes/${classId}/lessons/${lessonId}/close`).then(unwrap);
 export const getLessonHistory = (id, signal) => api.get(`/lessons/${id}/history`, { signal }).then(unwrap);
 export const addVideoLink = (lessonId, { name, externalUrl }) =>
@@ -20,4 +21,13 @@ export const uploadAsset = (lessonId, file, options) => {
 export const updateAsset = (id, body) => api.patch(`/assets/${id}`, body).then(unwrap);
 export const orderAssets = (lessonId, assetIds) => api.put(`/lessons/${lessonId}/assets/order`, { assetIds });
 export const deleteAsset = (id) => api.delete(`/assets/${id}`);
+const slidesForm = (file) => {
+  const form = new FormData();
+  form.append('file', file);
+  return form;
+};
+export const createLessonFromSlides = (courseId, file, options) => api.upload('POST', `/courses/${courseId}/lessons/from-slides`, slidesForm(file), options).then(unwrap);
+export const replaceSlides = (lessonId, file, options) => api.upload('PUT', `/lessons/${lessonId}/slides`, slidesForm(file), options).then(unwrap);
+export const retrySlides = (lessonId) => api.post(`/lessons/${lessonId}/slides/retry`).then(unwrap);
+export const slideUrl = (lessonId, number) => `/api/v1/lessons/${lessonId}/slides/${number}`;
 export const assetUrl = (id) => `/api/v1/assets/${id}/content`;

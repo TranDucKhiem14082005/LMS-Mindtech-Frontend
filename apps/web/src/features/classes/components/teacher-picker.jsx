@@ -36,7 +36,7 @@ export function TeacherPicker({ value, onChange, error }) {
           ))}
         </ul>
       ) : (
-        <p className={pickerStyles.note}>Chưa chọn ai. Lớp cần giáo viên để mở bài cho học sinh.</p>
+        <p className={pickerStyles.note}>Chưa chọn ai. Lớp cần giáo viên để dạy và mở bài.</p>
       )}
       <TextField
         type="search"

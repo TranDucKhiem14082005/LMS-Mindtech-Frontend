@@ -7,11 +7,13 @@ const ITEMS = [
   { key: 'confirmedEnrollments', text: 'đăng ký chờ cấp quyền', action: 'Cấp quyền và xếp lớp', to: '/admin/enrollments?status=confirmed' },
   { key: 'unassignedStudents', text: 'lượt học chưa xếp lớp', action: 'Xếp lớp để học sinh thấy bài', to: '/admin/enrollments?unassigned=true' },
   { key: 'newConsultations', text: 'yêu cầu học thử mới', action: 'Gọi lại cho phụ huynh', to: '/admin/consultations?status=new' },
-  { key: 'classesWithoutTeacher', text: 'lớp chưa có giáo viên', action: 'Mở khóa học để giao giáo viên', to: '/admin/courses?needs=teacher' },
+  { key: 'classesWithoutTeacher', text: 'lớp chưa có giáo viên', action: 'Sửa lớp để giao giáo viên', to: '/admin/classes?needs=teacher' },
+  { key: 'pendingEssays', text: 'câu tự luận chờ chấm', action: 'Đọc bài và cho điểm', to: '/admin/grading' },
 ];
+export const TEACHER_TODO = [{ key: 'pendingEssays', text: 'câu tự luận chờ chấm', action: 'Đọc bài và cho điểm', to: '/teacher/grading' }];
 
-export function TodoList({ todo }) {
-  const items = ITEMS.filter(({ key }) => todo[key] > 0);
+export function TodoList({ todo, types = ITEMS }) {
+  const items = types.filter(({ key }) => todo[key] > 0);
   if (items.length === 0) {
     return (
       <p className={styles.done}>

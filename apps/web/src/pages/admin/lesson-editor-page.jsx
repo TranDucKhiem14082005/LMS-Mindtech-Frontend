@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { Eye, History, Trash2 } from 'lucide-react';
 import { ActionMenu } from '../../components/action-menu.jsx';
 import { Badge } from '../../components/badge.jsx';
@@ -14,13 +14,16 @@ import { DeleteLessonDialog } from '../../features/lessons/components/delete-les
 import { LessonForm } from '../../features/lessons/components/lesson-form.jsx';
 import { LessonHistoryDialog } from '../../features/lessons/components/lesson-history-dialog.jsx';
 import { LessonPreviewDialog } from '../../features/lessons/components/lesson-preview-dialog.jsx';
+import { SlidesPanel } from '../../features/lessons/components/slides-panel.jsx';
 import { useLesson } from '../../features/lessons/hooks/use-lessons.js';
+import { LessonStudents } from '../../features/progress/components/lesson-students.jsx';
 import { QuestionManager } from '../../features/questions/components/question-manager.jsx';
 import { useQuestions } from '../../features/questions/hooks/use-questions.js';
 import styles from './lesson-editor-page.module.css';
 
 function goToPart(id) {
   const part = document.getElementById(id);
+  if (!part) return;
   part.scrollIntoView?.();
   part.focus({ preventScroll: true });
 }
@@ -43,6 +46,15 @@ function LessonEditor({ lessonId, onDeleted }) {
   const close = () => setDialog(null);
   const query = useLesson(lessonId);
   const questions = useQuestions(lessonId);
+  const { hash } = useLocation();
+  const isReady = query.isSuccess && !questions.isPending;
+  const jumpedTo = useRef('');
+
+  useEffect(() => {
+    if (!isReady || !hash || jumpedTo.current === hash) return;
+    jumpedTo.current = hash;
+    goToPart(hash.slice(1));
+  }, [isReady, hash]);
 
   return (
     <QueryView query={query}>
@@ -50,10 +62,12 @@ function LessonEditor({ lessonId, onDeleted }) {
         const classes = lesson.classes ?? [];
         const openCount = classes.filter(({ isOpen }) => isOpen).length;
         const parts = [
+          ...(lesson.slides ? [{ id: 'slide', text: 'Slide', count: lesson.slides.count || undefined, body: <SlidesPanel lesson={lesson} /> }] : []),
           { id: 'noi-dung', text: 'Nội dung', body: <LessonForm key={lesson.id} lesson={lesson} activeQuestionCount={questions.data?.filter(({ isActive }) => isActive).length} /> },
           { id: 'tep', text: 'Tệp và video', count: lesson.assets.length, body: <AssetManager lesson={lesson} /> },
           { id: 'cau-hoi', text: 'Câu hỏi', count: questions.data?.length, body: <QuestionManager lessonId={lessonId} query={questions} quizQuestionCount={lesson.quizQuestionCount} /> },
           { id: 'lop', text: 'Mở theo lớp', count: classes.length > 0 ? `${openCount}/${classes.length}` : undefined, body: <LessonClasses lesson={lesson} /> },
+          { id: 'hoc-sinh', text: 'Kết quả học sinh', body: <LessonStudents lesson={lesson} /> },
         ];
         return (
           <>

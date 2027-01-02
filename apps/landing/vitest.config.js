@@ -1,1 +1,1 @@
-export default { test: { environment: 'node' } };
+export default { esbuild: { jsx: 'automatic' }, test: { environment: 'node' } };

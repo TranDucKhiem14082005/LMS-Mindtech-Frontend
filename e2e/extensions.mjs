@@ -70,6 +70,7 @@ async function create(page, path, body) {
 // Thao tác giao diện về lớp và cấp quyền. Đổi giao diện thì chỉ sửa selector trong các hàm này.
 const at = (role, path) => `${WEB}/${role}${path}`;
 const uiCourseTab = (page, courseId, tab) => page.goto(at('admin', `/courses/${courseId}?tab=${tab}`));
+const uiPickType = (page, name) => page.getByRole('radio', { name, exact: true }).check();
 async function uiGrant(page, student, classId) {
   await page.goto(at('admin', `/enrollments?q=${encodeURIComponent(student)}`));
   await button(page, `Cấp quyền: ${student}`).first().click();
@@ -154,7 +155,7 @@ await feature('M9.4 Dạng câu hỏi mới, có hình ảnh', async () => {
   await admin.goto(at('admin', `/lessons/${lesson.id}`));
   const open = async (type, prompt) => {
     await button(admin, 'Thêm câu hỏi').click();
-    await admin.getByLabel('Dạng câu hỏi').selectOption(type);
+    await uiPickType(admin, type);
     await admin.getByRole('textbox', { name: /^Câu hỏi/ }).fill(prompt);
     await admin.getByLabel('Giải thích đáp án').fill(`Giải thích cho ${prompt}`);
   };
@@ -162,7 +163,7 @@ await feature('M9.4 Dạng câu hỏi mới, có hình ảnh', async () => {
     await button(admin, 'Lưu câu hỏi').click();
     await admin.getByRole('dialog').waitFor({ state: 'detached' });
   };
-  await open('multiple_choice', 'Chọn cảm biến');
+  await open('Trắc nghiệm nhiều đáp án', 'Chọn cảm biến');
   await admin.getByLabel('Lựa chọn 1', { exact: true }).fill('Siêu âm');
   await admin.getByLabel('Lựa chọn 2', { exact: true }).fill('Hồng ngoại');
   await button(admin, 'Thêm lựa chọn').click();
@@ -170,10 +171,10 @@ await feature('M9.4 Dạng câu hỏi mới, có hình ảnh', async () => {
   await admin.getByLabel('Lựa chọn 1 là đáp án đúng').check();
   await admin.getByLabel('Lựa chọn 2 là đáp án đúng').check();
   await save();
-  await open('short_answer', 'Robot chạy bằng gì');
+  await open('Câu trả lời ngắn', 'Robot chạy bằng gì');
   await admin.getByLabel('Đáp án 1', { exact: true }).fill('Động cơ');
   await save();
-  await open('matching', 'Ghép bộ phận');
+  await open('Ghép nối', 'Ghép bộ phận');
   await admin.getByLabel('Vế trái 1').fill('Mắt');
   await admin.getByLabel('Vế phải 1').fill('Camera');
   await admin.getByLabel('Vế trái 2').fill('Não');
@@ -212,14 +213,12 @@ await feature('M9.5 Giải thích đáp án', async () => {
 
 await feature('M9.6 Giáo viên quản lý câu hỏi', async () => {
   const body = { type: 'true_false', prompt: 'Câu của cô', points: 1, options: [{ content: 'Đúng', isCorrect: true }, { content: 'Sai', isCorrect: false }] };
-  check((await call(teacherPage, 'POST', `/lessons/${lesson.id}/questions`, body)).status === 403, 'Giáo viên chưa được cấp quyền vẫn thêm được câu hỏi');
   await uiCourseTab(admin, course.id, 'teachers');
-  await admin.getByLabel(`Cho phép ${teacher.fullName} soạn câu hỏi`).click();
-  await seen(admin, 'soạn được câu hỏi của khóa này.');
+  check(await admin.getByLabel(`Cho phép ${teacher.fullName} soạn câu hỏi`).isChecked(), 'Giáo viên được phân công chưa có sẵn quyền soạn câu hỏi');
   await shot(admin, 'teachers');
   await teacherPage.goto(at('teacher', `/lessons/${lesson.id}`));
   await button(teacherPage, 'Thêm câu hỏi').click();
-  await teacherPage.getByLabel('Dạng câu hỏi').selectOption('true_false');
+  await uiPickType(teacherPage, 'Đúng hoặc sai');
   await teacherPage.getByRole('textbox', { name: /^Câu hỏi/ }).fill('Câu của cô');
   await teacherPage.getByLabel('Lựa chọn 1 là đáp án đúng').check();
   await button(teacherPage, 'Lưu câu hỏi').click();
@@ -227,6 +226,76 @@ await feature('M9.6 Giáo viên quản lý câu hỏi', async () => {
   await admin.getByLabel(`Cho phép ${teacher.fullName} soạn câu hỏi`).click();
   await seen(admin, 'Đã tắt quyền soạn câu hỏi');
   check((await call(teacherPage, 'POST', `/lessons/${lesson.id}/questions`, body)).status === 403, 'Đã tắt quyền mà giáo viên vẫn thêm được câu hỏi');
+});
+
+await feature('M9.8 Bốn dạng câu hỏi thêm, M9.9 chấm tự luận', async () => {
+  const extra = await create(admin, `/courses/${course.id}/lessons`, { title: 'Bài tổng hợp' });
+  await call(admin, 'PATCH', `/courses/${course.id}/teachers/${teacher.id}`, { canManageQuestions: true });
+  await teacherPage.goto(at('teacher', `/lessons/${extra.id}`));
+  const open = async (type, prompt) => {
+    await button(teacherPage, 'Thêm câu hỏi').click();
+    await uiPickType(teacherPage, type);
+    await teacherPage.getByRole('textbox', { name: /^Câu hỏi/ }).fill(prompt);
+  };
+  const save = async (name) => {
+    await shot(teacherPage, `question-${name}`);
+    await button(teacherPage, 'Lưu câu hỏi').click();
+    await teacherPage.getByRole('dialog').waitFor({ state: 'detached' });
+  };
+  await open('Điền vào chỗ trống', 'Robot có ___ bánh và ___ mắt');
+  await teacherPage.getByLabel(/^Ô trống 1/).fill('hai | 2');
+  await teacherPage.getByLabel(/^Ô trống 2/).fill('một');
+  await save('fill-blank');
+  const STEPS = ['Lắp khung', 'Nối dây', 'Chạy thử'];
+  await open('Sắp xếp thứ tự', 'Xếp các bước lắp robot');
+  for (const [index, text] of STEPS.entries()) await teacherPage.getByLabel(`Mục ${index + 1}`, { exact: true }).fill(text);
+  await save('ordering');
+  await open('Đúng hoặc sai nhiều ý', 'Chọn đúng hoặc sai');
+  await teacherPage.getByLabel('Ý 1', { exact: true }).fill('Robot cần pin');
+  await teacherPage.getByRole('radio', { name: 'Ý 1: Đúng' }).check();
+  await teacherPage.getByLabel('Ý 2', { exact: true }).fill('Robot biết ăn');
+  await teacherPage.getByRole('radio', { name: 'Ý 2: Sai' }).check();
+  await save('statements');
+  await open('Tự luận', 'Em hãy mô tả robot của em');
+  await teacherPage.getByLabel(/^Điểm tối đa/).fill('10');
+  await save('essay');
+
+  await call(teacherPage, 'POST', `/classes/${group.id}/lessons/${extra.id}/open`);
+  await student.goto(at('student', `/lessons/${extra.id}`));
+  await student.getByRole('link', { name: 'Làm ôn tập' }).click();
+  await student.getByLabel('Ô trống 1').fill('2');
+  await student.getByLabel('Ô trống 2').fill('Một');
+  const steps = question(student, 'Xếp các bước');
+  const orderOf = async () => (await steps.locator('li').allInnerTexts()).map((text) => STEPS.findIndex((step) => text.includes(step)));
+  for (const [target, step] of STEPS.entries()) {
+    for (let at = (await orderOf()).indexOf(target); at > target; at -= 1) await button(steps, `Chuyển "${step}" lên`).click();
+  }
+  check((await orderOf()).join() === '0,1,2', 'Không xếp lại được các bước');
+  await student.getByRole('radiogroup', { name: 'Robot cần pin' }).getByText('Đúng').click();
+  await student.getByRole('radiogroup', { name: 'Robot biết ăn' }).getByText('Sai').click();
+  await question(student, 'mô tả robot').getByRole('textbox').fill('Robot của em có hai bánh.\nRobot tránh được vật cản.');
+  await shot(student, 'quiz-extra');
+  await button(student, 'Nộp bài').click();
+  await seen(student, 'Đúng 3/4 câu');
+  await review(student, 'mô tả robot').getByText('Chờ chấm').waitFor();
+  await shot(student, 'attempt-pending');
+
+  await teacherPage.goto(at('teacher', ''));
+  await teacherPage.getByRole('link', { name: /1 câu tự luận chờ chấm/ }).click();
+  await shot(teacherPage, 'grading');
+  await button(teacherPage, `Chấm bài: ${NAME}`).click();
+  const dialog = teacherPage.getByRole('dialog');
+  await dialog.getByText('Robot tránh được vật cản.').waitFor();
+  await dialog.getByLabel(/^Điểm/).fill('8');
+  await dialog.getByLabel('Nhận xét').fill('Mô tả rõ ràng, em thêm cảm biến nhé.');
+  await shot(teacherPage, 'grading-dialog');
+  await button(dialog, 'Lưu điểm').click();
+  await seen(teacherPage, 'Không còn bài nào chờ chấm');
+
+  await student.goto(at('student', '/notifications'));
+  await student.getByText('Bài tự luận của em đã được chấm').first().click();
+  await seen(student, 'Mô tả rõ ràng, em thêm cảm biến nhé.');
+  await shot(student, 'attempt-graded');
 });
 
 await feature('M9.7 Ngân hàng câu hỏi', async () => {
@@ -278,7 +347,7 @@ await feature('M13.6 Nhật ký thao tác', async () => {
   await admin.getByRole('heading', { name: 'Nhật ký', level: 1 }).waitFor();
   const { data } = await call(admin, 'GET', `/audit-logs?courseId=${course.id}&pageSize=50`);
   const count = (action) => data.filter((item) => item.action === action).length;
-  const expected = { enrollment_granted: 1, teacher_assigned: 1, class_teacher_assigned: 1, question_permission_granted: 1, question_permission_revoked: 1, lesson_opened: 3, lesson_closed: 1 };
+  const expected = { enrollment_granted: 1, teacher_assigned: 1, class_teacher_assigned: 1, question_permission_granted: 1, question_permission_revoked: 1, lesson_opened: 4, lesson_closed: 1 };
   for (const [action, total] of Object.entries(expected)) check(count(action) === total, `Nhật ký ${action}: ${count(action)}, cần ${total}`);
   await admin.getByLabel('Tìm theo tên').fill(NAME);
   await admin.getByRole('row').filter({ hasText: NAME }).waitFor();

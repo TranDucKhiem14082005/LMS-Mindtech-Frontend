@@ -12,12 +12,12 @@ import { StatGrid, StatTile } from '../../components/stat-tile.jsx';
 import { QueryView } from '../../components/states.jsx';
 import { TabNav } from '../../components/tabs.jsx';
 import { ClassActions } from '../../features/classes/components/class-actions.jsx';
-import { ClassRoadmap } from '../../features/classes/components/class-roadmap.jsx';
 import { StudentRowActions } from '../../features/classes/components/student-row-actions.jsx';
 import { useClass } from '../../features/classes/hooks/use-classes.js';
 import { useCourse } from '../../features/courses/hooks/use-course.js';
 import { CreateEnrollmentDialog } from '../../features/enrollments/components/create-enrollment-dialog.jsx';
 import { ClassSchedule } from '../../features/schedule/components/class-schedule.jsx';
+import { LessonOpenView } from '../../features/lessons/components/lesson-open-view.jsx';
 import { exportLessonStats } from '../../features/progress/api/progress-api.js';
 import { LessonStatsTable } from '../../features/progress/components/lesson-stats-table.jsx';
 import { StudentProgressList } from '../../features/progress/components/student-progress-list.jsx';
@@ -33,7 +33,7 @@ function ClassOverview({ courseClass }) {
     <div className={styles.overview}>
       {teachers.length === 0 && status !== 'finished' && (
         <Alert tone="warning">
-          <strong>Lớp chưa có giáo viên.</strong> Chưa ai mở bài được cho lớp này. Bấm Sửa lớp để chọn giáo viên.
+          <strong>Lớp chưa có giáo viên.</strong> Bấm Sửa lớp để chọn giáo viên.
         </Alert>
       )}
       <div className={styles.stats}>
@@ -116,8 +116,8 @@ export function ClassDetailPage() {
             <TabNav label="Nội dung lớp học" tabs={tabs} current={tab} />
             {tab === 'students' && <StudentsTab courseClass={courseClass} />}
             {tab === 'lessons' && (
-              <Section title="Lộ trình của lớp" description="Giáo viên của lớp mở từng bài. Admin khóa lại được bài đã mở.">
-                <ClassRoadmap courseClass={courseClass} />
+              <Section title="Lộ trình của lớp" description="Mở và khóa bài cho riêng lớp này. Giáo viên của lớp cũng mở được bài.">
+                <LessonOpenView courseId={course.id} courseClass={courseClass} />
               </Section>
             )}
             {tab === 'schedule' && <ClassSchedule courseClass={courseClass} />}

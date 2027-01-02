@@ -165,6 +165,19 @@
   overflow-wrap: anywhere;
 }
 
+.below {
+  margin-top: var(--space-5);
+}
+
+.times {
+  color: var(--color-heading);
+  font-weight: 600;
+}
+
+.noTimes {
+  color: var(--color-text-secondary);
+}
+
 .rowLink:hover {
   color: var(--color-link);
   text-decoration: underline;

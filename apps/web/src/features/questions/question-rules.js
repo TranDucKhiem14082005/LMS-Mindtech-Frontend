@@ -1,17 +1,27 @@
+import { countBlanks } from '../../utils/blanks.js';
+
 export const OPTION_LIMITS = {
   single_choice: { min: 2, max: 6 },
   true_false: { min: 2, max: 2 },
   multiple_choice: { min: 2, max: 8 },
   short_answer: { min: 1, max: 10 },
   matching: { min: 2, max: 8 },
+  ordering: { min: 3, max: 8 },
+  true_false_group: { min: 2, max: 8 },
 };
+export const MAX_BLANKS = 10;
 export const TRUE_FALSE = ['Đúng', 'Sai'];
 export const MAX_EXPLANATION = 5000;
+export const explanationLabel = (type) => (type === 'essay' ? 'Gợi ý đáp án' : 'Giải thích đáp án');
 
 const hasDuplicate = (texts) => new Set(texts).size < texts.length;
+export const splitAnswers = (content) =>
+  content
+    .split('|')
+    .map((answer) => answer.trim())
+    .filter(Boolean);
 
-function choiceProblem(type, options) {
-  const contents = options.map(({ content }) => content.trim());
+function choiceProblem(type, contents, options) {
   if (contents.some((content) => !content)) return 'Nhập nội dung cho mọi lựa chọn.';
   if (hasDuplicate(contents)) return 'Các lựa chọn không được trùng nhau.';
   const correctCount = options.filter(({ isCorrect }) => isCorrect).length;
@@ -19,34 +29,63 @@ function choiceProblem(type, options) {
   return correctCount !== 1 && 'Chọn một đáp án đúng.';
 }
 
-function optionsProblem(type, options) {
-  const contents = options.map(({ content }) => content.trim());
-  if (type === 'short_answer') return contents.some((content) => !content) && 'Nhập nội dung cho mọi đáp án.';
-  if (type !== 'matching') return choiceProblem(type, options);
+function matchingProblem(contents, options) {
   const matches = options.map(({ matchContent }) => matchContent.trim());
   if ([...contents, ...matches].some((content) => !content)) return 'Nhập đủ hai vế của mọi cặp.';
   if (hasDuplicate(contents)) return 'Các vế trái không được trùng nhau.';
   return hasDuplicate(matches) && 'Các vế phải không được trùng nhau.';
 }
 
+function optionsProblem(type, options) {
+  if (type === 'essay') return false;
+  if (type === 'fill_blank') return options.some(({ content }) => splitAnswers(content).length === 0) && 'Nhập đáp án cho mọi ô trống.';
+  const { max } = OPTION_LIMITS[type];
+  if (options.length > max) return `Dạng này có tối đa ${max} dòng. Hãy bỏ bớt ${options.length - max} dòng.`;
+  const contents = options.map(({ content }) => content.trim());
+  if (type === 'short_answer') return contents.some((content) => !content) && 'Nhập nội dung cho mọi đáp án.';
+  if (type === 'matching') return matchingProblem(contents, options);
+  if (type === 'ordering') return contents.some((content) => !content) ? 'Nhập nội dung cho mọi mục.' : hasDuplicate(contents) && 'Các mục không được trùng nhau.';
+  if (type === 'true_false_group') {
+    if (contents.some((content) => !content)) return 'Nhập nội dung cho mọi ý.';
+    if (hasDuplicate(contents)) return 'Các ý không được trùng nhau.';
+    return options.some(({ isCorrect }) => typeof isCorrect !== 'boolean') && 'Chọn Đúng hoặc Sai cho mọi ý.';
+  }
+  return choiceProblem(type, contents, options);
+}
+
+function promptProblem(type, prompt) {
+  if (!prompt.trim()) return 'Nhập câu hỏi.';
+  if (type !== 'fill_blank') return false;
+  const count = countBlanks(prompt);
+  if (count === 0) return 'Chèn ít nhất một ô trống vào câu hỏi.';
+  return count > MAX_BLANKS && `Mỗi câu có tối đa ${MAX_BLANKS} ô trống.`;
+}
+
 export function questionProblems({ type, prompt, points, options }) {
   const pointsNumber = Number(points);
   return {
-    prompt: !prompt.trim() && 'Nhập câu hỏi.',
+    prompt: promptProblem(type, prompt),
     points: !(Number.isInteger(pointsNumber) && pointsNumber >= 1 && pointsNumber <= 100) && 'Điểm là số nguyên từ 1 đến 100.',
     options: optionsProblem(type, options),
   };
 }
 
 export function toOptionBody(type, options) {
+  if (type === 'essay') return [];
   return options.map(({ content, matchContent, isCorrect }) => {
     if (type === 'matching') return { content: content.trim(), matchContent: matchContent.trim() };
-    return { content: content.trim(), isCorrect: type === 'short_answer' || isCorrect };
+    if (type === 'fill_blank') return { content: splitAnswers(content).join('|') };
+    if (type === 'ordering') return { content: content.trim() };
+    return { content: content.trim(), isCorrect: type === 'short_answer' || Boolean(isCorrect) };
   });
 }
 
 export function describeAnswer({ type, options }) {
+  if (type === 'essay') return null;
   if (type === 'matching') return options.map(({ content, matchContent }) => `${content} - ${matchContent}`).join('; ');
+  if (type === 'fill_blank') return options.map(({ content }) => splitAnswers(content).join(' hoặc ')).join('; ');
+  if (type === 'ordering') return options.map(({ content }, index) => `${index + 1}. ${content}`).join('; ');
+  if (type === 'true_false_group') return options.map(({ content, isCorrect }) => `${content} - ${isCorrect ? 'Đúng' : 'Sai'}`).join('; ');
   return options
     .filter(({ isCorrect }) => isCorrect)
     .map(({ content }) => content)

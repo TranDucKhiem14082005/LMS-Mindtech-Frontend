@@ -1,0 +1,13 @@
+.blank {
+  display: inline-block;
+  min-width: 72px;
+  margin: 2px 4px;
+  border-bottom: 2px solid var(--color-accent-navy);
+  border-radius: 6px 6px 0 0;
+  background: var(--color-surface-cool);
+  color: var(--color-accent-navy);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 28px;
+  text-align: center;
+}

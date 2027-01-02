@@ -1,26 +1,17 @@
-.slots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.alertAction {
+  margin-top: 8px;
 }
 
-.slots li {
+.viewers {
   display: flex;
-  flex-direction: column;
-  min-width: 160px;
-  padding: var(--space-1) var(--space-2);
-  border-left: 4px solid var(--color-accent-navy);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-cool);
-}
-
-.empty {
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: var(--space-2);
   color: var(--color-text-secondary);
 }
 
-.alertAction {
-  margin-top: 8px;
+.viewers svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--color-success);
 }

@@ -1,0 +1,18 @@
+.type {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.type svg {
+  flex: none;
+  color: var(--color-accent-navy);
+}
+
+.answer {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}

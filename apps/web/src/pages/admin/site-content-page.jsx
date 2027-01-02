@@ -12,13 +12,16 @@ import { QueryView } from '../../components/states.jsx';
 import { TabNav } from '../../components/tabs.jsx';
 import { listSiteSections, resetSiteSection } from '../../features/site-content/api/site-content-api.js';
 import { CourseArranger } from '../../features/site-content/components/course-arranger.jsx';
+import { Part, PartNav } from '../../features/site-content/components/part-nav.jsx';
 import { SiteForm } from '../../features/site-content/components/site-form.jsx';
-import { SITE_SECTIONS } from '../../features/site-content/site-sections.js';
+import { partIdOf, SITE_SECTIONS } from '../../features/site-content/site-sections.js';
 import { cx } from '../../utils/class-names.js';
 import { formatDateTime } from '../../utils/format.js';
 import { LANDING_URL } from '../../utils/landing-url.js';
 import styles from './course-form-page.module.css';
 
+const COURSE_LIST = { id: partIdOf('list'), text: 'Vị trí khóa học' };
+const partsOf = ({ key, groups }) => [...(key === 'courses' ? [COURSE_LIST] : []), ...groups.map(({ id, title }) => ({ id: partIdOf(id), text: title }))];
 const TABS = SITE_SECTIONS.map(({ key, label }) => ({ id: key, text: label }));
 
 export function SiteContentPage() {
@@ -31,7 +34,7 @@ export function SiteContentPage() {
 
   return (
     <>
-      <PageHeader title="Trang giới thiệu" lead="Sửa chữ và ảnh trên website mà phụ huynh, học sinh xem trước khi đăng nhập.">
+      <PageHeader title="Trang giới thiệu" lead="Sửa nội dung, ảnh, nút và bố cục của website mà phụ huynh, học sinh xem trước khi đăng nhập.">
         <a href={`${LANDING_URL}${section.path}`} target="_blank" rel="noreferrer" className={cx(buttonStyles.button, buttonStyles.secondary)}>
           <ExternalLink size={20} aria-hidden="true" />
           Xem trang
@@ -48,7 +51,12 @@ export function SiteContentPage() {
                 {saved.updatedBy && ` bởi ${saved.updatedBy.fullName}`}.
               </Alert>
             )}
-            {section.key === 'courses' && <CourseArranger />}
+            <PartNav key={section.key} label="Các phần của trang" parts={partsOf(section)} />
+            {section.key === 'courses' && (
+              <Part id={COURSE_LIST.id}>
+                <CourseArranger />
+              </Part>
+            )}
             <SiteForm key={`${section.key}-${version}`} section={section} content={mergeSiteContent(Object.fromEntries(sections.map(({ key, content }) => [key, content])))[section.key]} />
           </div>
         )}
@@ -66,7 +74,7 @@ export function SiteContentPage() {
           }}
           onClose={() => setIsResetting(false)}
         >
-          <p>Mọi chữ và ảnh đã sửa ở phần này sẽ mất. Các trang khác không đổi.</p>
+          <p>Mọi nội dung và bố cục đã sửa ở phần này sẽ mất. Các trang khác không đổi.</p>
         </DeleteDialog>
       )}
     </>

@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { questionProblems } from '../src/features/questions/question-rules.js';
+import { QUESTION_TYPES } from '../src/utils/labels.js';
 import { apiError, data, mockApi, mockUpload, renderApp, USERS } from './render-app.jsx';
 
 const lesson = { id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: true, isActive: true, completeOnView: false, quizQuestionCount: null, canManageQuestions: true, content: 'Nội dung', practiceGuide: '', assets: [], classes: [] };
@@ -24,7 +25,7 @@ function editor(role, { questions = [], lesson: part, ...extra } = {}) {
 async function openForm(user, type) {
   await user.click(await screen.findByRole('button', { name: 'Thêm câu hỏi' }));
   const dialog = within(screen.getByRole('dialog', { name: 'Thêm câu hỏi' }));
-  await user.selectOptions(dialog.getByLabelText('Dạng câu hỏi'), type);
+  await user.click(dialog.getByRole('radio', { name: QUESTION_TYPES[type] }));
   await user.type(dialog.getByLabelText(/^Câu hỏi/), 'Hỏi gì?');
   return dialog;
 }
@@ -69,6 +70,89 @@ test('soạn câu trả lời ngắn và câu ghép nối đúng dạng hợp đ
   await user.type(dialog.getByLabelText('Vế phải 2'), 'Lăn');
   await user.click(dialog.getByRole('button', { name: 'Lưu câu hỏi' }));
   await waitFor(() => expect(sent(calls, 'POST')[1]?.body.options).toEqual([{ content: 'Pin', matchContent: 'Cấp điện' }, { content: 'Bánh xe', matchContent: 'Lăn' }]));
+});
+
+test('điền vào chỗ trống: bôi đen từ thành ô trống, ô đồng bộ theo đề, nhiều đáp án', async () => {
+  const { user, calls } = editor('admin', { 'POST /lessons/l1/questions': data(matching, 201) });
+  const dialog = await openForm(user, 'fill_blank');
+  await user.click(dialog.getByRole('button', { name: 'Lưu câu hỏi' }));
+  expect(dialog.getByText('Chèn ít nhất một ô trống vào câu hỏi.')).toBeInTheDocument();
+
+  const prompt = dialog.getByLabelText(/^Câu hỏi/);
+  await user.clear(prompt);
+  await user.type(prompt, 'Xe có bốn bánh và chạy bằng pin');
+  prompt.setSelectionRange(6, 9);
+  await user.click(dialog.getByRole('button', { name: 'Chèn ô trống' }));
+  expect(prompt).toHaveValue('Xe có ___ bánh và chạy bằng pin');
+  expect(dialog.getByLabelText('Ô trống 1')).toHaveValue('bốn');
+  prompt.setSelectionRange(28, 31);
+  await user.click(dialog.getByRole('button', { name: 'Chèn ô trống' }));
+  expect(dialog.getByLabelText('Ô trống 2')).toHaveValue('pin');
+  expect(dialog.getByRole('group', { name: 'Xem trước câu hỏi' })).toHaveTextContent('Xe có ô trống 1 bánh và chạy bằng ô trống 2');
+
+  await user.type(prompt, '{Backspace}', { initialSelectionStart: 6, initialSelectionEnd: 9 });
+  expect(dialog.getByLabelText('Ô trống 1')).toHaveValue('pin');
+  expect(dialog.queryByLabelText('Ô trống 2')).not.toBeInTheDocument();
+  await user.type(dialog.getByLabelText('Ô trống 1'), ' | ắc quy |');
+  await user.click(dialog.getByRole('button', { name: 'Lưu câu hỏi' }));
+  await waitFor(() => expect(sent(calls, 'POST')[0]?.body).toMatchObject({ type: 'fill_blank', prompt: 'Xe có  bánh và chạy bằng ___', options: [{ content: 'pin|ắc quy' }] }));
+});
+
+test('sắp xếp thứ tự: tối thiểu 3 mục, không trùng, gửi theo thứ tự đúng', async () => {
+  const { user, calls } = editor('admin', { 'POST /lessons/l1/questions': data(matching, 201) });
+  const dialog = await openForm(user, 'ordering');
+  expect(dialog.getByRole('button', { name: 'Bỏ mục 1' })).toBeDisabled();
+  for (const [index, text] of ['Lắp', 'Nạp', 'Lắp'].entries()) await user.type(dialog.getByLabelText(`Mục ${index + 1}`), text);
+  await user.click(dialog.getByRole('button', { name: 'Lưu câu hỏi' }));
+  expect(dialog.getByText('Các mục không được trùng nhau.')).toBeInTheDocument();
+  await user.type(dialog.getByLabelText('Mục 3'), ' pin');
+  await user.click(dialog.getByRole('button', { name: 'Chuyển "Mục 3" lên' }));
+  await user.click(dialog.getByRole('button', { name: 'Lưu câu hỏi' }));
+  await waitFor(() => expect(sent(calls, 'POST')[0]?.body.options).toEqual([{ content: 'Lắp' }, { content: 'Lắp pin' }, { content: 'Nạp' }]));
+});
+
+test('đúng/sai nhiều ý: phải chọn cho từng ý', async () => {
+  const { user, calls } = editor('admin', { 'POST /lessons/l1/questions': data(matching, 201) });
+  const dialog = await openForm(user, 'true_false_group');
+  await user.type(dialog.getByLabelText('Ý 1'), 'Pin cấp điện');
+  await user.type(dialog.getByLabelText('Ý 2'), 'Lá cây phát sáng');
+  await user.click(dialog.getByRole('radio', { name: 'Ý 1: Đúng' }));
+  await user.click(dialog.getByRole('button', { name: 'Lưu câu hỏi' }));
+  expect(dialog.getByText('Chọn Đúng hoặc Sai cho mọi ý.')).toBeInTheDocument();
+  await user.click(dialog.getByRole('radio', { name: 'Ý 2: Sai' }));
+  await user.click(dialog.getByRole('button', { name: 'Lưu câu hỏi' }));
+  await waitFor(() => expect(sent(calls, 'POST')[0]?.body.options).toEqual([{ content: 'Pin cấp điện', isCorrect: true }, { content: 'Lá cây phát sáng', isCorrect: false }]));
+});
+
+test('tự luận: không có đáp án, có gợi ý đáp án, danh sách ghi chấm tay', async () => {
+  const essay = { ...matching, type: 'essay', prompt: 'Kể về robot', options: [] };
+  const { user, calls } = editor('admin', { questions: [essay, { ...matching, id: 'q4', isActive: false }], 'POST /lessons/l1/questions': data(essay, 201) });
+  expect(await screen.findByText('1/2 câu đang dùng, tổng 3 điểm.')).toBeInTheDocument();
+  expect(screen.getByText('Chấm tay ở trang "Chấm bài"')).toBeInTheDocument();
+  const dialog = await openForm(user, 'essay');
+  expect(dialog.getByText(/không có đáp án sẵn/)).toBeInTheDocument();
+  await user.type(dialog.getByLabelText('Gợi ý đáp án'), 'Nêu hai ý');
+  await user.click(dialog.getByRole('button', { name: 'Lưu câu hỏi' }));
+  await waitFor(() => expect(sent(calls, 'POST')[0]?.body).toMatchObject({ type: 'essay', explanation: 'Nêu hai ý', options: [] }));
+});
+
+test('sửa câu: đổi dạng vẫn giữ đề bài và nội dung đã nhập', async () => {
+  const question = { ...matching, type: 'multiple_choice', prompt: 'Robot có gì?', options: [option('a', 'Pin', true), option('b', 'Lá', false), option('c', 'Dây', true)] };
+  const { user, calls } = editor('admin', { questions: [question], 'PATCH /questions/q3': data(question) });
+  await user.click(await screen.findByRole('button', { name: 'Sửa: Robot có gì?' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Sửa câu hỏi' }));
+  await user.click(dialog.getByRole('button', { name: 'Đổi dạng' }));
+  expect(dialog.getByRole('radio', { name: 'Trắc nghiệm nhiều đáp án' })).toHaveFocus();
+  await user.click(dialog.getByRole('radio', { name: 'Tự luận' }));
+  await user.click(dialog.getByRole('radio', { name: 'Trắc nghiệm một đáp án' }));
+  expect(dialog.getByLabelText('Câu hỏi (bắt buộc)')).toHaveValue('Robot có gì?');
+  await user.click(dialog.getByRole('button', { name: 'Lưu câu hỏi' }));
+  await waitFor(() =>
+    expect(sent(calls, 'PATCH')[0]?.body).toMatchObject({
+      type: 'single_choice', points: 3, explanation: 'Động cơ tạo chuyển động.',
+      options: [{ content: 'Pin', isCorrect: true }, { content: 'Lá', isCorrect: false }, { content: 'Dây', isCorrect: false }],
+    }),
+  );
 });
 
 test('quy tắc câu ghép nối: mỗi vế không được trùng', () => {

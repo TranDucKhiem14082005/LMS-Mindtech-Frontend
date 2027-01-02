@@ -101,6 +101,40 @@ test('buổi sắp tới bỏ qua buổi nghỉ; giáo viên không có nút đ�
   expect(screen.queryByRole('button', { name: /^Thao tác/ })).not.toBeInTheDocument();
 });
 
+test('giáo viên thấy lịch ở Tổng quan, thẻ lớp, trang lớp và biết lớp nào chưa có giờ', async () => {
+  const taught = { ...courseClass, weeklySlots: slots };
+  const empty = { ...courseClass, id: 'k9', name: 'CN tối', weeklySlots: [] };
+  const today = vietnamNow().day;
+  const handlers = {
+    'GET /dashboard': data({ classes: [taught, empty], coursesWithoutClass: [] }),
+    'GET /classes/k1': data(taught),
+    'GET /calendar': inRange([...sessions, sessionOf(addDays(today, 1))]),
+  };
+  const { user, unmount } = setup('teacher', '/teacher', handlers);
+  expect(await screen.findByText('T7 08:30 - 10:00')).toBeInTheDocument();
+  expect(screen.getByText('Admin chưa đặt giờ học')).toBeInTheDocument();
+  await user.click(await screen.findByRole('link', { name: 'Xem lịch dạy' }));
+  const weekly = await screen.findByRole('region', { name: 'Giờ dạy mỗi tuần' });
+  expect(within(weekly).getByRole('link', { name: 'CN tối' })).toHaveAttribute('href', '/teacher/classes/k9?tab=schedule');
+  expect(within(weekly).getByText('Admin chưa đặt giờ học')).toBeInTheDocument();
+  unmount();
+
+  const { calls } = setup('teacher', `/teacher/classes/k1?tab=schedule&date=${DAY}`, handlers);
+  expect(within(await screen.findByRole('region', { name: 'Giờ học mỗi tuần' })).getByText('08:30 - 10:00')).toBeInTheDocument();
+  expect(await dayButton('Thứ bảy, 06/03/2027, 1 buổi')).toBeInTheDocument();
+  expect(calls.find(({ path }) => path === '/calendar').query.classId).toBe('k1');
+  expect(screen.queryByRole('button', { name: /Thao tác: buổi|Sửa giờ học/ })).not.toBeInTheDocument();
+});
+
+test('Admin thấy ai xem được lịch; lớp chưa có giáo viên thì nhắc chọn', async () => {
+  const { unmount } = setupClass();
+  expect(await screen.findByText(/Lịch hiện cho giáo viên/)).toHaveTextContent('Cô Hoa');
+  unmount();
+  const { user } = setupClass({ 'GET /classes/k1': data({ ...courseClass, teachers: [] }), 'GET /users': data([]), 'GET /teachers': data([]) });
+  await user.click(await screen.findByRole('button', { name: 'Chọn giáo viên' }));
+  expect(await screen.findByRole('dialog')).toBeInTheDocument();
+});
+
 test('Admin đặt giờ học mỗi tuần, kiểm tra trùng giờ', async () => {
   const { user, calls } = setupClass({ 'PUT /classes/k1/schedule': ({ body }) => data(body) });
   await user.click(await screen.findByRole('button', { name: 'Sửa giờ học' }));
