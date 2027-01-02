@@ -29,7 +29,7 @@ function setup(path, { opened = [], classes = CLASSES, ...extra } = {}) {
   const lessonOf = (base, classId) => {
     const isOpen = open.has(`${classId} ${base.id}`);
     return {
-      ...base, courseId: 'c1', courseName: 'Robotics', position: LESSONS.findIndex(({ id }) => id === base.id) + 1, hasQuiz: true, completeOnView: false, quizQuestionCount: null, content: '', practiceGuide: '', assets: [],
+      ...base, courseId: 'c1', courseName: 'Robotics', position: LESSONS.findIndex(({ id }) => id === base.id) + 1, hasQuiz: true, completeOnView: false, quizQuestionCount: null, content: '', practiceGuide: '', assets: [], slideDecks: [],
       isOpen, openedAt: isOpen ? AT : null, openedBy: isOpen ? hoa : null, openClassCount: classes.filter(({ id }) => open.has(`${id} ${base.id}`)).length,
       openActiveClassCount: classes.filter(({ id, status }) => status === 'active' && open.has(`${id} ${base.id}`)).length,
       classes: classes.map(({ id, name, status }) => ({ id, name, status, isOpen: open.has(`${id} ${base.id}`), openedAt: open.has(`${id} ${base.id}`) ? AT : null, openedBy: null })),

@@ -25,7 +25,7 @@ import { LessonHistoryDialog } from './lesson-history-dialog.jsx';
 import { LessonPreviewDialog } from './lesson-preview-dialog.jsx';
 import { OpenCountBadge } from './lesson-status-badge.jsx';
 import { OpenLessonsDialog } from './open-lessons-dialog.jsx';
-import { CreateFromFilesDialog } from './slides-panel.jsx';
+import { CreateFromFilesDialog } from './create-from-files-dialog.jsx';
 import styles from './lesson-rows.module.css';
 
 export function CreateLessonDialog({ courseId, onClose }) {
@@ -95,10 +95,10 @@ function LessonList({ courseId, classCount, lessons }) {
                     Đang ẩn
                   </Badge>
                 )}
-                {lesson.slides?.status === 'processing' && <Badge icon={LoaderCircle}>Đang chuyển slide</Badge>}
-                {lesson.slides?.status === 'failed' && (
+                {lesson.slideStatus === 'processing' && <Badge icon={LoaderCircle}>Đang chuyển tệp</Badge>}
+                {lesson.slideStatus === 'failed' && (
                   <Badge tone="error" icon={CircleAlert}>
-                    Lỗi chuyển slide
+                    Lỗi chuyển tệp
                   </Badge>
                 )}
                 <OpenCountBadge openCount={lesson.openClassCount} classCount={classCount} />

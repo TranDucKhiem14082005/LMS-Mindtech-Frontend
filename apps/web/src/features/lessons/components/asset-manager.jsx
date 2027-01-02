@@ -146,8 +146,8 @@ export function AssetManager({ lesson }) {
   const [isAddingLink, setIsAddingLink] = useState(false);
   return (
     <Section
-      title="Tệp và video"
-      description="Hiển thị dưới phần nội dung bài học."
+      title="Video và tệp khác"
+      description="Video, ảnh minh họa và tệp để tải về (Word, Excel, zip). Hiển thị dưới phần nội dung bài học."
       actions={
         <Button icon={Link2} onClick={() => setIsAddingLink(true)}>
           Thêm link video

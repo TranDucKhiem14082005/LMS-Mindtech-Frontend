@@ -10,11 +10,11 @@ import { ScrollStrip } from '../../components/scroll-strip.jsx';
 import { QueryView } from '../../components/states.jsx';
 import { LessonClasses } from '../../features/classes/components/lesson-classes.jsx';
 import { AssetManager } from '../../features/lessons/components/asset-manager.jsx';
+import { DeckSection } from '../../features/lessons/components/deck-section.jsx';
 import { DeleteLessonDialog } from '../../features/lessons/components/delete-lesson-dialog.jsx';
 import { LessonForm } from '../../features/lessons/components/lesson-form.jsx';
 import { LessonHistoryDialog } from '../../features/lessons/components/lesson-history-dialog.jsx';
 import { LessonPreviewDialog } from '../../features/lessons/components/lesson-preview-dialog.jsx';
-import { SlidesPanel } from '../../features/lessons/components/slides-panel.jsx';
 import { useLesson } from '../../features/lessons/hooks/use-lessons.js';
 import { LessonStudents } from '../../features/progress/components/lesson-students.jsx';
 import { QuestionManager } from '../../features/questions/components/question-manager.jsx';
@@ -61,10 +61,12 @@ function LessonEditor({ lessonId, onDeleted }) {
       {(lesson) => {
         const classes = lesson.classes ?? [];
         const openCount = classes.filter(({ isOpen }) => isOpen).length;
+        const countDecks = (section) => lesson.slideDecks.filter((deck) => deck.section === section).length;
         const parts = [
-          ...(lesson.slides ? [{ id: 'slide', text: 'Slide', count: lesson.slides.count || undefined, body: <SlidesPanel lesson={lesson} /> }] : []),
           { id: 'noi-dung', text: 'Nội dung', body: <LessonForm key={lesson.id} lesson={lesson} activeQuestionCount={questions.data?.filter(({ isActive }) => isActive).length} /> },
-          { id: 'tep', text: 'Tệp và video', count: lesson.assets.length, body: <AssetManager lesson={lesson} /> },
+          { id: 'tep-noi-dung', text: 'Tệp nội dung học', count: countDecks('content'), body: <DeckSection lesson={lesson} section="content" /> },
+          { id: 'tep-thuc-hanh', text: 'Tệp thực hành', count: countDecks('practice'), body: <DeckSection lesson={lesson} section="practice" /> },
+          { id: 'tep', text: 'Video và tệp khác', count: lesson.assets.length, body: <AssetManager lesson={lesson} /> },
           { id: 'cau-hoi', text: 'Câu hỏi', count: questions.data?.length, body: <QuestionManager lessonId={lessonId} query={questions} quizQuestionCount={lesson.quizQuestionCount} /> },
           { id: 'lop', text: 'Mở theo lớp', count: classes.length > 0 ? `${openCount}/${classes.length}` : undefined, body: <LessonClasses lesson={lesson} /> },
           { id: 'hoc-sinh', text: 'Kết quả học sinh', body: <LessonStudents lesson={lesson} /> },

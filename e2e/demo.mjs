@@ -148,7 +148,7 @@ try {
   step('course level and grades'); await uiSetFit(a, { level: 'basic', gradeFrom: '4', gradeTo: '5' }); await seen(a, 'Đã lưu khóa học.'); await uiSetFit(a, { gradeTo: '' }); await a.waitForTimeout(500);
   const saved = await send(a, 'GET', `/courses/${courseId}`); check(saved.level === 'basic' && saved.gradeFrom === 4 && saved.gradeTo === null, 'Trình độ hoặc khối lớp lưu sai');
   const lessons = [];
-  for (const title of ['Bài một', 'Bài hai']) { step('lesson ' + title); await uiTab(a, course, 'lessons'); await btn(a, 'Thêm bài học').first().click(); await a.getByLabel(/Tên bài học/).fill(title); await btn(a, 'Thêm bài học').last().click(); await seen(a, 'Tệp và video'); lessons.push(a.url()); }
+  for (const title of ['Bài một', 'Bài hai']) { step('lesson ' + title); await uiTab(a, course, 'lessons'); await btn(a, 'Thêm bài học').first().click(); await a.getByLabel(/Tên bài học/).fill(title); await btn(a, 'Thêm bài học').last().click(); await seen(a, 'Video và tệp khác'); lessons.push(a.url()); }
   step('lesson content'); await a.goto(lessons[0]); await a.getByLabel('Nội dung bài học', { exact: true }).last().fill('# Chào\n\n<script>window.__xss=1</script>nội dung'); await btn(a, 'Lưu bài học').click(); await seen(a, 'Đã lưu bài học.');
   await a.locator('input[type=file]').setInputFiles({ name: 'sơ đồ.png', mimeType: 'image/png', buffer: png }); await seen(a, 'Đã tải tệp lên.');
   await a.locator('input[type=file]').setInputFiles({ name: 'giả.pdf', mimeType: 'application/pdf', buffer: Buffer.from('khong phai pdf') }); await a.locator('p[id$="-error"]').first().waitFor();

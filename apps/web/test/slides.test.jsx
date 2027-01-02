@@ -4,13 +4,14 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { apiError, data, mockApi, mockUpload, renderApp, USERS } from './render-app.jsx';
 
 const course = { id: 'c1', code: 'RBS', name: 'Robotics', status: 'active', studentCount: 0, lessonCount: 1, openedLessonCount: 0 };
-const slides = { status: 'processing', count: 0, kind: 'pptx', sourceName: 'Bài 1.pptx', errorMessage: null };
+const deck = { id: 'd1', section: 'content', name: 'Bài giảng', status: 'processing', count: 0, kind: 'pptx', sourceName: 'Bài 1.pptx', errorMessage: null, canPrint: false };
 const lesson = {
   id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Bài 1', position: 1, isOpen: false, hasQuiz: true, isActive: false,
-  completeOnView: false, content: '', practiceGuide: '', assets: [], classes: [], slides,
+  completeOnView: false, content: '', practiceGuide: '', assets: [], slideDecks: [deck], slideStatus: 'processing', classes: [],
 };
-const ready = { ...slides, status: 'ready', count: 3 };
-const failed = { ...slides, status: 'failed', errorMessage: 'Tệp PowerPoint bị hỏng hoặc không đọc được.' };
+const ready = { ...deck, status: 'ready', count: 3 };
+const guide = { ...ready, id: 'd2', section: 'practice', name: 'Phiếu lắp ráp', kind: 'pdf', sourceName: 'lap-rap.pdf', canPrint: true };
+const failed = { ...deck, status: 'failed', errorMessage: 'Tệp PowerPoint bị hỏng hoặc không đọc được.' };
 const admin = (extra) =>
   mockApi({
     'GET /auth/session': data(USERS.admin),
@@ -111,64 +112,124 @@ test('hiện lỗi của máy chủ và giữ tệp đã chọn', async () => {
 });
 
 test('lộ trình ghi rõ bài đang chuyển và bài lỗi', async () => {
-  admin({ 'GET /courses/c1/lessons': data([lesson, { ...lesson, id: 'l2', title: 'Bài 2', position: 2, slides: failed }, { ...lesson, id: 'l3', title: 'Bài 3', position: 3, slides: null }]) });
+  admin({ 'GET /courses/c1/lessons': data([lesson, { ...lesson, id: 'l2', title: 'Bài 2', position: 2, slideStatus: 'failed' }, { ...lesson, id: 'l3', title: 'Bài 3', position: 3, slideStatus: null }]) });
   renderApp('/admin/courses/c1?tab=lessons');
-  expect(await screen.findByText('Đang chuyển slide')).toBeVisible();
-  expect(screen.getAllByText('Lỗi chuyển slide')).toHaveLength(1);
+  expect(await screen.findByText('Đang chuyển tệp')).toBeVisible();
+  expect(screen.getAllByText('Lỗi chuyển tệp')).toHaveLength(1);
 });
 
 test('chuyển lỗi: hiện lý do, thử lại và thay tệp được', async () => {
-  let current = { ...lesson, slides: failed };
+  let current = { ...lesson, slideDecks: [failed], slideStatus: 'failed' };
   const calls = admin({
     'GET /lessons/l1': () => data(current),
-    'POST /lessons/l1/slides/retry': () => {
+    'POST /slide-decks/d1/retry': () => {
       current = lesson;
-      return data(current);
+      return data(deck);
     },
   });
-  const uploads = mockUpload(() => data(lesson));
+  const uploads = mockUpload(() => data(deck));
   const { user } = renderApp('/admin/lessons/l1');
-  expect(await screen.findByText(failed.errorMessage, { exact: false })).toBeVisible();
-  await user.upload(screen.getByLabelText('Chọn tệp', { selector: 'input' }), file('moi.pdf'));
-  await user.click(screen.getByRole('button', { name: 'Thay tệp' }));
-  await waitFor(() => expect(uploads[0]).toMatchObject({ method: 'PUT', path: '/lessons/l1/slides' }));
-  expect(uploads[0].body.has('title')).toBe(false);
+  expect(await screen.findByText(failed.errorMessage)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Thay tệp khác' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Thay tệp: Bài giảng' }));
+  await user.upload(dialog.getByLabelText('Chọn tệp', { selector: 'input' }), file('moi.pdf'));
+  expect(dialog.queryByLabelText(/Tên hiển thị/)).toBeNull();
+  await user.click(dialog.getByRole('button', { name: 'Thay tệp' }));
+  await waitFor(() => expect(uploads[0]).toMatchObject({ method: 'PUT', path: '/slide-decks/d1/files' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await user.click(screen.getByRole('button', { name: 'Thử lại' }));
-  expect(await screen.findByText(/Đang chuyển slide, thường mất/)).toBeVisible();
-  expect(calls.some(({ method, path }) => method === 'POST' && path === '/lessons/l1/slides/retry')).toBe(true);
+  expect(await screen.findByText('Đang chuyển đổi')).toBeVisible();
+  expect(calls.some(({ method, path }) => method === 'POST' && path === '/slide-decks/d1/retry')).toBe(true);
 });
 
-test('bài không có slide thì trang soạn không có phần Slide', async () => {
-  admin({ 'GET /lessons/l1': data({ ...lesson, slides: null }) });
-  renderApp('/admin/lessons/l1');
-  await screen.findByRole('heading', { name: 'Tệp và video' });
-  expect(screen.queryByRole('heading', { name: 'Slide bài giảng' })).toBeNull();
+test('thêm tệp thực hành vào chính bài đang soạn, không tạo bài mới', async () => {
+  admin({ 'GET /lessons/l1': data({ ...lesson, slideDecks: [ready], slideStatus: 'ready' }) });
+  const uploads = mockUpload(() => data(guide, 201));
+  const { user, router } = renderApp('/admin/lessons/l1');
+  expect(await screen.findByText(/^Chưa có tệp. Thêm hướng dẫn lắp ráp/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Thêm tệp vào tệp thực hành' }));
+  const dialog = within(screen.getByRole('dialog', { name: 'Thêm tệp thực hành' }));
+  await user.upload(dialog.getByLabelText('Chọn tệp', { selector: 'input' }), file('lap-rap.pdf'));
+  const name = dialog.getByLabelText(/Tên hiển thị/);
+  expect(name).toHaveValue('lap-rap');
+  await user.clear(name);
+  await user.click(dialog.getByRole('button', { name: 'Thêm vào bài' }));
+  expect(dialog.getByText('Nhập tên hiển thị.')).toBeVisible();
+  await user.type(name, 'Phiếu lắp ráp');
+  await user.click(dialog.getByRole('button', { name: 'Thêm vào bài' }));
+  await waitFor(() => expect(uploads).toHaveLength(1));
+  expect(uploads[0]).toMatchObject({ method: 'POST', path: '/lessons/l1/slide-decks' });
+  expect([uploads[0].body.get('section'), uploads[0].body.get('name'), sentFiles(uploads[0])]).toEqual(['practice', 'Phiếu lắp ráp', ['lap-rap.pdf']]);
+  expect(router.state.location.pathname).toBe('/admin/lessons/l1');
+});
+
+test('sắp xếp, đổi tên và xóa từng tệp; mỗi phần có danh sách riêng', async () => {
+  const second = { ...guide, id: 'd3', name: 'Ảnh mẫu', kind: 'images', sourceName: '4 ảnh' };
+  const calls = admin({
+    'GET /lessons/l1': data({ ...lesson, slideDecks: [ready, guide, second], slideStatus: 'ready' }),
+    'PUT /lessons/l1/slide-decks/order': { status: 204 },
+    'PATCH /slide-decks/d2': data(guide),
+    'DELETE /slide-decks/d2': { status: 204 },
+  });
+  const { user } = renderApp('/admin/lessons/l1');
+  await user.click(await screen.findByRole('button', { name: 'Chuyển "Phiếu lắp ráp" xuống' }));
+  const sent = (method) => calls.find((call) => call.method === method)?.body;
+  await waitFor(() => expect(sent('PUT')).toEqual({ section: 'practice', deckIds: ['d3', 'd2'] }));
+  const act = async (item) => {
+    await user.click(screen.getByRole('button', { name: 'Thao tác: Phiếu lắp ráp' }));
+    await user.click(screen.getByRole('menuitem', { name: item }));
+  };
+  await act('Đổi tên');
+  const field = screen.getByLabelText(/Tên hiển thị/);
+  await user.clear(field);
+  await user.type(field, 'Phiếu 1');
+  await user.click(screen.getByRole('button', { name: 'Lưu' }));
+  await waitFor(() => expect(sent('PATCH')).toEqual({ name: 'Phiếu 1' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await act('Xóa');
+  await user.click(screen.getByRole('button', { name: 'Xóa tệp' }));
+  await waitFor(() => expect(calls.some(({ method, path }) => method === 'DELETE' && path === '/slide-decks/d2')).toBe(true));
+});
+
+test('học sinh: bài giảng ở đầu bài, tệp thực hành ở phần Thực hành, chỉ tệp thực hành in và tải về được', async () => {
+  const slideDecks = [{ id: 'd1', section: 'content', name: 'Bài giảng', count: 3, canPrint: false }, { id: 'd2', section: 'practice', name: 'Phiếu lắp ráp', count: 2, canPrint: true }];
+  mockApi({ 'GET /auth/session': data(USERS.student), 'GET /lessons/l1': data({ ...lesson, status: 'open', isOpen: true, slideDecks }) });
+  const { user } = renderApp('/student/lessons/l1');
+  expect(within(await screen.findByRole('region', { name: 'Bài giảng' })).getByText('Slide 1/3')).toBeVisible();
+  const practice = within(screen.getByRole('region', { name: 'Phiếu lắp ráp' }));
+  await user.click(practice.getByRole('button', { name: 'Tiếp' }));
+  expect(practice.getByText('Trang 2/2')).toBeVisible();
+  expect(screen.getByText('Slide 1/3')).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Thực hành' })).toBeVisible();
+  const print = screen.getAllByRole('link', { name: /^Mở để in/ });
+  expect(print.map((link) => [link.getAttribute('href'), link.target])).toEqual([['/api/v1/slide-decks/d2/pdf', '_blank']]);
+  expect(screen.getByRole('link', { name: 'Tải về: Phiếu lắp ráp' })).toHaveAttribute('href', '/api/v1/slide-decks/d2/pdf?download=1');
 });
 
 test('học sinh xem từng slide bằng nút và bàn phím', async () => {
-  mockApi({ 'GET /auth/session': data(USERS.student), 'GET /lessons/l1': data({ ...lesson, isActive: undefined, status: 'open', isOpen: true, slides: { status: 'ready', count: 3 } }) });
+  mockApi({ 'GET /auth/session': data(USERS.student), 'GET /lessons/l1': data({ ...lesson, isActive: undefined, status: 'open', isOpen: true, slideDecks: [{ id: 'd1', section: 'content', name: 'Bài giảng', count: 3, canPrint: false }] }) });
   const { user } = renderApp('/student/lessons/l1');
   const image = (number) => screen.getByRole('img', { name: `Slide ${number} trên 3` });
   await screen.findByText('Slide 1/3');
-  expect(image(1)).toHaveAttribute('src', '/api/v1/lessons/l1/slides/1');
+  expect(image(1)).toHaveAttribute('src', '/api/v1/slide-decks/d1/slides/1');
   const next = screen.getByRole('button', { name: 'Tiếp' });
   await user.click(screen.getByRole('button', { name: 'Trước' }));
   expect(screen.getByText('Slide 1/3')).toBeVisible();
   await user.click(next);
-  expect(image(2)).toHaveAttribute('src', '/api/v1/lessons/l1/slides/2');
+  expect(image(2)).toHaveAttribute('src', '/api/v1/slide-decks/d1/slides/2');
   await user.keyboard('{ArrowRight}{ArrowRight}');
   expect(screen.getByText('Slide 3/3')).toBeVisible();
   expect(next).toHaveAttribute('aria-disabled', 'true');
   expect(next).toHaveFocus();
   await user.keyboard('{ArrowLeft}');
   fireEvent.error(image(2));
-  expect(screen.getByText('Không tải được slide này.')).toBeVisible();
+  expect(screen.getByText('Không tải được trang này.')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Tải lại' }));
   expect(image(2)).toBeVisible();
 });
 
 test('phóng to, thu nhỏ và khung theo khổ trang dọc', async () => {
-  mockApi({ 'GET /auth/session': data(USERS.student), 'GET /lessons/l1': data({ ...lesson, isActive: undefined, status: 'open', isOpen: true, slides: { status: 'ready', count: 2 } }) });
+  mockApi({ 'GET /auth/session': data(USERS.student), 'GET /lessons/l1': data({ ...lesson, isActive: undefined, status: 'open', isOpen: true, slideDecks: [{ id: 'd1', section: 'content', name: 'Bài giảng', count: 2, canPrint: false }] }) });
   const { user } = renderApp('/student/lessons/l1');
   const image = await screen.findByRole('img', { name: 'Slide 1 trên 2' });
   Object.defineProperties(image, { naturalWidth: { value: 1000 }, naturalHeight: { value: 2000 } });
@@ -181,9 +242,10 @@ test('phóng to, thu nhỏ và khung theo khổ trang dọc', async () => {
 });
 
 test('Admin xem trước slide đã sẵn sàng', async () => {
-  admin({ 'GET /lessons/l1': data({ ...lesson, slides: ready }) });
+  admin({ 'GET /lessons/l1': data({ ...lesson, slideDecks: [ready, failed], slideStatus: 'failed' }) });
   const { user } = renderApp('/admin/lessons/l1');
-  expect(await screen.findByText(/Đã sẵn sàng 3 slide/)).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Xem trước' }));
-  expect(within(screen.getByRole('dialog')).getByText('Slide 1/3')).toBeVisible();
+  await user.click(await screen.findByRole('button', { name: 'Xem trước' }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(await dialog.findByText('Slide 1/3')).toBeVisible();
+  expect(dialog.getByText(/Chưa chuyển được tệp này/)).toBeVisible();
 });

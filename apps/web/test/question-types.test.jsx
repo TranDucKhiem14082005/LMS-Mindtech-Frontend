@@ -4,7 +4,7 @@ import { questionProblems } from '../src/features/questions/question-rules.js';
 import { QUESTION_TYPES } from '../src/utils/labels.js';
 import { apiError, data, mockApi, mockUpload, renderApp, USERS } from './render-app.jsx';
 
-const lesson = { id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: true, isActive: true, completeOnView: false, quizQuestionCount: null, canManageQuestions: true, content: 'Nội dung', practiceGuide: '', assets: [], classes: [] };
+const lesson = { id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: true, isActive: true, completeOnView: false, quizQuestionCount: null, canManageQuestions: true, content: 'Nội dung', practiceGuide: '', assets: [], slideDecks: [], classes: [] };
 const option = (id, content, isCorrect, matchContent = null) => ({ id, content, isCorrect, matchContent, position: 1 });
 const matching = {
   id: 'q3', lessonId: 'l1', type: 'matching', prompt: 'Ghép bộ phận', explanation: 'Động cơ tạo chuyển động.', hasImage: true, points: 3, position: 1, isActive: true,

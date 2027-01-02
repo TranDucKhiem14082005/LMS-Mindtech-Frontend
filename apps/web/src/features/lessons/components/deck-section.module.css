@@ -1,0 +1,26 @@
+.name {
+  color: var(--color-heading);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  padding: var(--space-3);
+  border: 1px dashed var(--color-border-input);
+  border-radius: var(--radius-card);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.problem {
+  flex-basis: 100%;
+}
+
+.fixes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}

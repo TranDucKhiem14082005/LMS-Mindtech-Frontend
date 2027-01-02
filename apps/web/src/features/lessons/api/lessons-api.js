@@ -21,14 +21,19 @@ export const uploadAsset = (lessonId, file, options) => {
 export const updateAsset = (id, body) => api.patch(`/assets/${id}`, body).then(unwrap);
 export const orderAssets = (lessonId, assetIds) => api.put(`/lessons/${lessonId}/assets/order`, { assetIds });
 export const deleteAsset = (id) => api.delete(`/assets/${id}`);
-const slidesForm = (files, title) => {
+const filesForm = (files, values = {}) => {
   const form = new FormData();
-  if (title) form.append('title', title);
+  for (const [name, value] of Object.entries(values)) form.append(name, value);
   for (const file of files) form.append('file', file);
   return form;
 };
-export const createLessonFromFiles = (courseId, files, { title, ...options }) => api.upload('POST', `/courses/${courseId}/lessons/from-slides`, slidesForm(files, title), options).then(unwrap);
-export const replaceSlides = (lessonId, files, options) => api.upload('PUT', `/lessons/${lessonId}/slides`, slidesForm(files), options).then(unwrap);
-export const retrySlides = (lessonId) => api.post(`/lessons/${lessonId}/slides/retry`).then(unwrap);
-export const slideUrl = (lessonId, number) => `/api/v1/lessons/${lessonId}/slides/${number}`;
+export const createLessonFromFiles = (courseId, files, { name: title, ...options }) => api.upload('POST', `/courses/${courseId}/lessons/from-slides`, filesForm(files, { title }), options).then(unwrap);
+export const addDeck = (lessonId, section, files, { name, ...options }) => api.upload('POST', `/lessons/${lessonId}/slide-decks`, filesForm(files, { section, name }), options).then(unwrap);
+export const replaceDeck = (id, files, options) => api.upload('PUT', `/slide-decks/${id}/files`, filesForm(files), options).then(unwrap);
+export const renameDeck = (id, name) => api.patch(`/slide-decks/${id}`, { name }).then(unwrap);
+export const retryDeck = (id) => api.post(`/slide-decks/${id}/retry`).then(unwrap);
+export const deleteDeck = (id) => api.delete(`/slide-decks/${id}`);
+export const orderDecks = (lessonId, section, deckIds) => api.put(`/lessons/${lessonId}/slide-decks/order`, { section, deckIds });
+export const slideUrl = (deckId, number) => `/api/v1/slide-decks/${deckId}/slides/${number}`;
+export const deckPdfUrl = (deckId, isDownload) => `/api/v1/slide-decks/${deckId}/pdf${isDownload ? '?download=1' : ''}`;
 export const assetUrl = (id) => `/api/v1/assets/${id}/content`;

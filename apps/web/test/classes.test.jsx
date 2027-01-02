@@ -180,7 +180,7 @@ test('trang soạn bài: trạng thái mở theo từng lớp, khóa lỗi thì 
     courseName: 'Robotics',
     content: '',
     practiceGuide: '',
-    assets: [],
+    assets: [], slideDecks: [],
     classes: [
       { id: 'k1', name: 'T7 sáng', status: 'active', isOpen: true, openedAt: AT, openedBy: { id: 't1', fullName: 'Cô Hoa' } },
       { id: 'k2', name: 'Hè 2027', status: 'upcoming', isOpen: false, openedAt: null, openedBy: null },

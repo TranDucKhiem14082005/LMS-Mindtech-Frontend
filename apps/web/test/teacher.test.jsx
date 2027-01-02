@@ -31,7 +31,7 @@ function setup(path, { openResult, status = 'active', ...handlers } = {}) {
     'GET /courses/c1/lesson-stats': () => data({ studentCount: 12, lessons: [{ id: 'l1', title: 'Cảm biến', position: 1, openClassCount: Number(isOpen), hasQuiz: true, completedCount: 3, attemptedCount: 4, averageBestPercent: 75 }] }),
     'GET /courses/c1/students': list([student]),
     'GET /lessons/l1': () =>
-      data({ ...lesson(), content: 'Nội dung', practiceGuide: '', assets: [], canManageQuestions: false, classes: [{ id: 'k1', name: 'Lớp 1', status, ...opening() }, { id: 'k2', name: 'Lớp 2', status: 'finished', isOpen: false, openedAt: null, openedBy: null }] }),
+      data({ ...lesson(), content: 'Nội dung', practiceGuide: '', assets: [], slideDecks: [], canManageQuestions: false, classes: [{ id: 'k1', name: 'Lớp 1', status, ...opening() }, { id: 'k2', name: 'Lớp 2', status: 'finished', isOpen: false, openedAt: null, openedBy: null }] }),
     'POST /classes/k1/lessons/l1/open': () => {
       if (openResult) return openResult;
       isOpen = true;

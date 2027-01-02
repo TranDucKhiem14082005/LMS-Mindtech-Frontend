@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getLesson, getLessonHistory, listLessons } from '../api/lessons-api.js';
 
 const SLIDES_POLL_MS = 4000;
-const isConverting = (lesson) => lesson?.slides?.status === 'processing';
+const isConverting = (lesson) => lesson?.slideStatus === 'processing';
 
 export const lessonsKey = (courseId, classId) => ['lessons', courseId, classId ?? 'all'];
 export const useLessons = (courseId, classId) =>

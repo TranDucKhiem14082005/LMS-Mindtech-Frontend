@@ -5,7 +5,7 @@ import { apiError, data, mockApi, renderApp, USERS } from './render-app.jsx';
 const ROW_HEIGHT = 80;
 const me = { 'GET /auth/session': data(USERS.admin), 'GET /notifications/unread-count': data({ count: 0 }) };
 const course = { id: 'c1', code: 'RBS', name: 'Robotics', status: 'active', studentCount: 0, lessonCount: 3, openedLessonCount: 0 };
-const lesson = { id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: false, isActive: true, completeOnView: false, content: 'Nội dung bài', practiceGuide: '', assets: [] };
+const lesson = { id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: false, hasQuiz: false, isActive: true, completeOnView: false, content: 'Nội dung bài', practiceGuide: '', assets: [], slideDecks: [] };
 const image = { id: 'a1', type: 'image', name: 'so-do.png', mime: 'image/png', size: 2048, externalUrl: null };
 const link = { id: 'a2', type: 'video_link', name: 'Phim', mime: null, size: null, externalUrl: 'https://vimeo.com/76979871' };
 const question = {

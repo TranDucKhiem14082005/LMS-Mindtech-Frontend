@@ -35,6 +35,16 @@ export const ButtonLink = forwardRef(function ButtonLink({ variant = 'secondary'
   );
 });
 
+// Liên kết ngoài app: mở tệp hoặc tải về.
+export function ButtonAnchor({ variant = 'secondary', size, icon: Icon, children, className, ...rest }) {
+  return (
+    <a className={classes({ variant, size, className })} {...rest}>
+      {Icon && <Icon size={20} aria-hidden="true" />}
+      {children}
+    </a>
+  );
+}
+
 export const IconButton = forwardRef(function IconButton({ icon: Icon, label, className, type = 'button', ...rest }, ref) {
   return (
     <button ref={ref} type={type} className={cx(styles.iconButton, className)} aria-label={label} title={label} {...rest}>

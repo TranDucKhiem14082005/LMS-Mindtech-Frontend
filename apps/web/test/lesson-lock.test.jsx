@@ -11,7 +11,7 @@ function setup(role, path, extra) {
   const opening = (id) => ({ isOpen: open[id], openedAt: open[id] ? AT : null, openedBy: null });
   const lesson = () => ({
     id: 'l1', courseId: 'c1', courseName: 'Robotics', title: 'Cảm biến', position: 1, isOpen: true, openedAt: null, openedBy: null, openClassCount: Object.values(open).filter(Boolean).length,
-    hasQuiz: true, isActive: true, completeOnView: false, quizQuestionCount: null, content: 'Nội dung', practiceGuide: '', assets: [],
+    hasQuiz: true, isActive: true, completeOnView: false, quizQuestionCount: null, content: 'Nội dung', practiceGuide: '', assets: [], slideDecks: [],
     classes: [{ id: 'k1', name: 'Tối thứ Ba', status: 'active', ...opening('k1') }, { id: 'k2', name: 'Sáng Chủ nhật', status: 'active', ...opening('k2') }],
   });
   const calls = mockApi({

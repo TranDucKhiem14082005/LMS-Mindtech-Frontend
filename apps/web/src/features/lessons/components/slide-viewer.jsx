@@ -8,7 +8,7 @@ import styles from './slide-viewer.module.css';
 const WIDESCREEN = 16 / 9;
 const MOVES = { ArrowLeft: -1, PageUp: -1, ArrowRight: 1, PageDown: 1 };
 
-export function SlideViewer({ lessonId, count }) {
+export function SlideViewer({ deckId, name, count, unit = 'Slide' }) {
   const ref = useRef(null);
   const stageRef = useRef(null);
   const [number, setNumber] = useState(1);
@@ -24,15 +24,12 @@ export function SlideViewer({ lessonId, count }) {
     return () => document.removeEventListener('fullscreenchange', update);
   }, []);
 
-  // Tải trước slide kế tiếp để bấm sang là thấy ngay.
-  useEffect(() => {
-    if (number < count) new Image().src = slideUrl(lessonId, number + 1);
-  }, [lessonId, number, count]);
-
   // Khung theo khổ trang: PDF và ảnh dọc không bị ép nhỏ vào khung ngang.
   const fitStage = ({ currentTarget: { naturalWidth, naturalHeight } }) => {
     if (naturalWidth && naturalHeight) setRatio(naturalWidth / naturalHeight);
     Object.assign(stageRef.current, { scrollTop: 0, scrollLeft: 0 });
+    // Tải trước trang kế tiếp để bấm sang là thấy ngay. Trang đầu chỉ tải khi cuộn tới nên bài nhiều tệp không tải dồn.
+    if (number < count) new Image().src = slideUrl(deckId, number + 1);
   };
 
   const go = (target) => {
@@ -47,22 +44,22 @@ export function SlideViewer({ lessonId, count }) {
   const toggleFullscreen = () => (isFullscreen ? document.exitFullscreen() : ref.current.requestFullscreen()).catch(() => {});
 
   return (
-    <section ref={ref} className={styles.viewer} aria-label="Slide bài giảng" onKeyDown={handleKeyDown}>
+    <section ref={ref} className={styles.viewer} aria-label={name} onKeyDown={handleKeyDown}>
       <div
         ref={stageRef}
         className={cx(styles.stage, isZoomed && styles.zoomed, ratio < 1 && styles.tall)}
         style={{ '--slide-ratio': ratio }}
         tabIndex={isZoomed ? 0 : undefined}
         role={isZoomed ? 'group' : undefined}
-        aria-label={isZoomed ? 'Slide đang phóng to, cuộn để xem' : undefined}
+        aria-label={isZoomed ? `${unit} đang phóng to, cuộn để xem` : undefined}
       >
         {failedNumber === number ? (
           <div className={styles.failed} role="alert">
-            <p>Không tải được slide này.</p>
+            <p>Không tải được trang này.</p>
             <Button onClick={() => setFailedNumber(null)}>Tải lại</Button>
           </div>
         ) : (
-          <img key={number} className={styles.image} src={slideUrl(lessonId, number)} alt={`Slide ${number} trên ${count}`} onLoad={fitStage} onError={() => setFailedNumber(number)} />
+          <img key={number} className={styles.image} src={slideUrl(deckId, number)} loading="lazy" alt={`${unit} ${number} trên ${count}`} onLoad={fitStage} onError={() => setFailedNumber(number)} />
         )}
       </div>
       <div className={styles.controls}>
@@ -70,7 +67,7 @@ export function SlideViewer({ lessonId, count }) {
           Trước
         </Button>
         <p className={styles.count} aria-live="polite">
-          Slide {number}/{count}
+          {unit} {number}/{count}
         </p>
         <Button icon={ChevronRight} aria-disabled={number === count} className={cx(styles.step, styles.next)} onClick={() => go(number + 1)}>
           Tiếp

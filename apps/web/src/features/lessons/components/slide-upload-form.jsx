@@ -102,10 +102,11 @@ function ImageList({ items, thumbnails, disabled, onChange }) {
   );
 }
 
-export function SlideUploadForm({ upload, invalidate, successMessage, submitLabel, withTitle = false, onBusyChange, onDone, onCancel }) {
+// nameField: nhãn và gợi ý của ô đặt tên; bỏ trống thì không hỏi tên.
+export function SlideUploadForm({ upload, invalidate, successMessage, submitLabel, nameField, onBusyChange, onDone, onCancel }) {
   const [items, setItems] = useState([]);
-  const [title, setTitle] = useState('');
-  const [isTitleEdited, setIsTitleEdited] = useState(false);
+  const [name, setName] = useState('');
+  const [isNameEdited, setIsNameEdited] = useState(false);
   const [pickError, setPickError] = useState(null);
   const [progress, setProgress] = useState(0);
   const [isOver, setIsOver] = useState(false);
@@ -120,7 +121,7 @@ export function SlideUploadForm({ upload, invalidate, successMessage, submitLabe
       setProgress(0);
       onBusyChange?.(true);
       try {
-        return await upload(files, { title: title.trim(), onProgress: setProgress, signal: abortRef.current.signal });
+        return await upload(files, { ...(nameField && { name: name.trim() }), onProgress: setProgress, signal: abortRef.current.signal });
       } finally {
         onBusyChange?.(false);
       }
@@ -128,7 +129,8 @@ export function SlideUploadForm({ upload, invalidate, successMessage, submitLabe
     { invalidate, successMessage, toastError: false, onSuccess: onDone },
   );
   const isBusy = mutation.isPending;
-  const errors = useFormErrors(mutation.error?.name === 'AbortError' ? null : mutation.error, ['title']);
+  const errors = useFormErrors(mutation.error?.name === 'AbortError' ? null : mutation.error, ['name', 'title']);
+  const nameError = errors.fields.name ?? errors.fields.title;
 
   const kind = items[0]?.kind;
   const change = (next) => {
@@ -144,10 +146,10 @@ export function SlideUploadForm({ upload, invalidate, successMessage, submitLabe
       return;
     }
     change(next);
-    if (!isTitleEdited) setTitle(next[0].kind === 'images' ? '' : titleOf(next[0].file));
+    if (!isNameEdited) setName(next[0].kind === 'images' ? '' : titleOf(next[0].file));
   };
   const submit = () => {
-    const isValid = errors.check({ title: withTitle && !title.trim() && 'Nhập tên bài học.' });
+    const isValid = errors.check({ name: nameField && !name.trim() && `Nhập ${nameField.label.toLowerCase()}.` });
     if (isValid && items.length) mutation.mutate(items.map(({ file }) => file));
   };
   const dropZone = {
@@ -203,19 +205,19 @@ export function SlideUploadForm({ upload, invalidate, successMessage, submitLabe
         </div>
       </div>
       {kind === 'pptx' && <Alert>Hiệu ứng, ảnh động, âm thanh, video và liên kết trong slide không được giữ lại. Video hãy tải lên riêng trong bài.</Alert>}
-      {kind && withTitle && (
+      {kind && nameField && (
         <TextField
-          label="Tên bài học"
-          hint="Bài mới nằm cuối lộ trình và đang ẩn cho tới khi bạn cho hiện."
+          label={nameField.label}
+          hint={nameField.hint}
           required
           maxLength={200}
           disabled={isBusy}
-          error={errors.fields.title}
-          name="title"
-          value={title}
+          error={nameError}
+          name="name"
+          value={name}
           onChange={(event) => {
-            setTitle(event.target.value);
-            setIsTitleEdited(true);
+            setName(event.target.value);
+            setIsNameEdited(true);
           }}
         />
       )}
