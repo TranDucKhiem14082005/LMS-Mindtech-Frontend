@@ -14,6 +14,7 @@ import { DeleteLessonDialog } from '../../features/lessons/components/delete-les
 import { LessonForm } from '../../features/lessons/components/lesson-form.jsx';
 import { LessonHistoryDialog } from '../../features/lessons/components/lesson-history-dialog.jsx';
 import { LessonPreviewDialog } from '../../features/lessons/components/lesson-preview-dialog.jsx';
+import { SlidesPanel } from '../../features/lessons/components/slides-panel.jsx';
 import { useLesson } from '../../features/lessons/hooks/use-lessons.js';
 import { LessonStudents } from '../../features/progress/components/lesson-students.jsx';
 import { QuestionManager } from '../../features/questions/components/question-manager.jsx';
@@ -61,6 +62,7 @@ function LessonEditor({ lessonId, onDeleted }) {
         const classes = lesson.classes ?? [];
         const openCount = classes.filter(({ isOpen }) => isOpen).length;
         const parts = [
+          ...(lesson.slides ? [{ id: 'slide', text: 'Slide', count: lesson.slides.count || undefined, body: <SlidesPanel lesson={lesson} /> }] : []),
           { id: 'noi-dung', text: 'Nội dung', body: <LessonForm key={lesson.id} lesson={lesson} activeQuestionCount={questions.data?.filter(({ isActive }) => isActive).length} /> },
           { id: 'tep', text: 'Tệp và video', count: lesson.assets.length, body: <AssetManager lesson={lesson} /> },
           { id: 'cau-hoi', text: 'Câu hỏi', count: questions.data?.length, body: <QuestionManager lessonId={lessonId} query={questions} quizQuestionCount={lesson.quizQuestionCount} /> },

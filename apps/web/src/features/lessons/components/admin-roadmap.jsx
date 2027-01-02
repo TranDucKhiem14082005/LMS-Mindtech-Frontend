@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, History, LockOpen, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import { CircleAlert, Eye, EyeOff, History, LoaderCircle, LockOpen, Pencil, Plus, Presentation, Trash2, TriangleAlert } from 'lucide-react';
 import { ActionMenu } from '../../../components/action-menu.jsx';
 import { Alert } from '../../../components/alert.jsx';
 import { Badge } from '../../../components/badge.jsx';
@@ -25,6 +25,7 @@ import { LessonHistoryDialog } from './lesson-history-dialog.jsx';
 import { LessonPreviewDialog } from './lesson-preview-dialog.jsx';
 import { OpenCountBadge } from './lesson-status-badge.jsx';
 import { OpenLessonsDialog } from './open-lessons-dialog.jsx';
+import { CreateFromSlidesDialog } from './slides-panel.jsx';
 import styles from './lesson-rows.module.css';
 
 export function CreateLessonDialog({ courseId, onClose }) {
@@ -94,6 +95,12 @@ function LessonList({ courseId, classCount, lessons }) {
                     Đang ẩn
                   </Badge>
                 )}
+                {lesson.slides?.status === 'processing' && <Badge icon={LoaderCircle}>Đang chuyển slide</Badge>}
+                {lesson.slides?.status === 'failed' && (
+                  <Badge tone="error" icon={CircleAlert}>
+                    Lỗi chuyển slide
+                  </Badge>
+                )}
                 <OpenCountBadge openCount={lesson.openClassCount} classCount={classCount} />
               </div>
             </div>
@@ -122,24 +129,32 @@ function LessonList({ courseId, classCount, lessons }) {
 }
 
 export function AdminRoadmap({ courseId, classCount = 0 }) {
-  const [isCreating, setIsCreating] = useState(false);
+  const navigate = useNavigate();
+  const [dialog, setDialog] = useState(null);
+  const close = () => setDialog(null);
   const query = useLessons(courseId);
-  const addButton = (
-    <Button variant="primary" icon={Plus} onClick={() => setIsCreating(true)}>
-      Thêm bài học
-    </Button>
+  const addButtons = (
+    <div className={styles.add}>
+      <Button icon={Presentation} onClick={() => setDialog('slides')}>
+        Tạo bài từ PowerPoint
+      </Button>
+      <Button variant="primary" icon={Plus} onClick={() => setDialog('create')}>
+        Thêm bài học
+      </Button>
+    </div>
   );
   const isEmpty = query.data?.length === 0;
   return (
-    <Section title="Lộ trình bài học" description="Dùng chung cho mọi lớp của khóa. Admin và giáo viên của lớp mở từng bài cho học sinh." actions={!isEmpty && addButton}>
+    <Section title="Lộ trình bài học" description="Dùng chung cho mọi lớp của khóa. Admin và giáo viên của lớp mở từng bài cho học sinh." actions={!isEmpty && addButtons}>
       <QueryView query={query} isEmpty={(lessons) => lessons.length === 0} empty={
-          <EmptyState title="Lộ trình chưa có bài học" action={addButton}>
+          <EmptyState title="Lộ trình chưa có bài học" action={addButtons}>
             Thêm lần lượt từng bài theo thứ tự học. Có thể kéo thả để đổi thứ tự sau.
           </EmptyState>
         }>
         {(lessons) => <LessonList courseId={courseId} classCount={classCount} lessons={lessons} />}
       </QueryView>
-      {isCreating && <CreateLessonDialog courseId={courseId} onClose={() => setIsCreating(false)} />}
+      {dialog === 'create' && <CreateLessonDialog courseId={courseId} onClose={close} />}
+      {dialog === 'slides' && <CreateFromSlidesDialog courseId={courseId} onClose={close} onCreated={(lesson) => navigate(`/admin/lessons/${lesson.id}`)} />}
     </Section>
   );
 }
