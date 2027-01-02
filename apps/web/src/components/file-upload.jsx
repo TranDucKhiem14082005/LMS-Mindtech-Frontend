@@ -9,7 +9,6 @@ import styles from './file-upload.module.css';
 
 const MB = 1024 * 1024;
 export const IMAGE_RULES = [{ extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif'], maxMb: 5 }];
-export const SLIDE_RULES = [{ extensions: ['pptx'], maxMb: 50 }];
 export const ASSET_RULES = [
   ...IMAGE_RULES,
   { extensions: ['mp4', 'webm'], maxMb: 500 },

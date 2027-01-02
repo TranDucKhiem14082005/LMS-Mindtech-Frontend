@@ -25,7 +25,7 @@ import { LessonHistoryDialog } from './lesson-history-dialog.jsx';
 import { LessonPreviewDialog } from './lesson-preview-dialog.jsx';
 import { OpenCountBadge } from './lesson-status-badge.jsx';
 import { OpenLessonsDialog } from './open-lessons-dialog.jsx';
-import { CreateFromSlidesDialog } from './slides-panel.jsx';
+import { CreateFromFilesDialog } from './slides-panel.jsx';
 import styles from './lesson-rows.module.css';
 
 export function CreateLessonDialog({ courseId, onClose }) {
@@ -136,7 +136,7 @@ export function AdminRoadmap({ courseId, classCount = 0 }) {
   const addButtons = (
     <div className={styles.add}>
       <Button icon={Presentation} onClick={() => setDialog('slides')}>
-        Tạo bài từ PowerPoint
+        Tạo từ PowerPoint, PDF, ảnh
       </Button>
       <Button variant="primary" icon={Plus} onClick={() => setDialog('create')}>
         Thêm bài học
@@ -148,13 +148,13 @@ export function AdminRoadmap({ courseId, classCount = 0 }) {
     <Section title="Lộ trình bài học" description="Dùng chung cho mọi lớp của khóa. Admin và giáo viên của lớp mở từng bài cho học sinh." actions={!isEmpty && addButtons}>
       <QueryView query={query} isEmpty={(lessons) => lessons.length === 0} empty={
           <EmptyState title="Lộ trình chưa có bài học" action={addButtons}>
-            Thêm lần lượt từng bài theo thứ tự học. Có thể kéo thả để đổi thứ tự sau.
+            Thêm lần lượt từng bài theo thứ tự học, hoặc tạo nhanh từ tài liệu có sẵn. Có thể kéo thả để đổi thứ tự sau.
           </EmptyState>
         }>
         {(lessons) => <LessonList courseId={courseId} classCount={classCount} lessons={lessons} />}
       </QueryView>
       {dialog === 'create' && <CreateLessonDialog courseId={courseId} onClose={close} />}
-      {dialog === 'slides' && <CreateFromSlidesDialog courseId={courseId} onClose={close} onCreated={(lesson) => navigate(`/admin/lessons/${lesson.id}`)} />}
+      {dialog === 'slides' && <CreateFromFilesDialog courseId={courseId} onClose={close} onCreated={(lesson) => navigate(`/admin/lessons/${lesson.id}`)} />}
     </Section>
   );
 }

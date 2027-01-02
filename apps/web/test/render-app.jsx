@@ -53,7 +53,7 @@ export function mockUpload(respond) {
         return null;
       }
       send(form) {
-        uploads.push({ method: this.method, path: this.path, file: form.get('file') });
+        uploads.push({ method: this.method, path: this.path, body: form });
         const { status = 200, body } = respond();
         Object.assign(this, { status, responseText: JSON.stringify(body) });
         queueMicrotask(() => this.onload());

@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Maximize, Minimize } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize, Minimize, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button, IconButton } from '../../../components/button.jsx';
 import { cx } from '../../../utils/class-names.js';
 import { slideUrl } from '../api/lessons-api.js';
 import styles from './slide-viewer.module.css';
 
+const WIDESCREEN = 16 / 9;
 const MOVES = { ArrowLeft: -1, PageUp: -1, ArrowRight: 1, PageDown: 1 };
 
 export function SlideViewer({ lessonId, count }) {
   const ref = useRef(null);
+  const stageRef = useRef(null);
   const [number, setNumber] = useState(1);
   const [failedNumber, setFailedNumber] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [ratio, setRatio] = useState(WIDESCREEN);
   const canFullscreen = Boolean(document.fullscreenEnabled);
 
   useEffect(() => {
@@ -24,6 +28,12 @@ export function SlideViewer({ lessonId, count }) {
   useEffect(() => {
     if (number < count) new Image().src = slideUrl(lessonId, number + 1);
   }, [lessonId, number, count]);
+
+  // Khung theo khổ trang: PDF và ảnh dọc không bị ép nhỏ vào khung ngang.
+  const fitStage = ({ currentTarget: { naturalWidth, naturalHeight } }) => {
+    if (naturalWidth && naturalHeight) setRatio(naturalWidth / naturalHeight);
+    Object.assign(stageRef.current, { scrollTop: 0, scrollLeft: 0 });
+  };
 
   const go = (target) => {
     setFailedNumber(null);
@@ -38,14 +48,21 @@ export function SlideViewer({ lessonId, count }) {
 
   return (
     <section ref={ref} className={styles.viewer} aria-label="Slide bài giảng" onKeyDown={handleKeyDown}>
-      <div className={styles.stage}>
+      <div
+        ref={stageRef}
+        className={cx(styles.stage, isZoomed && styles.zoomed, ratio < 1 && styles.tall)}
+        style={{ '--slide-ratio': ratio }}
+        tabIndex={isZoomed ? 0 : undefined}
+        role={isZoomed ? 'group' : undefined}
+        aria-label={isZoomed ? 'Slide đang phóng to, cuộn để xem' : undefined}
+      >
         {failedNumber === number ? (
           <div className={styles.failed} role="alert">
             <p>Không tải được slide này.</p>
             <Button onClick={() => setFailedNumber(null)}>Tải lại</Button>
           </div>
         ) : (
-          <img key={number} className={styles.image} src={slideUrl(lessonId, number)} alt={`Slide ${number} trên ${count}`} onError={() => setFailedNumber(number)} />
+          <img key={number} className={styles.image} src={slideUrl(lessonId, number)} alt={`Slide ${number} trên ${count}`} onLoad={fitStage} onError={() => setFailedNumber(number)} />
         )}
       </div>
       <div className={styles.controls}>
@@ -58,7 +75,10 @@ export function SlideViewer({ lessonId, count }) {
         <Button icon={ChevronRight} aria-disabled={number === count} className={cx(styles.step, styles.next)} onClick={() => go(number + 1)}>
           Tiếp
         </Button>
-        {canFullscreen && <IconButton icon={isFullscreen ? Minimize : Maximize} label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'} onClick={toggleFullscreen} />}
+        <div className={styles.tools}>
+          <IconButton icon={isZoomed ? ZoomOut : ZoomIn} label={isZoomed ? 'Thu nhỏ' : 'Phóng to'} onClick={() => setIsZoomed(!isZoomed)} />
+          {canFullscreen && <IconButton icon={isFullscreen ? Minimize : Maximize} label={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'} onClick={toggleFullscreen} />}
+        </div>
       </div>
     </section>
   );
