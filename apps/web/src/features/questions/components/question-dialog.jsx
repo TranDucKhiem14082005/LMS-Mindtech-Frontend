@@ -1,33 +1,21 @@
-import { useId, useState } from 'react';
-import { arrayMove } from '@dnd-kit/sortable';
-import { Image, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Image } from 'lucide-react';
 import { Alert } from '../../../components/alert.jsx';
-import { Button, IconButton } from '../../../components/button.jsx';
+import { Button } from '../../../components/button.jsx';
 import { Dialog, DialogActions } from '../../../components/dialog.jsx';
-import { CheckboxField, FieldError, SelectField, TextareaField, TextField } from '../../../components/fields.jsx';
+import { CheckboxField, TextareaField, TextField } from '../../../components/fields.jsx';
 import { Form } from '../../../components/form.jsx';
 import formStyles from '../../../components/form.module.css';
-import { SortableList } from '../../../components/sortable-list.jsx';
 import { useApiMutation } from '../../../hooks/use-api-mutation.js';
 import { useForm } from '../../../hooks/use-form.js';
 import { useFormErrors } from '../../../hooks/use-form-errors.js';
-import { cx } from '../../../utils/class-names.js';
-import { QUESTION_TYPES, toOptions } from '../../../utils/labels.js';
+import { countBlanks } from '../../../utils/blanks.js';
 import { createQuestion, updateQuestion } from '../api/questions-api.js';
-import { MAX_EXPLANATION, OPTION_LIMITS, questionProblems, toOptionBody, TRUE_FALSE } from '../question-rules.js';
-import styles from './question-dialog.module.css';
-
-let lastOptionId = 0;
-const newOption = ({ content = '', matchContent, isCorrect = false } = {}) => ({ id: `option-${++lastOptionId}`, content, matchContent: matchContent ?? '', isCorrect });
-const emptyOptions = (type) => (type === 'true_false' ? TRUE_FALSE.map((content) => newOption({ content })) : Array.from({ length: OPTION_LIMITS[type].min }, () => newOption()));
-
-const TEXTS = {
-  single_choice: { legend: 'Các lựa chọn. Bấm vào nút tròn để chọn đáp án đúng.', item: 'Lựa chọn', add: 'Thêm lựa chọn' },
-  true_false: { legend: 'Các lựa chọn. Bấm vào nút tròn để chọn đáp án đúng.', item: 'Lựa chọn' },
-  multiple_choice: { legend: 'Các lựa chọn. Đánh dấu mọi đáp án đúng, ít nhất hai. Học sinh phải chọn đúng hết mới có điểm.', item: 'Lựa chọn', add: 'Thêm lựa chọn' },
-  short_answer: { legend: 'Các đáp án được chấp nhận. Không phân biệt chữ hoa, chữ thường; có phân biệt dấu tiếng Việt.', item: 'Đáp án', add: 'Thêm đáp án' },
-  matching: { legend: 'Các cặp ghép đúng. Học sinh thấy vế phải đã xáo trộn và phải ghép đúng hết mới có điểm.', item: 'Cặp', add: 'Thêm cặp' },
-};
+import { createDrafts, draftOf, fitOptions, syncBlanks } from '../option-drafts.js';
+import { explanationLabel, MAX_EXPLANATION, questionProblems, toOptionBody } from '../question-rules.js';
+import { AnswerFields } from './answer-fields.jsx';
+import { PromptField } from './prompt-field.jsx';
+import { QuestionTypePicker } from './question-type-picker.jsx';
 
 function toValues(question) {
   if (!question) return { type: 'single_choice', prompt: '', points: '1', explanation: '', isActive: true };
@@ -36,12 +24,11 @@ function toValues(question) {
 }
 
 export function QuestionDialog({ lessonId, question, onAddImage, onClose }) {
-  const groupName = useId();
   const { values, setValue, bind, bindCheckbox } = useForm(toValues(question));
-  const [options, setOptions] = useState(() => (question ? question.options.map(newOption) : emptyOptions('single_choice')));
-  const { type } = values;
-  const { min, max } = OPTION_LIMITS[type];
-  const texts = TEXTS[type];
+  const [drafts, setDrafts] = useState(() => createDrafts(question));
+  const { type, prompt } = values;
+  const options = drafts[draftOf(type)];
+  const setOptions = (next) => setDrafts({ ...drafts, [draftOf(type)]: next });
 
   const mutation = useApiMutation(({ body }) => (question ? updateQuestion(question.id, body) : createQuestion(lessonId, body)), {
     invalidate: ['questions', 'lessons', 'lesson', 'lesson-stats'],
@@ -52,13 +39,17 @@ export function QuestionDialog({ lessonId, question, onAddImage, onClose }) {
   const errors = useFormErrors(mutation.error, ['type', 'prompt', 'points', 'options', 'explanation']);
 
   const changeType = (next) => {
+    errors.check({});
+    mutation.reset();
     setValue('type', next);
-    setOptions(emptyOptions(next));
+    setDrafts({ ...drafts, [draftOf(next)]: fitOptions(next, drafts[draftOf(next)], prompt) });
   };
-  const change = (id, part) => setOptions(options.map((option) => (option.id === id ? { ...option, ...part } : option)));
-  const markCorrect = (id, isChecked) => {
-    if (type === 'multiple_choice') change(id, { isCorrect: isChecked });
-    else setOptions(options.map((option) => ({ ...option, isCorrect: option.id === id })));
+  const changePrompt = (next, caret, answer) => {
+    setValue('prompt', next);
+    if (type !== 'fill_blank') return;
+    const synced = syncBlanks(options, prompt, next, caret);
+    const inserted = countBlanks(next.slice(0, caret)) - 1;
+    setOptions(answer ? synced.map((option, index) => (index === inserted ? { ...option, content: answer } : option)) : synced);
   };
   const submit = (withImage = false) => {
     if (!errors.check(questionProblems({ ...values, options }))) return;
@@ -66,7 +57,7 @@ export function QuestionDialog({ lessonId, question, onAddImage, onClose }) {
       withImage,
       body: {
         type,
-        prompt: values.prompt.trim(),
+        prompt: prompt.trim(),
         points: Number(values.points),
         explanation: values.explanation.trim(),
         isActive: values.isActive,
@@ -75,75 +66,25 @@ export function QuestionDialog({ lessonId, question, onAddImage, onClose }) {
     });
   };
 
-  const renderCorrect = (option, index) => (
-    <label className={styles.radio}>
-      <input
-        type={type === 'multiple_choice' ? 'checkbox' : 'radio'}
-        name={groupName}
-        checked={option.isCorrect}
-        onChange={(event) => markCorrect(option.id, event.target.checked)}
-        aria-label={`Lựa chọn ${index + 1} là đáp án đúng`}
-      />
-    </label>
-  );
-  const renderContent = (option, index) => {
-    const setContent = (event) => change(option.id, { content: event.target.value });
-    if (type !== 'matching') return <TextField className={styles.content} label={`${texts.item} ${index + 1}`} maxLength={500} value={option.content} onChange={setContent} />;
-    return (
-      <div className={styles.sides}>
-        <TextField label={`Vế trái ${index + 1}`} maxLength={500} value={option.content} onChange={setContent} />
-        <TextField label={`Vế phải ${index + 1}`} maxLength={500} value={option.matchContent} onChange={(event) => change(option.id, { matchContent: event.target.value })} />
-      </div>
-    );
-  };
-
   return (
     <Dialog title={question ? 'Sửa câu hỏi' : 'Thêm câu hỏi'} onClose={onClose} busy={mutation.isPending} wide>
       <Form onSubmit={() => submit()} errors={errors.fields}>
         <Alert tone="error">{errors.form}</Alert>
+        <QuestionTypePicker value={type} onChange={changeType} error={errors.fields.type} startClosed={Boolean(question)} />
+        <PromptField value={prompt} hasBlanks={type === 'fill_blank'} error={errors.fields.prompt} onChange={changePrompt} />
+        <AnswerFields type={type} options={options} onChange={setOptions} error={errors.fields.options} />
+        <TextareaField
+          label={explanationLabel(type)}
+          hint={type === 'essay' ? 'Người chấm dùng để tham khảo, học sinh thấy sau khi nộp bài. Có thể để trống.' : 'Học sinh thấy sau khi nộp bài. Có thể để trống.'}
+          rows={3}
+          maxLength={MAX_EXPLANATION}
+          error={errors.fields.explanation}
+          {...bind('explanation')}
+        />
         <div className={formStyles.grid}>
-          <SelectField label="Dạng câu hỏi" options={toOptions(QUESTION_TYPES)} error={errors.fields.type} {...bind('type')} onChange={(event) => changeType(event.target.value)} />
-          <TextField label="Điểm" type="number" min={1} max={100} step={1} inputMode="numeric" required error={errors.fields.points} {...bind('points')} />
+          <TextField label={type === 'essay' ? 'Điểm tối đa' : 'Điểm'} type="number" min={1} max={100} step={1} inputMode="numeric" required error={errors.fields.points} {...bind('points')} />
+          <CheckboxField label="Đang sử dụng" hint="Bỏ chọn thì học sinh không gặp câu này, kết quả cũ vẫn giữ nguyên" {...bindCheckbox('isActive')} />
         </div>
-        <TextareaField label="Câu hỏi" rows={3} required error={errors.fields.prompt} {...bind('prompt')} />
-        <fieldset aria-describedby={errors.fields.options ? `${groupName}-error` : undefined}>
-          <legend className={styles.legend}>{texts.legend}</legend>
-          {type === 'true_false' ? (
-            <div className={styles.options}>
-              {options.map((option, index) => (
-                <div key={option.id} className={styles.option}>
-                  {renderCorrect(option, index)}
-                  <span>{option.content}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <SortableList
-              items={options}
-              nameOf={(_option, index) => `${texts.item} ${index + 1}`}
-              onMove={(from, to) => setOptions(arrayMove(options, from, to))}
-              className={styles.options}
-              rowClassName={cx(styles.option, type === 'matching' && styles.pair)}
-            >
-              {(option, index, handle) => (
-                <>
-                  {handle}
-                  {type.endsWith('_choice') && renderCorrect(option, index)}
-                  {renderContent(option, index)}
-                  <IconButton icon={Trash2} label={`Bỏ ${texts.item.toLowerCase()} ${index + 1}`} disabled={options.length <= min} onClick={() => setOptions(options.filter(({ id }) => id !== option.id))} />
-                </>
-              )}
-            </SortableList>
-          )}
-          <FieldError id={`${groupName}-error`}>{errors.fields.options}</FieldError>
-          {options.length < max && (
-            <Button variant="ghost" icon={Plus} onClick={() => setOptions([...options, newOption()])}>
-              {texts.add}
-            </Button>
-          )}
-        </fieldset>
-        <TextareaField label="Giải thích đáp án" hint="Học sinh thấy sau khi nộp bài. Có thể để trống." rows={3} maxLength={MAX_EXPLANATION} error={errors.fields.explanation} {...bind('explanation')} />
-        <CheckboxField label="Đang sử dụng" hint="Bỏ chọn thì học sinh không gặp câu này, kết quả cũ vẫn giữ nguyên" {...bindCheckbox('isActive')} />
         <DialogActions>
           <Button onClick={onClose} disabled={mutation.isPending}>
             Hủy

@@ -50,6 +50,10 @@ export const QUESTION_TYPES = {
   multiple_choice: 'Trắc nghiệm nhiều đáp án',
   short_answer: 'Câu trả lời ngắn',
   matching: 'Ghép nối',
+  fill_blank: 'Điền vào chỗ trống',
+  ordering: 'Sắp xếp thứ tự',
+  true_false_group: 'Đúng hoặc sai nhiều ý',
+  essay: 'Tự luận',
 };
 export const AUDIT_ACTIONS = {
   enrollment_granted: { label: 'Cấp quyền học sinh', tone: 'success' },

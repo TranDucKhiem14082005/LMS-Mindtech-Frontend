@@ -40,6 +40,18 @@
   flex: none;
 }
 
+.number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-cool);
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .explanation {
   white-space: pre-line;
 }

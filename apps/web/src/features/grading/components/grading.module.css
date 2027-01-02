@@ -1,0 +1,126 @@
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-2);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.head,
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px var(--space-2);
+}
+
+.head {
+  align-items: flex-start;
+}
+
+.head > :first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.foot {
+  margin-top: auto;
+}
+
+.name {
+  font-family: var(--font-body);
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.prompt {
+  color: var(--color-heading);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.prompt,
+.excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.excerpt {
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  margin-bottom: 4px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  max-height: 320px;
+  padding: var(--space-2);
+  overflow-y: auto;
+  border-left: 4px solid var(--color-accent-gold);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-cool);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.guide summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--color-link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.points {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-1) var(--space-2);
+}
+
+.points > :first-child {
+  flex: 0 1 180px;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quickButton[aria-pressed='true'] {
+  border-color: var(--color-accent-gold);
+  background: var(--color-surface-warm);
+}

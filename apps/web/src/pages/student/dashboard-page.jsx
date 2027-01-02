@@ -10,6 +10,7 @@ import { useAuth } from '../../features/auth/hooks/auth-provider.jsx';
 import { CourseThumbnail } from '../../features/courses/components/course-thumbnail.jsx';
 import { NoCourses } from '../../features/courses/components/no-courses.jsx';
 import { useDashboard } from '../../features/dashboard/hooks/use-dashboard.js';
+import { PendingBadge } from '../../features/quiz/components/pending-badge.jsx';
 import { formatDateTime } from '../../utils/format.js';
 import { ClassLine } from './class-line.jsx';
 import styles from './student-pages.module.css';
@@ -91,6 +92,7 @@ export function DashboardPage() {
                       <span className={styles.score}>
                         {attempt.score}/{attempt.maxScore} điểm
                       </span>
+                      <PendingBadge attempt={attempt} />
                       {attempt.isOpen ? (
                         <ButtonLink to={`/student/attempts/${attempt.attemptId}`} aria-label={`Xem kết quả ${attempt.lessonTitle}, ${formatDateTime(attempt.submittedAt)}`}>
                           Xem

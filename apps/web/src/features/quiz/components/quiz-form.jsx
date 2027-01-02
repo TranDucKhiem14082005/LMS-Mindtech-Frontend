@@ -21,7 +21,7 @@ function QuestionCard({ question, number, total, value, disabled, onChange }) {
         <span className={styles.number}>
           Câu {number}/{total} - {question.points} điểm
         </span>
-        <span className={styles.prompt}>{question.prompt}</span>
+        <span className={styles.prompt}>{question.type === 'fill_blank' ? 'Điền từ còn thiếu vào ô trống.' : question.prompt}</span>
       </legend>
       <div className={styles.body}>
         {question.hasImage && <QuestionImage src={questionImageUrl(question.id)} number={number} />}

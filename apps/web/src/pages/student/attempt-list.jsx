@@ -1,4 +1,5 @@
 import { ButtonLink } from '../../components/button.jsx';
+import { PendingBadge } from '../../features/quiz/components/pending-badge.jsx';
 import { formatDateTime } from '../../utils/format.js';
 import styles from './student-pages.module.css';
 
@@ -17,6 +18,7 @@ export function AttemptList({ attempts }) {
           <span className={styles.score}>
             {attempt.score}/{attempt.maxScore} điểm
           </span>
+          <PendingBadge attempt={attempt} />
           <ButtonLink to={`/student/attempts/${attempt.id}`} aria-label={`Xem lượt ${attempts.length - index}`}>
             Xem
           </ButtonLink>

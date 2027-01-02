@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardList, Globe, History, LayoutDashboard, LockOpen, PhoneCall, School, Users } from 'lucide-react';
+import { BookOpen, ClipboardList, Globe, History, LayoutDashboard, LockOpen, PencilLine, PhoneCall, School, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { AccountBar } from '../features/account/components/account-bar.jsx';
 import { cx } from '../utils/class-names.js';
@@ -23,6 +23,7 @@ const NAV_GROUPS = [
       { to: '/admin/courses', label: 'Khóa học', icon: BookOpen },
       { to: '/admin/classes', label: 'Lớp học', icon: School },
       { to: '/admin/lessons', label: 'Bài học', icon: LockOpen },
+      { to: '/admin/grading', label: 'Chấm bài', icon: PencilLine },
     ],
   },
   {

@@ -6,6 +6,7 @@ import { EmptyState, QueryView } from '../../components/states.jsx';
 import { StudentLessonBadge } from '../../features/lessons/components/lesson-status-badge.jsx';
 import { ProgressSummaryCard } from '../../features/progress/components/progress-detail.jsx';
 import { useCourseProgress } from '../../features/progress/hooks/use-progress.js';
+import { PendingBadge } from '../../features/quiz/components/pending-badge.jsx';
 import { cx } from '../../utils/class-names.js';
 import styles from './student-pages.module.css';
 
@@ -42,6 +43,7 @@ export function CourseProgressPage() {
                         {lesson.best.score}/{lesson.best.maxScore} điểm
                       </span>
                     )}
+                    <PendingBadge attempt={lesson.best} />
                     <ChevronRight size={24} aria-hidden="true" className={styles.resultArrow} />
                   </Link>
                 </li>

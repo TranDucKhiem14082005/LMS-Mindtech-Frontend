@@ -4,6 +4,7 @@ import { PageHeader } from '../../components/page-header.jsx';
 import { Section } from '../../components/section.jsx';
 import { EmptyState, QueryView } from '../../components/states.jsx';
 import { useAuth } from '../../features/auth/hooks/auth-provider.jsx';
+import { TEACHER_TODO, TodoList } from '../../features/dashboard/components/todo-list.jsx';
 import { useDashboard } from '../../features/dashboard/hooks/use-dashboard.js';
 import { NextSession } from '../../features/schedule/components/next-session.jsx';
 import { ClassCards } from './class-cards.jsx';
@@ -28,13 +29,18 @@ function CoursesWithoutClass({ courses }) {
   );
 }
 
-function ClassSections({ classes, coursesWithoutClass }) {
+function ClassSections({ classes, coursesWithoutClass, pendingEssays }) {
   const byStatus = (status) => classes.filter((item) => item.status === status);
   const active = byStatus('active');
   const upcoming = byStatus('upcoming');
   const finished = byStatus('finished');
   return (
     <>
+      {pendingEssays > 0 && (
+        <Section title="Việc cần làm">
+          <TodoList todo={{ pendingEssays }} types={TEACHER_TODO} />
+        </Section>
+      )}
       <Section title="Lớp đang dạy">{active.length > 0 ? <ClassCards classes={active} showCourse /> : <p>Bạn chưa có lớp nào đang học.</p>}</Section>
       {upcoming.length > 0 && (
         <Section title="Lớp sắp khai giảng" description="Lớp bắt đầu học thì mới mở bài được.">

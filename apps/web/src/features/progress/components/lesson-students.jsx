@@ -9,9 +9,10 @@ import { Pagination } from '../../../components/pagination.jsx';
 import { Section } from '../../../components/section.jsx';
 import { EmptyState, QueryView } from '../../../components/states.jsx';
 import { useListQuery } from '../../../hooks/use-list-query.js';
-import { formatDateTime, formatScore } from '../../../utils/format.js';
+import { formatDateTime } from '../../../utils/format.js';
 import { identityOf, PROGRESS_LABELS, toOptions } from '../../../utils/labels.js';
 import { AttemptsDialog } from '../../quiz/components/attempts-dialog.jsx';
+import { AttemptScore } from '../../quiz/components/pending-badge.jsx';
 import { listLessonStudents } from '../api/progress-api.js';
 
 const STATES = {
@@ -70,7 +71,7 @@ export function LessonStudents({ lesson }) {
                 { key: 'class', header: 'Lớp', render: ({ class: courseClass }) => courseClass?.name ?? <Badge tone="warm">Chưa xếp lớp</Badge> },
                 { key: 'state', header: 'Tiến trình', nowrap: true, render: (row) => <StatusBadge map={STATES} value={stateOf(row)} /> },
                 { key: 'completed', header: 'Hoàn thành', render: ({ completedAt }) => formatDateTime(completedAt) },
-                { key: 'best', header: 'Điểm cao nhất', align: 'right', render: ({ best }) => formatScore(best) },
+                { key: 'best', header: 'Điểm cao nhất', align: 'right', render: ({ best }) => <AttemptScore attempt={best} /> },
                 {
                   key: 'attempts',
                   header: 'Lượt làm',

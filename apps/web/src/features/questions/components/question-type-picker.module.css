@@ -1,0 +1,123 @@
+.picker {
+  container-type: inline-size;
+}
+
+.legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(132px, 30%), 1fr));
+  gap: 8px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: var(--border-control) solid var(--color-border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.card:hover {
+  border-color: var(--color-border-input);
+  background: var(--color-surface-cool);
+}
+
+.card:has(:checked) {
+  border-color: var(--color-accent-navy);
+  background: var(--color-surface-cool);
+}
+
+.card:has(:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.card svg,
+.current > svg {
+  flex: none;
+  color: var(--color-accent-navy);
+}
+
+.card .check {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  visibility: hidden;
+}
+
+.card:has(:checked) .check {
+  visibility: visible;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.hint,
+.cardHint,
+.currentHint {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.currentHint {
+  display: none;
+  margin-top: 8px;
+}
+
+/* Hẹp thì mỗi ô chỉ còn tên, mô tả của dạng đang chọn nằm dưới lưới. */
+@container (max-width: 560px) {
+  .card {
+    gap: 8px;
+    min-height: 52px;
+    padding: 6px 8px;
+  }
+
+  .cardHint {
+    display: none;
+  }
+
+  .currentHint {
+    display: block;
+  }
+}
+
+.current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 8px 8px 8px var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-cool);
+}

@@ -14,10 +14,12 @@ import { cx } from '../../../utils/class-names.js';
 import { QUESTION_TYPES } from '../../../utils/labels.js';
 import rowStyles from '../../lessons/components/lesson-rows.module.css';
 import { describeAnswer } from '../question-rules.js';
+import { TYPE_DETAILS } from '../question-types.js';
 import { deleteQuestion, orderQuestions, updateQuestion } from '../api/questions-api.js';
 import { QuestionDialog } from './question-dialog.jsx';
 import { QuestionImageDialog } from './question-image-dialog.jsx';
 import { QuestionViewDialog } from './question-view-dialog.jsx';
+import styles from './question-manager.module.css';
 
 const INVALIDATE = ['questions', 'lessons', 'lesson', 'lesson-stats'];
 const promptOf = ({ prompt }) => prompt;
@@ -27,6 +29,34 @@ function DeleteQuestionDialog({ question, onClose }) {
     <DeleteDialog title="Xóa câu hỏi?" name={question.prompt} confirmLabel="Xóa câu hỏi" remove={() => deleteQuestion(question.id)} invalidate={INVALIDATE} successMessage="Đã xóa câu hỏi." onClose={onClose}>
       <p>Lịch sử làm bài của học sinh vẫn giữ nguyên. Muốn tạm dừng thì chọn "Ngừng dùng".</p>
     </DeleteDialog>
+  );
+}
+
+function QuestionInfo({ question }) {
+  const { type, points, hasImage, explanation } = question;
+  const { icon: Icon } = TYPE_DETAILS[type];
+  const isEssay = type === 'essay';
+  return (
+    <>
+      <p className={cx(rowStyles.detail, styles.type)}>
+        <Icon size={18} aria-hidden="true" />
+        {[QUESTION_TYPES[type], `${points} điểm`, hasImage && 'Có ảnh', explanation && (isEssay ? 'Có gợi ý đáp án' : 'Có giải thích')].filter(Boolean).join(' - ')}
+      </p>
+      <p className={cx(rowStyles.detail, styles.answer)}>{isEssay ? 'Chấm tay ở trang "Chấm bài"' : `Đáp án đúng: ${describeAnswer(question)}`}</p>
+    </>
+  );
+}
+
+function summarize(questions, quizQuestionCount) {
+  const active = questions.filter(({ isActive }) => isActive);
+  const count = active.length === questions.length ? `${questions.length} câu đang dùng` : `${active.length}/${questions.length} câu đang dùng`;
+  const points = active.reduce((sum, question) => sum + question.points, 0);
+  const isRandom = quizQuestionCount && quizQuestionCount < active.length;
+  return (
+    <>
+      <span>{isRandom ? `${count}.` : `${count}, tổng ${points} điểm.`}</span>
+      {isRandom && <> <span>Mỗi lượt làm lấy ngẫu nhiên {quizQuestionCount} câu trong các câu đang dùng.</span></>}
+    </>
   );
 }
 
@@ -57,10 +87,7 @@ function QuestionList({ lessonId, questions, onOpen }) {
                 <p>
                   <strong>{question.prompt}</strong>
                 </p>
-                <p className={rowStyles.detail}>
-                  {[QUESTION_TYPES[question.type], `${question.points} điểm`, question.hasImage && 'Có ảnh', question.explanation && 'Có giải thích'].filter(Boolean).join(' - ')}
-                </p>
-                <p className={rowStyles.detail}>Đáp án đúng: {describeAnswer(question)}</p>
+                <QuestionInfo question={question} />
               </div>
               <div className={rowStyles.tags}>
                 {question.isActive ? (
@@ -102,12 +129,11 @@ export function QuestionManager({ lessonId, query, quizQuestionCount }) {
   const [imageVersion, setImageVersion] = useState(0);
   const open = (name, question) => setOpen({ dialog: name, target: question });
   const close = () => setOpen({});
-  const activeCount = query.data?.filter(({ isActive }) => isActive).length ?? 0;
   const current = query.data?.find(({ id }) => id === target?.id) ?? target;
   return (
     <Section
       title="Câu hỏi ôn tập"
-      description={quizQuestionCount && quizQuestionCount < activeCount ? `Mỗi lượt làm lấy ngẫu nhiên ${quizQuestionCount} câu trong các câu đang dùng.` : undefined}
+      description={query.data?.length > 0 && summarize(query.data, quizQuestionCount)}
       actions={
         <Button icon={Plus} onClick={() => open('form')}>
           Thêm câu hỏi

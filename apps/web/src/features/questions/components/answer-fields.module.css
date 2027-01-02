@@ -1,0 +1,198 @@
+.fields {
+  container-type: inline-size;
+}
+
+.legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.fields > .hint {
+  margin-bottom: var(--space-1);
+}
+
+.options,
+.blanks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.blanks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-1);
+}
+
+.options {
+  margin-bottom: 8px;
+}
+
+.blanks .hint {
+  margin-top: 4px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.matching {
+  align-items: center;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.mark input,
+.fixed input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-accent-navy);
+  cursor: pointer;
+}
+
+.fixed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 48px;
+  padding: 8px var(--space-2);
+  border: var(--border-control) solid var(--color-border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.fixed:hover,
+.fixed:has(:checked) {
+  background: var(--color-surface-cool);
+}
+
+.fixed:has(:checked) {
+  border-color: var(--color-accent-navy);
+}
+
+.content {
+  flex: 1;
+}
+
+.sides {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.verdict {
+  display: flex;
+  gap: 8px;
+}
+
+.verdict label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 84px;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: var(--border-control) solid var(--color-border-input);
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.verdict label:hover {
+  background: var(--color-surface-cool);
+}
+
+.verdict input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.verdict label:has(:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.verdict label:has([aria-invalid]) {
+  border-color: var(--color-error);
+}
+
+.verdict .true:has(:checked) {
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.verdict .false:has(:checked) {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+.empty {
+  padding: var(--space-2);
+  border: var(--border-control) dashed var(--color-border-input);
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+}
+
+/* Hẹp thì ô nhập chiếm cả dòng, nhóm nút xuống dưới. */
+@container (max-width: 560px) {
+  .ordering,
+  .true_false_group {
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .ordering .content,
+  .true_false_group .content {
+    flex-basis: calc(100% - 52px);
+  }
+
+  .ordering .tools,
+  .true_false_group .tools {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+
+  .true_false_group .verdict {
+    flex: 1;
+    padding-left: 52px;
+  }
+
+  .true_false_group .verdict label {
+    flex: 1;
+    min-width: 0;
+  }
+}

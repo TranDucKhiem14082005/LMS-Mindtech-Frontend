@@ -1,0 +1,29 @@
+.prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px var(--space-1);
+}
+
+.count {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.preview {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.preview p {
+  line-height: 2.1;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

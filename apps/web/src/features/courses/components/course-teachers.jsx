@@ -90,7 +90,7 @@ export function CourseTeachers({ courseId }) {
   return (
     <Section
       title="Giáo viên phụ trách"
-      description="Người được vào khóa. Phân công dạy từng lớp ở tab Lớp học."
+      description="Người được vào khóa và soạn được câu hỏi ôn tập; bỏ chọn ở cột Soạn câu hỏi để tắt. Phân công dạy từng lớp ở tab Lớp học."
       actions={
         <Button variant="primary" icon={UserPlus} onClick={() => setIsAssigning(true)}>
           Phân công giáo viên
